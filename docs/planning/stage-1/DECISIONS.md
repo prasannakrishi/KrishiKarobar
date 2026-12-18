@@ -273,3 +273,27 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Existing schema and code names may be mapped to Workspace → Site → Season / Production Cycle. Update implementation deliberately; do not silently retain contradictory ownership semantics.
 - Development database reset is acceptable only after confirming the target contains disposable development/test data.
 
+
+
+## ADR-021 — Single local account, PIN login and optional Workspace onboarding
+**Status:** Accepted and LOCKED — project owner, 2026-12-18
+
+**Context:** The project owner approved a first-run journey from Welcome through local account creation and into the Main Screen. The previous planning baseline described login-free local use and a longer multi-step setup wizard. The current product direction requires a local mobile-number/PIN account while keeping the application and business data offline-first.
+
+**Decision:**
+- Welcome language selection is persisted locally and applies to all subsequent screens. Get Started opens Login.
+- Local login uses mobile number (+977 default) plus a 6-digit PIN. Without SMS or another verification channel, the mobile number is a local identifier only and does not prove phone ownership.
+- Signup supports Individual and Organization account profiles. Individual fields: Account Name, mobile number, full address, 6-digit PIN and confirmation. Organization fields: Organization Name, organization registration number, mobile number, full address, 6-digit PIN and confirmation. Terms & Privacy acceptance is required.
+- One local user account is allowed per device. Replacing an existing account requires an explicit warning identifying the old mobile number and describing permanent deletion of its local account/data. Preserve data if the user cancels and offer local export backup before replacement.
+- The session remains active across app restarts until explicit Logout.
+- Stage 1 backup/recovery is protected local-device Export / Import. Cloud backup and sync are separate capabilities.
+- Signup opens one optional Workspace Setup screen. Workspace Name is prefilled from the account display name; categories are multi-select; area stores value plus unit; Start Date means crop/farm operation start; Note is optional. Save creates a Workspace; Skip creates none and proceeds.
+- Main Screen has five navigation sections: Dashboard (Home), Attendance / Active Season, Entries, Parties and More. Dashboard is fixed; the other four sections are configurable in Settings and persisted locally. Detailed Main Screen UI is deferred to Stage 2.
+- Workspace is distinct from the local login account and Account Type. A local account can exist without a Workspace. Preserve Workspace → Site → Season / Production Cycle.
+
+**Consequences:**
+- This ADR supersedes ADR-003's login-free local entry statement and the no-login statement in ADR-013 for the current first-run flow. Offline local operation remains required; local login does not imply cloud authentication.
+- This ADR supersedes the older Welcome/setup sequence and Personal Farm terminology in APP_SETUP_SPEC.md.
+- Local user/session/account replacement and backup/restore need dedicated data models, security controls and tests.
+- Do not treat a mobile number as verified identity or implement insecure PIN reset from the number alone.
+- Detailed navigation layout and Dashboard design remain Stage 2 decisions.
