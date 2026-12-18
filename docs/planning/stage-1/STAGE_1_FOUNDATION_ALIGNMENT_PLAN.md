@@ -20,7 +20,7 @@ Workspace (Organization OR Individual)
               └── Sales and settlement
 ```
 
-The implementation branch must follow the planning branch's approved specifications. Existing Flutter code is not to be overwritten wholesale. Preserve working offline-first behavior, local profile selection/PIN, repository boundaries, and existing Farm CRUD while aligning their domain meaning. Do not add cloud authentication or sync as a prerequisite for local use.
+The implementation branch must follow the planning branch's approved specifications. Existing Flutter code is not to be overwritten wholesale. Preserve working offline-first behavior, repository boundaries, and existing Farm CRUD while aligning their domain meaning. Implement the current local mobile-number + 6-digit PIN account flow from ADR-021; do not add cloud authentication, SMS verification or internet as a prerequisite for local use.
 
 ## 2. Audit findings from current implementation branch
 
@@ -52,15 +52,16 @@ This is a source inspection, not a runtime verification. No `flutter analyze`, `
 6. Add Season / ProductionCycle with stable ID, workspace ID, site ID, production type, product/crop/batch context, name, dates, status and type-specific configuration. Enforce same-Workspace/Site references and support multiple active cycles per Site.
 7. Add schema version increment, migration path, indexes, constraints, generated Drift code and tests. Development/test database reset is allowed only after confirming the data is disposable; never silently reset real user/financial data.
 
-### P1 — Setup foundation
+### P1 — Welcome, local account and Workspace Setup
 
-1. Replace the incomplete setup path with the approved guided, offline, resumable App Setup.
-2. Use Workspace type values `individual` and `organization`; do not use `personal_farm` as a Workspace type.
-3. Reuse signup/profile fields; do not ask for owner/contact/organization details again.
-4. Include activity category multi-select and configuration-driven activity forms.
-5. Include Nepal address hierarchy, per-measurement units, currency (NPR default but selectable), optional fiscal-year range, payment-method multi-select and regional preferences.
-6. Persist draft/current step/schema version locally; resume after restart; make final initialization transactional and idempotent.
-7. Do not force Land/Plot on non-land production or add excluded Maps/GPS/polygon/headcount setup fields.
+1. Implement the owner-approved flow in ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md: Welcome → Login → Signup (when no local account exists) → optional Workspace Setup → Main Screen / Dashboard.
+2. Use mobile number (+977 default) and a 6-digit local PIN. Enforce one local account per device; a replacement requires a destructive warning, explicit confirmation and a backup opportunity.
+3. Keep the local session active across app restarts until explicit Logout. No SMS, cloud identity or internet is required for local login.
+4. Implement protected local-device backup Export / Import and recovery; cloud sync/backup remains a separate capability.
+5. Workspace Setup is one optional screen: editable name prefilled from account display name, agricultural-category multi-select, optional area value/unit, optional crop/farm Start Date and optional Note. Save creates a Workspace; Skip creates none.
+6. Persist language, account/session and setup completion locally. Ensure retries are idempotent and do not duplicate accounts or Workspaces.
+7. Main Screen opens Dashboard by default. Dashboard is fixed; the other four navigation sections are configurable through Settings and persisted locally. Detailed visual design is deferred to Stage 2.
+8. Preserve Workspace → Site → Season / Production Cycle. Do not add the historical multi-step wizard, fiscal-year/payment configuration or activity-driven farm setup to this first-run screen.
 
 ### P2 — Core domain module readiness
 
@@ -93,7 +94,7 @@ Update these documents in both branches when their relevant sections are changed
 
 - Do not rewrite the app or replace Drift/GetX/Clean Architecture without an approved reason.
 - Do not delete existing Farm code merely to rename it Site.
-- Do not introduce mandatory login, internet, cloud sync, or subscription checks into Free local workflows.
+- Do not introduce mandatory internet, cloud authentication, cloud sync, or subscription checks into local workflows. Local mobile/PIN login is required by ADR-021.
 - Do not hardcode unapproved plan quotas.
 - Do not implement all future Party/Finance/IoT/Cloud modules as part of P0.
 - Do not clear any database without confirming it contains only disposable development/test data.
@@ -102,3 +103,10 @@ Update these documents in both branches when their relevant sections are changed
 ## 7. Audit limitation
 
 The findings above are based on repository source/document inspection on 2026-12-18. They are not a claim that every file or runtime path has been exhaustively tested. The implementation agent must inspect the latest checked-out branch before editing and update this plan/status with any evidence that changes the findings.
+
+
+## 8. Owner-approved onboarding amendment — 2026-12-18
+
+ADR-021 and ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md supersede the historical setup assumptions in this audit. The current Stage 1 entry scope is Welcome → local mobile/PIN Login → Individual/Organization Signup when needed → optional single-screen Workspace Setup → Main Screen with Dashboard selected. The session persists until Logout. A single local account is permitted per device, and protected local Export / Import is the initial backup/recovery mechanism.
+
+The Main Screen has five sections by default: Dashboard (Home), Attendance / Active Season, Entries, Parties and More. Dashboard is fixed; the other four sections are configurable in Settings. Detailed Main Screen UI and visual design are deferred to Stage 2. The older P1 multi-step setup description and no-mandatory-login statements in this alignment document are superseded for the current first-run flow.
