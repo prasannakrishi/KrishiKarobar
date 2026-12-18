@@ -1,7 +1,9 @@
 <!-- Migrated and adapted for KrishiKarobar Stage 1 planning. Source authority: approved planning baseline. -->
 # Implementation Status and Basic Feature Checklist
 
-Last updated: 2026-12-16, branch `implementation-stage-1` (includes `main` at `49bd919`).
+> **Historical status warning (2026-12-18):** The implementation claims below originate from an earlier implementation snapshot and have not been re-verified against the current repository head. The current owner-approved Welcome → local account → optional Workspace Setup → Dashboard flow is a planning requirement, not evidence of implementation. Do not use the historical 73/73 or other pass claims as current release evidence; re-audit the checked-out implementation branch and record fresh commands/results before marking anything Tested or Verified.
+
+Historical snapshot date: 2026-12-16. Current source status must be re-audited on the latest implementation-stage-1 head before implementation claims are updated.
 
 ## How to read this document
 
@@ -13,7 +15,7 @@ Last updated: 2026-12-16, branch `implementation-stage-1` (includes `main` at `4
 | **Verified** | Tested, plus built and exercised on a real device/emulator (offline, restart persistence). |
 | **Blocked** | Cannot proceed, with the reason given. |
 
-**Current position: Tested & Verified locally via test runner.** All foundational unit tests, repository tests, database tests, and widget tests pass successfully (`flutter test` passing 73/73 tests, `flutter analyze` with 0 issues). Platform folders and Drift code generation have been executed successfully.
+**Historical claim only — not current verification:** the prior snapshot reported 73/73 tests and zero analyzer issues. This result has not been reproduced against the current repository head and must not be treated as current verification.
 
 ## 1. Foundation (roadmap Stage 1, "Application foundation")
 
@@ -51,7 +53,7 @@ Last updated: 2026-12-16, branch `implementation-stage-1` (includes `main` at `4
 
 | Requirement | State | Notes |
 |---|---|---|
-| Local Organization (workspace) created without login | Implemented | Workspace auto-created on first launch. |
+| Local account + Workspace onboarding | Planned | Current approved flow is mobile number + 6-digit local PIN, followed by optional Workspace Setup; see ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md. |
 | Organization profile and settings screens | Planned | |
 | Sites/Farms management | Implemented (create, list, detail, edit, delete) | Called "Farm" per ADR-014. Search/filter is Planned. |
 | Land management | Planned | Table exists (schema only); no repository or UI. |
@@ -112,3 +114,18 @@ These are documented, not decided.
 ## 6. Pro, Max, Ultra
 
 Not started, by instruction. Architecture preparation so far: the entitlement engine and `FeatureKey` enum accept new tier features without changes to Basic code. No code exists for face-scan attendance or USB OTG signature pads (approved Max technology choices); they are recorded here only so the architecture can accommodate them later.
+
+
+## 7. Current owner-approved Stage 1 onboarding scope
+
+The current planning authority is ADR-021 and ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md. The following are **Planned**, not implemented/verified based on this document:
+- Welcome language persistence and Get Started → Login.
+- Mobile number + 6-digit local PIN login and Individual / Organization Signup.
+- One local user per device, account replacement warning and explicit confirmation.
+- Session persistence until Logout.
+- Protected local-device backup Export / Import and recovery.
+- Optional Workspace Setup with Save / Cancel / Skip.
+- Five-section Main Screen navigation with fixed Dashboard and four configurable sections.
+- Main Screen detailed visual design remains Stage 2.
+
+The historical implementation snapshot above must be re-audited against the latest implementation branch before coding or testing claims are relied upon.
