@@ -1,6 +1,6 @@
 # Stage 2 — Main Screen and Experience Decision Backlog
 
-**Status:** Open for owner discussion. No detailed UI decisions are locked yet.  
+**Status:** Partially confirmed; remaining decisions are open for owner discussion.  
 **Source baseline:** Stage 1 ADR-021 and ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md.
 
 ## 1. Confirmed constraints inherited from Stage 1
@@ -11,21 +11,40 @@
 - Dashboard is fixed and cannot be removed or replaced.
 - The other four sections can be changed by the user through Settings.
 - Navigation preferences are persisted locally.
-- The detailed Main Screen design is intentionally deferred to Stage 2.
+- Stage 1 domain model remains Workspace → Site → Season / Production Cycle.
 
-## 2. Main Screen and Dashboard
+## 2. Owner-confirmed Stage 2 decisions
 
-Discuss and lock:
-- Overall screen composition and app-bar/header responsibilities.
-- Dashboard information hierarchy and first-use empty state.
-- Workspace and active Season context presentation.
-- Dashboard widgets, summaries, quick actions and their ordering.
-- Widget visibility, arrangement and responsive behavior.
-- Loading, empty, offline and error states.
+Detailed requirements are recorded in:
+- [HOME_DASHBOARD_SPEC.md](HOME_DASHBOARD_SPEC.md)
+- [HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md](HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md)
 
-Do not assume a final widget list before owner review.
+Confirmed:
+- All five primary pages use the same shared app shell.
+- Hamburger access and the same notification icon appear on all five pages.
+- Other right-side app-bar action icons may differ by page.
+- Home app bar shows selected Site / Farm Location as title and its Active Season / Production Cycle as subtitle, with a Site-scoped Season dropdown.
+- The other four pages show their own page name instead of the Home Site / Season selector.
+- Home dashboard order: All Seasons Summary, configurable Quick Actions, Active Crops, Your Farms.
+- All Seasons Summary covers the current Fiscal Year from its start through the current date, across all Seasons.
+- Quick Actions support adding and removing shortcuts.
+- Active Crop rows show crop name, start date, Site name, status, age, sales and expense; selecting a row opens its Season / Production Cycle detail.
+- Farm rows show name, Owned / Contract type, area, income and expense. Selecting a Farm opens its editable Farm Form.
+- Farm Form contains separate Crops and Expenses tabs.
+- Free Plan allows up to 2 Farms / Sites and up to 5 Active Seasons.
+- Completed / historical Seasons are unlimited and do not count against the Free active-season limit.
+- Paid subscriptions have no numerical Active Season limit.
 
-## 3. Five-section navigation
+## 3. Remaining Main Screen and Dashboard decisions
+
+- First-use empty states for summary, Quick Actions, Active Crops and Your Farms.
+- Exact financial calculation rules and presentation for profit and wages payable.
+- Quick Action catalogue, maximum visible count, ordering and persistence.
+- Active Crop filtering and treatment of paused or temporarily inactive production cycles.
+- Farm Form field specification, validation, and exact summary placement.
+- Loading, offline, error and responsive states.
+
+## 4. Five-section navigation
 
 Discuss and lock:
 - Navigation placement and responsive behavior across phone, tablet and web.
@@ -38,7 +57,7 @@ Discuss and lock:
 
 The Dashboard fixed-section rule is already approved and is not an open decision.
 
-## 4. Core section screens
+## 5. Core section screens
 
 Plan each screen separately:
 - Attendance / Active Season
@@ -48,7 +67,7 @@ Plan each screen separately:
 
 For each, define purpose, key workflows, information architecture, filters, actions, empty states and navigation relationships before visual polish.
 
-## 5. Shared design system and customization
+## 6. Shared design system and customization
 
 Discuss and lock:
 - Shared widgets and component library.
@@ -61,9 +80,22 @@ Discuss and lock:
 
 Avoid implementing a generic drag-and-drop/customization engine until the actual supported customization requirements are approved.
 
-## 6. Stage 2 outputs
+## 7. Subscription and entitlement clarification
 
-Expected planning artifacts (final filenames may be adjusted during planning):
+Owner-confirmed limits:
+- Free Plan: maximum 2 Farms / Sites.
+- Free Plan: maximum 5 Active Seasons.
+- Completed / historical Seasons: unlimited.
+- Paid subscriptions: no numerical Active Season limit.
+
+Still unresolved:
+- Multi-Site functionality was also specified as paid-only, while Free Plan allows up to two Farms / Sites. Clarify whether Free users may switch between both allowed Sites or whether multi-Site access/switching remains paid-only.
+- Paid Site limits, if any, depend on subscription tier and have not yet been specified.
+- Exact upgrade-screen triggers and messaging for each entitlement boundary.
+
+## 8. Stage 2 outputs
+
+Expected planning artifacts:
 - Main Screen and navigation specification.
 - Dashboard specification and widget catalogue.
 - Attendance / Active Season screen specification.
@@ -75,11 +107,10 @@ Expected planning artifacts (final filenames may be adjusted during planning):
 - Typography, theme and layout customization specification.
 - Updated decision log and Stage 2 implementation sequence.
 
-## 7. Explicit non-goals at branch initialization
+## 9. Explicit non-goals
 
-- No Stage 2 UI implementation.
-- No assumed Dashboard widget layout.
-- No final navigation editor design.
-- No assumed list of all available navigation destinations.
+- No Stage 2 UI implementation during planning.
+- No assumed final navigation editor design.
+- No assumed list of all available navigation destinations beyond confirmed requirements.
 - No assumed drag-and-drop behavior or arbitrary custom widget engine.
 - No changes to Stage 1 authentication, Workspace Setup or data ownership decisions without a new owner-approved ADR.
