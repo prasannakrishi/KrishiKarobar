@@ -6,26 +6,38 @@
 
 ## 1. Main App Bar
 
-The Main Screen app bar uses this left-to-right structure:
+The Main Screen app bar uses this structure:
 
 1. Hamburger icon (three horizontal lines) at the top-left corner.
-2. The currently selected Active Season / Production Cycle name.
-3. A downward dropdown arrow immediately after the season name.
+2. Selected Site / Farm Location name as the primary title.
+3. A dropdown arrow beside the Site name. This opens the Season / Production Cycle list belonging to the currently selected Site.
+4. The currently active Season / Production Cycle name appears directly below the Site name as a subtitle.
 
-The season name and dropdown arrow form one selector. Tapping it opens the list of available Seasons / Production Cycles for the current Site and allows the user to change the active production context.
+The selector must show the available Seasons / Production Cycles for the selected Site only. Selecting a different Season updates the active production context. The active Season is displayed as the subtitle; it is not the primary app bar title.
 
 The hamburger icon opens the Quick Links drawer.
 
-Do not replace the Active Season selector with a Workspace selector. Workspace/Site context and Active Season context remain distinct domain concepts.
+The app bar must keep Site context and Season context distinct. Do not replace the Site selector with a Workspace selector. Workspace, Site and Season / Production Cycle remain separate domain concepts.
 
-## 2. Hamburger Drawer — Proposed Information Architecture
+## 2. Site Switching
 
-The drawer starts with the current Workspace identity and a session/context action.
+“Change Session” in the drawer header means switching to another Site / Farm Location within the current Workspace.
+
+- It opens the available Site / Farm Location choices for the current Workspace.
+- Selecting another Site changes the selected Site context.
+- After a Site is selected, the app bar's Season dropdown must show only that Site's Seasons / Production Cycles.
+- The active Season subtitle must reflect the active Season for the newly selected Site. If no Season is active for that Site, show an appropriate no-active-season state; do not silently retain a Season belonging to the previous Site.
+- This action does not log out the user, switch user accounts, or change the Workspace.
+- Site switching must not reassign or rewrite historical records. Existing records retain their original Site and Season references.
+
+## 3. Hamburger Drawer — Proposed Information Architecture
+
+The drawer starts with the current Workspace identity and a Site-switching action.
 
 ### Header
 - Current Workspace name (example shown by owner: “Bihani Agro”; this is dynamic data, not a hard-coded brand).
 - Workspace type/descriptor: “Farm Workspace”.
-- “Change Session” action.
+- “Change Session” action — switches Site / Farm Location as defined in Section 2.
 
 ### MONEY
 - Entries
@@ -53,10 +65,11 @@ The drawer starts with the current Workspace identity and a session/context acti
 
 The supplied reference labels “Bihani Agro” and “AgroLedger” are examples from the source layout. In KrishiKarobar, the Workspace name must be dynamic and the product brand must read “KrishiKarobar”.
 
-## 3. Navigation and Domain Constraints
+## 4. Navigation and Domain Constraints
 
 - The drawer is a Quick Links/navigation surface, not a replacement for the Stage 1 Workspace → Site → Season / Production Cycle model.
-- The Active Season selector remains visible in the app bar independently of the drawer.
+- The app bar displays the selected Site as its title and the active Season for that Site as its subtitle.
+- The Season dropdown is scoped to the selected Site only.
 - “My Crops” is a crop-specific destination; use “Operations” as the generic operational label where the destination must cover crop, dairy, fishery, livestock, poultry, orchard and other production types, consistent with the approved Stage 1 dashboard/season specification.
 - “Farm Work” must be defined distinctly from the generic Operations destination before implementation, to avoid duplicate or ambiguous navigation.
 - Attendance and Parties must reuse the approved Stage 1 Party and Attendance domain specifications.
@@ -64,20 +77,24 @@ The supplied reference labels “Bihani Agro” and “AgroLedger” are example
 - Offline Ready is a product capability/status statement. If displayed as a live status indicator, its visual state and wording must reflect actual local availability/sync state rather than being a permanently misleading connectivity indicator.
 - The Stage 1 approved rule that Dashboard is a fixed Main Screen navigation section and the other four primary sections are customizable remains in force. The relationship between that five-section navigation and this drawer's Quick Links must be specified before implementation; do not silently treat every drawer link as a primary navigation slot.
 
-## 4. Open Decisions Before Locking
+## 5. Open Decisions Before Locking
 
-1. **Change Session meaning:** Confirm whether this switches Workspace, Site, user session, or another operational context. Do not infer that it means logout or Active Season change.
-2. **PRO section:** Confirm whether it is a heading, subscription-gated group, upgrade entry point, or module category; identify its destinations and entitlement rules.
-3. **Primary navigation relationship:** Define how Dashboard and the four configurable primary navigation slots coexist with drawer Quick Links.
-4. **Farm Work vs Operations:** Define whether Farm Work is a specific task/work-log feature or an alias/subset of Operations.
-5. **Reports scope:** Confirm whether Reports includes financial reports only or all workspace/production reports.
-6. **Drawer behavior:** Define width, modal/rail behavior, close gestures, selection highlighting, and responsive behavior for phone, tablet and web.
+1. **PRO section:** Confirm whether it is a heading, subscription-gated group, upgrade entry point, or module category; identify its destinations and entitlement rules.
+2. **Primary navigation relationship:** Define how Dashboard and the four configurable primary navigation slots coexist with drawer Quick Links.
+3. **Farm Work vs Operations:** Define whether Farm Work is a specific task/work-log feature or an alias/subset of Operations.
+4. **Reports scope:** Confirm whether Reports includes financial reports only or all workspace/production reports.
+5. **Drawer behavior:** Define width, modal/rail behavior, close gestures, selection highlighting, and responsive behavior for phone, tablet and web.
+6. **Site-switching presentation:** Confirm the exact Site selection UI and the behavior when a Site has no active Season. The context-switching meaning itself is confirmed: Change Session switches Site / Farm Location, not Workspace or user account.
 
-## 5. Acceptance Criteria (after decisions are locked)
+## 6. Acceptance Criteria (after decisions are locked)
 
 - Hamburger icon is at the top-left of the Main Screen app bar.
-- Active Season / Production Cycle name and dropdown arrow appear immediately after the hamburger icon.
-- Selecting the season opens the current Site's available production cycles and updates active context without changing historical record ownership.
+- Selected Site / Farm Location name appears as the app bar's primary title.
+- A dropdown arrow beside the Site name opens the Seasons / Production Cycles belonging only to the selected Site.
+- The active Season / Production Cycle appears directly below the Site name as a subtitle.
+- Selecting a Season updates the active production context without changing historical record ownership.
+- “Change Session” switches Site / Farm Location within the current Workspace, not the Workspace or user account.
+- After switching Site, the Season list and active Season subtitle reflect the newly selected Site.
 - Drawer displays the dynamic Workspace name and “Farm Workspace” descriptor.
 - Drawer groups and labels match the approved final information architecture.
 - Product footer says “KrishiKarobar”; no AgroLedger branding remains.
