@@ -14,7 +14,7 @@ Free, Basic, Pro, Max, and Ultra use one Flutter application and one codebase. F
 The initial Sembast choice is replaced by Drift + SQLite. Local reads and writes remain the normal application path for all plans. The local database is not a cloud cache; it is the primary operational database on each device.
 
 ## ADR-003 — Free use without login
-**Status:** Accepted
+**Status:** Superseded by ADR-021 for the current onboarding flow
 
 Free users can use the app locally without account login. Cloud backup/sync and multi-device access are paid-plan capabilities.
 
@@ -91,12 +91,12 @@ FCM targets authorized app users. Workers without app accounts require a separat
 **Consequences:** Lowest cost does not mean selecting the free tier regardless of reliability. Production budget and backup/restore objectives must be confirmed before launch.
 
 ## ADR-013 — Four-tier subscription development sequence
-**Status:** Accepted — 2026-12-16
+**Status:** Accepted for tier sequence; its no-login clause is superseded by ADR-021
 
 **Context:** The product needs staged delivery so the core farm-management application is completed before advanced automation and enterprise capabilities are built.
 
 **Decision:**
-- Keep a Free local-only edition without mandatory login.
+- Keep a Free local-only edition. Local mobile/PIN login is required by the current first-run flow; it does not require cloud authentication or internet.
 - Deliver paid tiers in this order: Basic, Pro, Max, Ultra.
 - Basic completes essential farm/business modules, subscription foundation, and authenticated cloud backup/sync.
 - Pro adds advanced planning, analytics, inventory, productivity, schedules, and reporting.
@@ -153,12 +153,12 @@ FCM targets authorized app users. Workers without app accounts require a separat
 
 
 ## ADR-017 — Guided Nepal-first offline App Setup
-**Status:** Accepted — 2026-12-16
+**Status:** Superseded by ADR-021 for the Stage 1 first-run sequence and Workspace Setup screen
 
 **Context:** The first-run experience must be simple for individual farmers and agricultural organizations, work fully offline, avoid repeating signup information, and collect only configuration required by the current local application.
 
 **Decision:**
-- Use a guided multi-step setup wizard after signup, supporting Personal Farm and Organization workspace types.
+- Historical decision: use a guided multi-step setup wizard after signup. This sequence is superseded by ADR-021; retain the remaining activity-driven configuration concepts only where separately approved for later Workspace configuration.
 - Reuse all information already captured by signup. Do not ask for the same owner, mobile, organization registration, or profile fields again.
 - Country is fixed to Nepal (NP) in the current local setup. Address selection follows Province → District → Municipality/Rural Municipality → Ward.
 - Agricultural activity types are grouped into categories and support multi-select. Selected activities drive the fields shown in the following farm-configuration step.
@@ -256,7 +256,7 @@ FCM targets authorized app users. Workers without app accounts require a separat
 
 **Decision:**
 - The top-level data boundary is **Workspace**, whose type is either **Organization** or **Individual**.
-- For an Individual workspace, the Individual owner is the workspace principal and the login user when authentication is enabled. Do not create a duplicate Individual owner record. Free local use may create a local owner identity without mandatory login or internet.
+- For an Individual workspace, the Individual owner is the workspace principal. The device-level local account authenticates the person with mobile number + 6-digit PIN; it remains distinct from Workspace. Local use requires no internet or cloud identity provider.
 - For an Organization workspace, the Organization is the workspace owner; authenticated users are its authorized owner/admin/member identities and are associated through membership/role records.
 - **Site** is the farm/location boundary. Farm → Land → Plot may describe its physical subdivisions where applicable. Land and Plot are optional for non-land-based facilities and production.
 - Each Site supports multiple concurrent **Seasons / Production Cycles**. A Season represents an active crop, product, batch, or other production cycle, not only a crop/calendar season.
@@ -294,6 +294,30 @@ FCM targets authorized app users. Workers without app accounts require a separat
 **Consequences:**
 - This ADR supersedes ADR-003's login-free local entry statement and the no-login statement in ADR-013 for the current first-run flow. Offline local operation remains required; local login does not imply cloud authentication.
 - This ADR supersedes the older Welcome/setup sequence and Personal Farm terminology in APP_SETUP_SPEC.md.
+- Local user/session/account replacement and backup/restore need dedicated data models, security controls and tests.
+- Do not treat a mobile number as verified identity or implement insecure PIN reset from the number alone.
+- Detailed navigation layout and Dashboard design remain Stage 2 decisions.
+
+
+## ADR-021 — Single local account, PIN login and optional Workspace onboarding
+**Status:** Accepted and LOCKED — project owner, 2026-12-18
+
+**Context:** The project owner approved a first-run journey from Welcome through local account creation and into the Main Screen. The previous planning baseline described login-free local use and a longer multi-step setup wizard. The current product direction requires a local mobile-number/PIN account while keeping the application and business data offline-first.
+
+**Decision:**
+- Welcome language selection is persisted locally and applies to all subsequent screens. Get Started opens Login.
+- Local login uses mobile number (+977 default) plus a 6-digit PIN. Without SMS or another verification channel, the mobile number is a local identifier only and does not prove phone ownership.
+- Signup supports Individual and Organization account profiles. Individual fields: Account Name, mobile number, full address, 6-digit PIN and confirmation. Organization fields: Organization Name, organization registration number, mobile number, full address, 6-digit PIN and confirmation. Terms & Privacy acceptance is required.
+- One local user account is allowed per device. Replacing an existing account requires an explicit warning identifying the old mobile number and describing permanent deletion of its local account/data. Preserve data if the user cancels and offer local export backup before replacement.
+- The session remains active across app restarts until explicit Logout.
+- Stage 1 backup/recovery is protected local-device Export / Import. Cloud backup and sync are separate capabilities.
+- Signup opens one optional Workspace Setup screen. Workspace Name is prefilled from the account display name; categories are multi-select; area stores value plus unit; Start Date means crop/farm operation start; Note is optional. Save creates a Workspace; Skip creates none and proceeds.
+- Main Screen has five navigation sections: Dashboard (Home), Attendance / Active Season, Entries, Parties and More. Dashboard is fixed; the other four sections are configurable in Settings and persisted locally. Detailed Main Screen UI is deferred to Stage 2.
+- Workspace is distinct from the local login account and Account Type. A local account can exist without a Workspace. Preserve Workspace → Site → Season / Production Cycle.
+
+**Consequences:**
+- This ADR supersedes ADR-003's login-free local entry statement and the no-login clause in ADR-013 for the current first-run flow. Offline local operation remains required; local login does not imply cloud authentication.
+- This ADR supersedes the old Welcome/setup sequence and Personal Farm terminology in APP_SETUP_SPEC.md.
 - Local user/session/account replacement and backup/restore need dedicated data models, security controls and tests.
 - Do not treat a mobile number as verified identity or implement insecure PIN reset from the number alone.
 - Detailed navigation layout and Dashboard design remain Stage 2 decisions.
