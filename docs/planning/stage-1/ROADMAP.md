@@ -128,18 +128,23 @@ Complete and verify Basic before Pro feature development; Pro before Max; Max be
 - Ultra AI provider, API limits, marketplace operating model, and supply-chain scope.
 - Production hosting tier, backup retention, recovery objectives, and support commitments.
 
-### App Setup — Stage 1 Foundation
-The guided local App Setup is part of the Stage 1 foundation:
-- [ ] Personal Farm and Organization workspace selection.
-- [ ] Reuse signup-captured fields without duplicate prompts.
-- [ ] Nepal-only address hierarchy and fixed country code NP.
-- [ ] Categorized multi-select agricultural activities.
-- [ ] Activity-driven farm configuration, total area, and per-entry measurement units.
-- [ ] Currency selection with NPR default, optional fiscal-year range, and multi-select payment methods.
-- [ ] Nepali date/time defaults and language-derived number formatting.
-- [ ] Offline draft persistence, resume, validation, and idempotent completion.
+### Stage 1 — Welcome to Main Screen (owner-approved scope, 2026-12-18)
+The approved first-run flow and acceptance criteria are defined in ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md:
+- [ ] Welcome branding and persisted English/Nepali language selection.
+- [ ] Local mobile-number login with 6-digit PIN; no SMS/cloud authentication prerequisite.
+- [ ] Individual / Organization signup with the approved account-specific fields.
+- [ ] One local account per device; explicit destructive replacement warning and backup opportunity.
+- [ ] Persistent local session until explicit Logout.
+- [ ] Protected local-device Export / Import backup and recovery.
+- [ ] Optional single-screen Workspace Setup after Signup, with Save / Cancel / Skip.
+- [ ] Workspace Name auto-filled from account display name; agricultural categories multi-select.
+- [ ] Workspace area value + selected Nepal-relevant unit; preserve original value/unit; conversion deferred.
+- [ ] Optional crop/farm Start Date and Note.
+- [ ] Main Screen entry with Dashboard selected and five navigation sections.
+- [ ] Dashboard fixed; other four navigation sections configurable in Settings and persisted locally.
+- [ ] Detailed Main Screen visual design and navigation-editor UI deferred to Stage 2.
 
-Deferred to a future online/subscription-enabled organization setup: Google Maps/GPS location and polygon field marking, plus setup-time employee/headcount configuration. This deferral does not remove separate worker records, attendance, or workforce-management modules.
+Do not implement the historical multi-step wizard described in ADR-017 as the first-run sequence. Other later Workspace configuration capabilities remain separate product work and require their own approval.
 
 
 ## Stage 1 architecture alignment work
