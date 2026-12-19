@@ -13,7 +13,7 @@ class LoginView extends GetView<LoginController> {
         centerTitle: true,
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
+        child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,19 +56,20 @@ class LoginView extends GetView<LoginController> {
                 ),
               ),
               const SizedBox(height: 8),
-              TextField(
-                controller: controller.pinController,
-                obscureText: true,
-                keyboardType: TextInputType.number,
-                maxLength: 6,
-                decoration: InputDecoration(
-                  hintText: 'pin_hint'.tr,
-                  prefixIcon: const Icon(Icons.lock),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+              Obx(() => TextField(
+                    controller: controller.pinController,
+                    obscureText: true,
+                    keyboardType: TextInputType.number,
+                    maxLength: 6,
+                    decoration: InputDecoration(
+                      hintText: 'pin_hint'.tr,
+                      prefixIcon: const Icon(Icons.lock),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onChanged: (_) => controller.errorMessage,
+                  )),
               const SizedBox(height: 16),
               Obx(() => controller.errorMessage.isNotEmpty
                   ? Text(

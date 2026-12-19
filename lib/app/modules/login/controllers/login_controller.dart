@@ -12,6 +12,7 @@ class LoginController extends GetxController {
   final _mobileNumber = RxString('');
   final _isLoggingIn = RxBool(false);
   final _errorMessage = RxString('');
+  final obscurePin = RxBool(true);
 
   String get mobileNumber => _mobileNumber.value;
   bool get isLoggingIn => _isLoggingIn.value;
@@ -33,6 +34,10 @@ class LoginController extends GetxController {
   void setMobileNumber(String value) {
     _mobileNumber.value = value;
     _errorMessage.value = '';
+  }
+
+  void toggleObscurePin() {
+    obscurePin.value = !obscurePin.value;
   }
 
   Future<void> _checkSession() async {

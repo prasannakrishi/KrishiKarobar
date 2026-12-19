@@ -5,6 +5,7 @@ abstract class Routes {
   static const signup = _Paths.signup;
   static const workspaceSetup = _Paths.workspaceSetup;
   static const mainScreen = _Paths.mainScreen;
+  static const forgotPin = _Paths.forgotPin;
 }
 
 abstract class _Paths {
@@ -14,4 +15,5 @@ abstract class _Paths {
   static const signup = '/signup';
   static const workspaceSetup = '/workspace-setup';
   static const mainScreen = '/main-screen';
+  static const forgotPin = '/forgot-pin';
 }
