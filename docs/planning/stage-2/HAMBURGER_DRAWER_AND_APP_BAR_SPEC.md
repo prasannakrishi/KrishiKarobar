@@ -1,8 +1,8 @@
-# KrishiKarobar — Shared App Bar and Hamburger Quick Links
+# KrishiKarobar — Shared App Bar, Main Navigation and Hamburger Quick Links
 
 **Status:** Owner-confirmed planning decisions — 2026-12-19  
 **Stage:** Stage 2 Planning  
-**Scope:** Shared app bar behavior and hamburger navigation drawer. This specification records confirmed requirements and unresolved details; it does not authorize implementation.
+**Scope:** Shared app bar, five-slot primary navigation, Settings-based page assignment, Home Quick Actions and hamburger drawer. This specification records confirmed requirements and unresolved details; it does not authorize implementation.
 
 ## 1. Shared App Shell
 
@@ -11,9 +11,43 @@ All five primary navigation pages use the same app shell, including shared layou
 - The hamburger icon is consistently placed at the top-left and opens the Quick Links drawer.
 - A notification icon is present on all five primary pages in the same app-bar position.
 - Right-side action icons other than Notifications are page-specific and may differ according to each page's workflows.
-- Dashboard / Home remains the fixed primary navigation section. The other four primary navigation slots remain configurable through Settings, as approved in Stage 1.
+- Main Navigation contains exactly five slots.
 
-## 2. Home App Bar
+## 2. Main Navigation — Confirmed Structure
+
+The five navigation slots are:
+
+| Slot | Default destination | Changeable? |
+|---|---|---|
+| Page 1 | Home | No — always fixed |
+| Page 2 | Activities | Yes — through Settings |
+| Page 3 | Entries | Yes — through Settings |
+| Page 4 | Parties | Yes — through Settings |
+| Page 5 | More | No — always fixed |
+
+### Configurable function catalogue
+
+The owner-confirmed independent functions available for assignment to Pages 2, 3 and 4 are:
+
+- Activities
+- Attendance
+- Reporting
+- Entries
+- Sites / Farms
+- Parties
+
+Rules:
+
+- Home always remains in Page 1 and cannot be replaced.
+- More always remains in Page 5 and cannot be replaced.
+- Page 2, Page 3 and Page 4 can each be assigned a function through Settings.
+- Default assignments are Activities, Entries and Parties respectively.
+- Users may change those assignments when needed.
+- These are independent functions; Attendance and Reporting are not nested under Activities or another function.
+- Navigation assignment changes which functions appear in the primary navigation. They do not remove or disable the other available functions; those remain accessible through their relevant Quick Links / shortcuts where provided.
+- The duplicate-assignment policy, exact Settings editor interaction and persistence/migration behavior remain open unless separately confirmed.
+
+## 3. Home App Bar
 
 On Home only, the app bar displays:
 
@@ -27,15 +61,34 @@ The Site dropdown opens the Seasons / Production Cycles belonging only to the cu
 
 If the selected Site has no active Season, show a clear empty/no-active-season state. Never retain or display an active Season belonging to another Site.
 
-## 3. Other Four Primary Pages
+## 4. Other Main Pages
 
-The other four primary pages use the same shared app shell, but their app bar title is the current page name. They do not show the Home Site / Active Season selector in the app bar.
+Pages 2, 3, 4 and 5 use the same shared app shell, but their app bar title is the current page name. They do not show the Home Site / Active Season selector in the app bar.
 
 - Keep the hamburger icon and shared notification icon in the same positions.
 - Page-specific actions may appear on the right.
-- Do not show the Site / Active Season selector as the title/subtitle on these four pages.
+- Do not show the Site / Active Season selector as the title/subtitle on these pages.
 
-## 4. Site Switching
+## 5. Home Quick Actions — Separate Customization
+
+Quick Actions are a separate Home Dashboard shortcut system. They do not control or change the five Main Navigation assignments.
+
+The owner-confirmed Edit Quick Actions behavior is:
+
+- **Add:** add an available function/action to Home Quick Actions.
+- **Remove:** remove an existing shortcut from Home Quick Actions.
+- **Reorder:** long-press and drag to change shortcut order.
+- **Save:** save the edited Quick Actions arrangement.
+- **Reset:** restore the default Quick Actions arrangement.
+
+Additional rules:
+
+- A function may be available both in Main Navigation and in Home Quick Actions.
+- Changing Quick Actions must not change Main Navigation assignments.
+- Changing Main Navigation assignments must not automatically add or remove Quick Actions.
+- The exact full action catalogue, maximum visible count and default action list remain to be specified.
+
+## 6. Site Switching
 
 “Change Session” in the drawer header means switching the selected Site / Farm Location within the current Workspace. It does not mean changing the user account, logging out, changing Workspace, or changing the active Season directly.
 
@@ -48,14 +101,14 @@ The other four primary pages use the same shared app shell, but their app bar ti
 
 ### Subscription interaction
 
-The owner confirmed that Multi-Site functionality is a paid feature and that attempting to use a paid-locked feature must show the Subscription Plan screen. The owner also confirmed a Free Plan maximum of two Farms / Sites. The exact relationship between these two requirements remains unresolved: clarify whether Free users can switch between two allowed Sites, or whether access/switching across multiple Sites remains paid-only. Do not implement an inferred entitlement rule.
+The owner confirmed a Free Plan maximum of two Farms / Sites. A previous requirement also described Multi-Site functionality as paid-only. The exact relationship between these two requirements remains unresolved: clarify whether Free users can switch between two allowed Sites, or whether access/switching across multiple Sites remains paid-only. Do not implement an inferred entitlement rule.
 
-## 5. Hamburger Drawer — Proposed Information Architecture
+## 7. Hamburger Drawer — Proposed Information Architecture
 
 ### Header
 - Current Workspace name (example: “Bihani Agro”; dynamic data, not hard-coded).
 - Workspace type/descriptor: “Farm Workspace”.
-- “Change Session” action — switches Site / Farm Location as defined in Section 4.
+- “Change Session” action — switches Site / Farm Location as defined in Section 6.
 
 ### MONEY
 - Entries
@@ -83,41 +136,48 @@ The owner confirmed that Multi-Site functionality is a paid feature and that att
 
 The reference labels “Bihani Agro” and “AgroLedger” are examples from the source layout. In KrishiKarobar, the Workspace name is dynamic and the product brand must read “KrishiKarobar”.
 
-## 6. Navigation and Domain Constraints
+## 8. Navigation and Domain Constraints
 
-- The drawer is a Quick Links/navigation surface, not a replacement for the Stage 1 Workspace → Site → Season / Production Cycle model.
-- The Home app bar displays the selected Site as its title and its active Season as its subtitle.
+- The drawer is a Quick Links/navigation surface, not a replacement for the five-slot primary navigation.
+- Home displays the selected Site as its title and its active Season as its subtitle.
 - The Home Season dropdown is scoped to the selected Site only.
 - “My Crops” is crop-specific. Use “Operations” as the generic operational label where a destination must cover crop, dairy, fishery, livestock, poultry, orchard and other production types, consistent with Stage 1.
 - “Farm Work” must be defined distinctly from generic Operations before implementation to avoid duplicate or ambiguous navigation.
 - Attendance and Parties must reuse the approved Stage 1 Party and Attendance domain specifications.
 - Entries and Reports must use the shared financial / ledger foundation; do not create parallel financial records.
 - “Offline Ready” is a product capability/status statement. If displayed as a live status indicator, its visual state and wording must reflect actual local availability/sync state rather than being a permanently misleading connectivity indicator.
-- Drawer Quick Links must coexist with the approved five-section primary navigation; do not silently treat every drawer link as a primary navigation slot.
+- A function's presence or absence in Main Navigation must not be treated as its availability or subscription entitlement.
 
-## 7. Open Decisions Before Locking
+## 9. Open Decisions Before Locking
 
-1. **Multi-Site entitlement boundary:** Resolve the Free Plan two-Site allowance against the paid-only Multi-Site functionality rule.
-2. **PRO section:** Confirm whether it is a heading, subscription-gated group, upgrade entry point, or module category; identify destinations and entitlement rules.
-3. **Primary navigation relationship:** Define how Dashboard and the four configurable primary navigation slots coexist with drawer Quick Links.
-4. **Farm Work vs Operations:** Define whether Farm Work is a specific task/work-log feature or an alias/subset of Operations.
-5. **Reports scope:** Confirm whether Reports includes financial reports only or all workspace/production reports.
-6. **Drawer behavior:** Define width, modal/rail behavior, close gestures, selection highlighting, and responsive behavior for phone, tablet and web.
-7. **Site-switching presentation:** Define the exact Site selection UI and the no-active-season state.
+1. **Main Navigation duplicate assignments:** Confirm whether the same function may be assigned to more than one of Pages 2–4.
+2. **Navigation editor:** Define the exact Settings interaction for changing Page 2, 3 and 4 assignments, including persistence and reset-to-default behavior.
+3. **Quick Actions catalogue:** Confirm the full available action catalogue, default shortcuts and maximum visible count.
+4. **Multi-Site entitlement boundary:** Resolve the Free Plan two-Site allowance against the paid-only Multi-Site functionality rule.
+5. **PRO section:** Confirm whether it is a heading, subscription-gated group, upgrade entry point, or module category; identify destinations and entitlement rules.
+6. **Farm Work vs Operations:** Define whether Farm Work is a specific task/work-log feature or an alias/subset of Operations.
+7. **Reports scope:** Confirm whether Reports includes financial reports only or all workspace/production reports.
+8. **Drawer behavior:** Define width, modal/rail behavior, close gestures, selection highlighting, and responsive behavior for phone, tablet and web.
+9. **Site-switching presentation:** Define the exact Site selection UI and the no-active-season state.
 
-## 8. Acceptance Criteria
+## 10. Acceptance Criteria
 
 - All five primary pages use the same app shell.
+- Main Navigation has exactly five slots: fixed Home, configurable Pages 2–4, fixed More.
+- Default Page 2, 3 and 4 assignments are Activities, Entries and Parties.
+- Settings can change the function assigned to each of Pages 2–4.
+- The available confirmed assignment functions include Activities, Attendance, Reporting, Entries, Sites / Farms and Parties.
+- Home Quick Actions independently support add, remove, drag-reorder, Save and Reset.
+- Editing Quick Actions does not change Main Navigation assignments, and vice versa.
 - Hamburger icon is at the top-left on all five pages.
 - The same notification icon appears on all five pages.
 - Right-side actions other than Notifications can differ by page.
 - Home displays selected Site as title and active Season as subtitle.
-- The other four pages display their page name instead of the Site / Season selector.
+- Pages 2–5 display their page name instead of the Site / Season selector.
 - Home's Site dropdown lists only Seasons / Production Cycles belonging to the selected Site.
 - “Change Session” switches Site / Farm Location within the current Workspace, subject to entitlement.
 - Site switching does not change user account, Workspace or historical record ownership.
 - Drawer displays dynamic Workspace name and “Farm Workspace”.
 - Product footer says “KrishiKarobar”; no AgroLedger branding remains.
 - Offline status presentation is accurate.
-- Drawer Quick Links do not violate the five-section primary navigation model.
-- Phone, tablet and web drawer behavior is specified and testable.
+- Drawer Quick Links coexist with the five-slot primary navigation.
