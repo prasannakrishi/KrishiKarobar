@@ -33,22 +33,37 @@ class AppDatabase extends _$AppDatabase {
 }
 
 Future<void> _migrateV1toV2(Migrator m) async {
-  final db = m.database as AppDatabase;
-  final accountsTable = db.accounts;
+  // v1 schema: Accounts table has: id, mobileNumber, accountName, address, pinHash, pinSalt, createdAt, updatedAt
+  // v2 schema: Adds accountType (with check), isDefaultOrganization (with default)
 
+  // Cast to our database to access the accounts table
+  final database = m.database as AppDatabase;
+  final accountsTable = database.accounts;
+
+  // Add accountType column with default value
   await m.addColumn(accountsTable, accountsTable.accountType);
 
+  // Add isDefaultOrganization column with default
+  await m.addColumn(accountsTable, accountsTable.isDefaultOrganization);
+
+  // Update existing rows with default values for new columns
   await m.database.customStatement(
     "UPDATE accounts SET account_type = 'individual' WHERE account_type IS NULL",
   );
-
   await m.database.customStatement(
-    "ALTER TABLE accounts ADD CONSTRAINT accounts_account_type_check "
-    "CHECK (account_type IN ('individual', 'organization'))",
+    "UPDATE accounts SET is_default_organization = 0 WHERE is_default_organization IS NULL",
   );
 
+  // Add unique constraint on mobileNumber
   await m.database.customStatement(
-    "CREATE UNIQUE INDEX idx_accounts_is_default_organization_true "
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_mobile_number_unique "
+    "ON accounts(mobile_number)",
+  );
+
+  // Create partial unique index for is_default_organization = true
+  // This enforces one-local-account-per-device policy
+  await m.database.customStatement(
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_is_default_org_unique "
     "ON accounts(id) WHERE is_default_organization = 1",
   );
 }

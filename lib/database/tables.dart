@@ -60,7 +60,8 @@ class Workspaces extends Table {
 class Farms extends Table {
   TextColumn get id => text().named('id').clientDefault(() => const Uuid().v4())();
   TextColumn get workspaceId =>
-      text().named('workspace_id').references(Workspaces, #id)();
+      text().named('workspace_id').references(Workspaces, #id,
+          onDelete: KeyAction.restrict)();
   TextColumn get name => text().named('name')();
   TextColumn get location => text().named('location')();
   TextColumn get description => text().named('description').nullable()();
@@ -78,9 +79,11 @@ class Farms extends Table {
 class Lands extends Table {
   TextColumn get id => text().named('id').clientDefault(() => const Uuid().v4())();
   TextColumn get workspaceId =>
-      text().named('workspace_id').references(Workspaces, #id)();
+      text().named('workspace_id').references(Workspaces, #id,
+          onDelete: KeyAction.restrict)();
   TextColumn get farmId =>
-      text().named('farm_id').references(Farms, #id).nullable()();
+      text().named('farm_id').references(Farms, #id,
+          onDelete: KeyAction.restrict).nullable()();
   TextColumn get name => text().named('name')();
   RealColumn get areaSquareMeters =>
       real().named('area_square_meters')();
@@ -99,9 +102,11 @@ class Lands extends Table {
 class Plots extends Table {
   TextColumn get id => text().named('id').clientDefault(() => const Uuid().v4())();
   TextColumn get workspaceId =>
-      text().named('workspace_id').references(Workspaces, #id)();
+      text().named('workspace_id').references(Workspaces, #id,
+          onDelete: KeyAction.restrict)();
   TextColumn get landId =>
-      text().named('land_id').references(Lands, #id).nullable()();
+      text().named('land_id').references(Lands, #id,
+          onDelete: KeyAction.restrict).nullable()();
   TextColumn get name => text().named('name')();
   RealColumn get areaSquareMeters =>
       real().named('area_square_meters')();
