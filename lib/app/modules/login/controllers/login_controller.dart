@@ -44,14 +44,19 @@ class LoginController extends GetxController {
   }
 
   Future<void> _checkSession() async {
-    final db = Get.find<AppDatabase>();
-    final account = await (db.select(db.accounts)
-          ..where((t) => t.isDefaultOrganization.equals(true))
-          ..limit(1))
-        .getSingleOrNull();
+    try {
+      final db = Get.find<AppDatabase>();
+      final account = await (db.select(db.accounts)
+            ..where((t) => t.isDefaultOrganization.equals(true))
+            ..limit(1))
+          .getSingleOrNull();
 
-    if (account != null) {
-      Get.offAllNamed(Routes.mainScreen);
+      if (account != null) {
+        Get.offAllNamed(Routes.mainScreen);
+      }
+    } catch (e) {
+      // If database query fails, stay on login screen - user will need to login/signup
+      // This ensures the login screen remains visible for new users
     }
   }
 
