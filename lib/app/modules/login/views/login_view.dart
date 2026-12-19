@@ -8,115 +8,159 @@ class LoginView extends GetView<LoginController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('login'.tr),
-        centerTitle: true,
-      ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                'login_title'.tr,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
-                ),
+      body: Stack(
+        children: [
+          // Background
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/AppBackground.jpeg'),
+                fit: BoxFit.cover,
               ),
-              const SizedBox(height: 32),
-              Text(
-                'mobile_number'.tr,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                controller: controller.mobileNumberController,
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  hintText: 'mobile_number_hint'.tr,
-                  prefixIcon: const Icon(Icons.phone),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onChanged: controller.setMobileNumber,
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'pin'.tr,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Obx(() => TextField(
-                    controller: controller.pinController,
-                    obscureText: true,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    decoration: InputDecoration(
-                      hintText: 'pin_hint'.tr,
-                      prefixIcon: const Icon(Icons.lock),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          // Content
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Logo
+                    Image.asset(
+                      'assets/logos/KrishiKarobar logo.png',
+                      height: 120,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Krishi Karobar',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
                       ),
                     ),
-                    onChanged: (_) => controller.errorMessage,
-                  )),
-              const SizedBox(height: 16),
-              Obx(() => controller.errorMessage.isNotEmpty
-                  ? Text(
-                      controller.errorMessage,
-                      style: const TextStyle(
-                        color: Colors.red,
-                        fontSize: 14,
-                      ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Smart Agriculture • Better Farming • Better Business',
                       textAlign: TextAlign.center,
-                    )
-                  : const SizedBox.shrink()),
-              const SizedBox(height: 24),
-              Obx(() => ElevatedButton(
-                    onPressed: controller.isLoggingIn
-                        ? null
-                        : () => controller.login(),
-                    style: ElevatedButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.white70,
                       ),
                     ),
-                    child: controller.isLoggingIn
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            'login_btn'.tr,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
+                    const SizedBox(height: 24),
+                    // Glassmorphism Container
+                    Container(
+                      padding: const EdgeInsets.all(24),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.8),
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.lock, color: Colors.green),
+                              SizedBox(width: 8),
+                              Text(
+                                'Login with PIN',
+                                style: TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.green,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                          const Text(
+                            'Enter your mobile number and PIN to login',
+                            textAlign: TextAlign.center,
+                          ),
+                          const SizedBox(height: 24),
+                          // Mobile Input
+                          TextField(
+                            controller: controller.mobileNumberController,
+                            keyboardType: TextInputType.phone,
+                            decoration: InputDecoration(
+                              hintText: 'Mobile Number',
+                              prefixIcon: const Icon(Icons.phone),
+                              filled: true,
+                              fillColor: Colors.white.withOpacity(0.5),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
                             ),
                           ),
-                  )),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: controller.navigateToSignup,
-                child: Text('no_account'.tr),
+                          const SizedBox(height: 16),
+                          // PIN Input
+                          TextField(
+                            controller: controller.pinController,
+                            keyboardType: TextInputType.number,
+                            obscureText: true,
+                            decoration: InputDecoration(
+                              hintText: 'PIN',
+                              prefixIcon: const Icon(Icons.lock),
+                              suffixIcon: const Icon(Icons.visibility_off),
+                              filled: true,
+                              fillColor: Colors.white.withOpacity(0.5),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          // Login Button
+                          ElevatedButton(
+                            onPressed: () => controller.login(),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green,
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text('Login', style: TextStyle(fontSize: 16, color: Colors.white)),
+                                SizedBox(width: 8),
+                                Icon(Icons.arrow_forward, color: Colors.white),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          const Divider(),
+                          const SizedBox(height: 16),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextButton.icon(
+                                onPressed: controller.navigateToSignup,
+                                icon: const Icon(Icons.person_add),
+                                label: const Text('Signup'),
+                              ),
+                              TextButton(
+                                onPressed: () {},
+                                child: const Text('Forgot PIN?'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
