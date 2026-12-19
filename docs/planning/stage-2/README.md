@@ -1,8 +1,8 @@
 # KrishiKarobar — Stage 2 Planning
 
-**Status:** Active planning; selected Main Screen and Home Dashboard requirements are owner-confirmed.  
+**Status:** Active planning; core navigation structure and Home Dashboard requirements are owner-confirmed.  
 **Branch:** planning-stage-2  
-**Base:** planning-stage-1  
+**Base:** latest dev merged before this planning update  
 **Purpose:** Specify and lock the Main Screen and core navigation experience before implementation.
 
 Stage 2 is a planning-only branch. Owner-confirmed decisions are recorded in their relevant specifications. Remaining items stay explicitly open until confirmed; no UI implementation is authorized by planning documents alone.
@@ -11,30 +11,52 @@ Stage 2 is a planning-only branch. Owner-confirmed decisions are recorded in the
 
 1. Main Screen overall structure and responsive behavior.
 2. Dashboard (Home) information hierarchy, widgets and empty states.
-3. Five-section navigation behavior and Settings-based customization.
-4. Attendance / Active Season screen.
-5. Entries screen.
-6. Parties screen.
-7. More screen and module discovery.
-8. Shared widgets and reusable form components.
-9. Custom fields and configurable field behavior.
-10. Typography: font family, size scale and text hierarchy.
-11. Theme and appearance customization.
-12. Field, icon and component layout customization.
-13. Localization, accessibility and responsive layouts.
-14. Navigation state persistence and migration/default behavior.
+3. Five-slot navigation behavior and Settings-based customization.
+4. Activities function and production-session experience.
+5. Attendance function.
+6. Entries function.
+7. Parties function.
+8. Reporting function.
+9. Sites / Farms function.
+10. More page and module discovery.
+11. Hamburger drawer and Quick Links.
+12. Shared widgets and reusable form components.
+13. Custom fields and configurable field behavior.
+14. Typography: font family, size scale and text hierarchy.
+15. Theme and appearance customization.
+16. Field, icon and component layout customization.
+17. Localization, accessibility and responsive layouts.
+18. Navigation state persistence and migration/default behavior.
 
 ## Current owner-confirmed specifications
 
-- `HOME_DASHBOARD_SPEC.md`: shared five-page shell, Home Dashboard information hierarchy, Quick Actions, Active Crops, Farms, and subscription limits.
-- `HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md`: shared app bar, Home Site / Active Season selector, page titles on the other four pages, notification icon and drawer Quick Links.
+- `HOME_DASHBOARD_SPEC.md`: shared five-page shell, Home Dashboard information hierarchy, independently configurable Quick Actions, Active Crops, Farms and subscription limits.
+- `HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md`: five-slot Main Navigation, fixed Home and More, default Activities / Entries / Parties assignments, Settings-based function assignment for Pages 2–4, shared app bar, Home Site / Active Season selector and drawer Quick Links.
+
+## Locked Main Navigation defaults
+
+| Slot | Default | Rule |
+|---|---|---|
+| Page 1 | Home | Always fixed |
+| Page 2 | Activities | Changeable through Settings |
+| Page 3 | Entries | Changeable through Settings |
+| Page 4 | Parties | Changeable through Settings |
+| Page 5 | More | Always fixed |
+
+Confirmed configurable functions: Activities, Attendance, Reporting, Entries, Sites / Farms and Parties.
+
+## Customization separation
+
+- Main Navigation assignment is configured in Settings and affects only Pages 2–4.
+- Home Quick Actions are edited separately from Home using Add, Remove, long-press Drag & Drop reorder, Save and Reset.
+- The same function may appear in both Main Navigation and Quick Actions.
+- Editing one system does not change the other.
 
 ## Stage 2 governance
 
 - Stage 1 owner-approved decisions remain the baseline unless explicitly revised.
-- Dashboard (Home) remains the fixed navigation section.
-- The other four navigation sections remain user-customizable through Settings.
-- Default navigation sections are Dashboard (Home), Attendance / Active Season, Entries, Parties and More.
+- Home remains fixed at Page 1; More remains fixed at Page 5.
+- Pages 2–4 default to Activities, Entries and Parties and can be changed through Settings.
 - Owner-confirmed Stage 2 decisions must be recorded in the relevant specification.
 - Unresolved questions must remain visibly open; do not infer or silently finalize them.
 - Keep planning and implementation on separate branches; implementation begins only after the relevant Stage 2 specifications are locked.
