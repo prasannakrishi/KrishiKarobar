@@ -40,6 +40,14 @@ class LoginController extends GetxController {
     obscurePin.value = !obscurePin.value;
   }
 
+  void setPin(String value) {
+    if (value.isEmpty) {
+      _errorMessage.value = 'enter_valid_pin'.tr;
+    } else {
+      _errorMessage.value = '';
+    }
+  }
+
   Future<void> _checkSession() async {
     final db = Get.find<AppDatabase>();
     final account = await (db.select(db.accounts)
