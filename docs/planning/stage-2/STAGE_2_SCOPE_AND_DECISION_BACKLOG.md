@@ -1,15 +1,15 @@
 # Stage 2 — Main Screen and Experience Decision Backlog
 
-**Status:** Partially confirmed; remaining decisions are open for owner discussion.  
+**Status:** Active planning; core navigation structure and Home Dashboard decisions are owner-confirmed.  
 **Source baseline:** Stage 1 ADR-021 and ONBOARDING_AND_LOCAL_ACCOUNT_SPEC.md.
 
 ## 1. Confirmed constraints inherited from Stage 1
 
 - The first destination after successful onboarding is Main Screen with Dashboard (Home) selected.
-- Main Screen has five navigation sections.
-- Default sections: Dashboard (Home), Attendance / Active Season, Entries, Parties, More.
-- Dashboard is fixed and cannot be removed or replaced.
-- The other four sections can be changed by the user through Settings.
+- Main Navigation contains five slots.
+- Home / Dashboard is fixed in Page 1.
+- More is fixed in Page 5.
+- Pages 2, 3 and 4 are configurable by the user through Settings.
 - Navigation preferences are persisted locally.
 - Stage 1 domain model remains Workspace → Site → Season / Production Cycle.
 
@@ -19,15 +19,29 @@ Detailed requirements are recorded in:
 - [HOME_DASHBOARD_SPEC.md](HOME_DASHBOARD_SPEC.md)
 - [HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md](HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md)
 
-Confirmed:
+### Shared shell and app bar
 - All five primary pages use the same shared app shell.
 - Hamburger access and the same notification icon appear on all five pages.
 - Other right-side app-bar action icons may differ by page.
 - Home app bar shows selected Site / Farm Location as title and its Active Season / Production Cycle as subtitle, with a Site-scoped Season dropdown.
-- The other four pages show their own page name instead of the Home Site / Season selector.
-- Home dashboard order: All Seasons Summary, configurable Quick Actions, Active Crops, Your Farms.
+- Pages 2–5 show their own page name instead of the Home Site / Season selector.
+
+### Main Navigation
+- Exactly five slots: Page 1 = fixed Home; Page 5 = fixed More.
+- Default Page 2 = Activities.
+- Default Page 3 = Entries.
+- Default Page 4 = Parties.
+- Settings allows the user to change the functions assigned to Pages 2, 3 and 4.
+- Confirmed independent function choices: Activities, Attendance, Reporting, Entries, Sites / Farms and Parties.
+- Attendance and Reporting are standalone functions, not nested inside Activities.
+- Home and More cannot be replaced.
+- Duplicate-assignment policy and exact navigation editor interaction remain open.
+
+### Home Dashboard
+- Dashboard order: All Seasons Summary, configurable Quick Actions, Active Crops, Your Farms.
 - All Seasons Summary covers the current Fiscal Year from its start through the current date, across all Seasons.
-- Quick Actions support adding and removing shortcuts.
+- Quick Actions are independent from Main Navigation. Users can add, remove and drag-reorder shortcuts, then Save or Reset the arrangement.
+- A function may appear both in Main Navigation and Quick Actions.
 - Active Crop rows show crop name, start date, Site name, status, age, sales and expense; selecting a row opens its Season / Production Cycle detail.
 - Farm rows show name, Owned / Contract type, area, income and expense. Selecting a Farm opens its editable Farm Form.
 - Farm Form contains separate Crops and Expenses tabs.
@@ -35,39 +49,55 @@ Confirmed:
 - Completed / historical Seasons are unlimited and do not count against the Free active-season limit.
 - Paid subscriptions have no numerical Active Season limit.
 
-## 3. Remaining Main Screen and Dashboard decisions
+## 3. Remaining Home Dashboard decisions
 
 - First-use empty states for summary, Quick Actions, Active Crops and Your Farms.
 - Exact financial calculation rules and presentation for profit and wages payable.
-- Quick Action catalogue, maximum visible count, ordering and persistence.
+- Quick Action full catalogue, default shortcut list and maximum visible count.
 - Active Crop filtering and treatment of paused or temporarily inactive production cycles.
 - Farm Form field specification, validation, and exact summary placement.
 - Loading, offline, error and responsive states.
 
-## 4. Five-section navigation
+## 4. Navigation decisions still required
 
-Discuss and lock:
-- Navigation placement and responsive behavior across phone, tablet and web.
-- How users select or replace the four configurable sections.
-- Available section catalogue and rules for duplicate selections.
-- Whether section ordering is configurable.
-- Behavior when a selected section becomes unavailable or is not yet implemented.
-- More section's role as access to remaining modules.
-- Persistence, reset-to-default and migration behavior.
+Confirmed:
+- Home fixed at Page 1.
+- More fixed at Page 5.
+- Pages 2–4 are configurable through Settings.
+- Defaults: Activities, Entries, Parties.
+- Available confirmed function choices: Activities, Attendance, Reporting, Entries, Sites / Farms, Parties.
+- Quick Actions are separately configurable and do not alter Main Navigation.
 
-The Dashboard fixed-section rule is already approved and is not an open decision.
+Still open:
+- Whether duplicate function assignments are allowed across Pages 2–4.
+- Exact Settings editor interaction, save behavior and reset-to-default behavior.
+- Whether users can reorder the three configurable slots, or only replace the function assigned to each fixed slot.
+- Behavior when a selected function is unavailable or not yet implemented.
+- More page's role as access to remaining modules.
+- Responsive navigation behavior across phone, tablet and web.
 
-## 5. Core section screens
+## 5. Core function screens
 
-Plan each screen separately:
-- Attendance / Active Season
+Plan each function separately:
+- Activities
+- Attendance
 - Entries
 - Parties
+- Reporting
+- Sites / Farms
 - More
 
 For each, define purpose, key workflows, information architecture, filters, actions, empty states and navigation relationships before visual polish.
 
-## 6. Shared design system and customization
+## 6. Hamburger Drawer and Quick Links
+
+- Drawer remains a shared Quick Links surface available from all five pages.
+- It does not replace the five-slot Main Navigation.
+- Drawer grouping and destinations are specified in [HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md](HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md).
+- Confirm exact relationship between drawer destinations and subscription entitlements.
+- Define responsive drawer behavior and selection highlighting.
+
+## 7. Shared design system and customization
 
 Discuss and lock:
 - Shared widgets and component library.
@@ -78,9 +108,9 @@ Discuss and lock:
 - Layout customization for fields, icons, cards and widgets.
 - Accessibility, localization and responsive rules.
 
-Avoid implementing a generic drag-and-drop/customization engine until the actual supported customization requirements are approved.
+Avoid implementing a generic drag-and-drop/customization engine until the actual supported customization requirements are approved. Quick Actions drag-reordering is specifically approved; this does not authorize arbitrary drag-and-drop customization elsewhere.
 
-## 7. Subscription and entitlement clarification
+## 8. Subscription and entitlement clarification
 
 Owner-confirmed limits:
 - Free Plan: maximum 2 Farms / Sites.
@@ -93,24 +123,27 @@ Still unresolved:
 - Paid Site limits, if any, depend on subscription tier and have not yet been specified.
 - Exact upgrade-screen triggers and messaging for each entitlement boundary.
 
-## 8. Stage 2 outputs
+## 9. Stage 2 outputs
 
 Expected planning artifacts:
 - Main Screen and navigation specification.
 - Dashboard specification and widget catalogue.
-- Attendance / Active Season screen specification.
+- Activities screen specification.
+- Attendance screen specification.
 - Entries screen specification.
 - Parties screen specification.
+- Reporting screen specification.
+- Sites / Farms screen specification.
 - More screen/module catalogue specification.
 - Shared widgets and form component specification.
 - Custom fields and customization architecture decision.
 - Typography, theme and layout customization specification.
 - Updated decision log and Stage 2 implementation sequence.
 
-## 9. Explicit non-goals
+## 10. Explicit non-goals
 
 - No Stage 2 UI implementation during planning.
-- No assumed final navigation editor design.
+- No assumed final navigation editor visual design beyond the confirmed Settings-based function assignment.
 - No assumed list of all available navigation destinations beyond confirmed requirements.
-- No assumed drag-and-drop behavior or arbitrary custom widget engine.
+- No generic drag-and-drop/customization engine beyond the specifically approved Quick Actions reorder behavior.
 - No changes to Stage 1 authentication, Workspace Setup or data ownership decisions without a new owner-approved ADR.
