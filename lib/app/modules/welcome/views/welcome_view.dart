@@ -1,7 +1,5 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:krishikarobar/app/routes/app_routes.dart';
 import '../controllers/welcome_controller.dart';
 
 class WelcomeView extends GetView<WelcomeController> {
@@ -16,193 +14,227 @@ class WelcomeView extends GetView<WelcomeController> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
-          Obx(() {
-            final isNepali = controller.currentLocale.value.languageCode == 'ne';
-            return Container(
-              margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.25),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  width: 1.2,
-                ),
-              ),
-              child: PopupMenuButton<Locale>(
-                tooltip: 'language'.tr,
-                offset: const Offset(0, 42),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        isNepali ? 'नेपा' : 'EN',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.arrow_drop_down,
-                        color: Colors.white,
-                        size: 18,
-                      ),
-                    ],
-                  ),
-                ),
-                onSelected: (locale) {
-                  controller.changeLanguage(
-                    locale.languageCode,
-                    locale.countryCode ?? '',
-                  );
-                },
-                itemBuilder: (context) => [
-                  PopupMenuItem(
-                    value: const Locale('en', 'US'),
-                    child: Row(
-                      children: [
-                        Text(
-                          'EN',
-                          style: TextStyle(
-                            fontWeight: !isNepali ? FontWeight.bold : FontWeight.normal,
-                            color: !isNepali ? const Color(0xFF2E7D32) : Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text('english'.tr),
-                      ],
-                    ),
-                  ),
-                  PopupMenuItem(
-                    value: const Locale('ne', 'NP'),
-                    child: Row(
-                      children: [
-                        Text(
-                          'नेपा',
-                          style: TextStyle(
-                            fontWeight: isNepali ? FontWeight.bold : FontWeight.normal,
-                            color: isNepali ? const Color(0xFF2E7D32) : Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text('nepali'.tr),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }),
+          _LanguageSelector(),
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage('assets/images/AppBackground.jpeg'),
-            fit: BoxFit.cover,
-            colorFilter: ColorFilter.mode(
-              Colors.black45,
-              BlendMode.darken,
+      body: Stack(
+        children: [
+          // Shared Background Image with dark overlay
+          Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage('assets/images/AppBackground.jpeg'),
+                fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(
+                  Colors.black45,
+                  BlendMode.darken,
+                ),
+              ),
             ),
           ),
-        ),
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16.0),
+          // Welcome Content
+          Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Spacer(),
-                Column(
-                  children: [
-                    Image.asset(
-                      'assets/logos/KrishiKarobar logo.png',
-                      height: 180,
-                      fit: BoxFit.contain,
-                    ),
-                    const SizedBox(height: 16),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(24),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                        child: Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 18,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white24,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 1.8,
-                            ),
-                          ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                'welcome_title'.tr,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 22,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1B5E20),
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                'welcome_subtitle'.tr,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  height: 1.4,
-                                  color: Color(0xFF263238),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                ElevatedButton(
-                  onPressed: () {
-                    Get.toNamed(Routes.login);
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2E7D32),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    elevation: 4,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: Text(
-                    'get_started'.tr,
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                    ),
+                // Logo
+                Center(
+                  child: Image.asset(
+                    'assets/logos/KrishiKarobar logo.png',
+                    height: 150,
+                    fit: BoxFit.contain,
                   ),
                 ),
                 const SizedBox(height: 16),
+                Center(
+                  child: Text(
+                    'welcome_title'.tr,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Center(
+                  child: SizedBox(
+                    width: 280,
+                    child: Text(
+                      'welcome_subtitle'.tr,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        height: 1.4,
+                        color: Colors.white70,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-        ),
+          // Bottom section with Get Started button and progress dots
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 40),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Get Started button with arrow
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      controller.handleGetStarted();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF2E7D32),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                      elevation: 4,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    label: Text(
+                      'get_started'.tr,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    icon: const Icon(Icons.arrow_forward, size: 20),
+                  ),
+                  const SizedBox(height: 14),
+                  // Progress dots at bottom center
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      _buildStatusDot(true),
+                      const SizedBox(width: 8),
+                      _buildStatusDot(false),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
+    );
+  }
+
+  Widget _buildStatusDot(bool isActive) {
+    return Container(
+      width: isActive ? 24 : 12,
+      height: 12,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: isActive ? const Color(0xFF2E7D32) : Colors.grey.shade300,
+      ),
+    );
+  }
+}
+
+/// Language Selector widget - extracted to avoid Obx issues inside AppBar
+class _LanguageSelector extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final controller = Get.find<WelcomeController>();
+
+    return Obx(() {
+      final isNepaliLocale = controller.currentLocale.value.languageCode == 'ne';
+      return Container(
+        margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.6),
+            width: 1.2,
+          ),
+        ),
+        child: PopupMenuButton<Locale>(
+          tooltip: 'language'.tr,
+          offset: const Offset(0, 42),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  isNepaliLocale ? 'नेपा' : 'EN',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(width: 4),
+                const Icon(
+                  Icons.arrow_drop_down,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ],
+            ),
+          ),
+          onSelected: (locale) {
+            controller.changeLanguage(
+              locale.languageCode,
+              locale.countryCode ?? '',
+            );
+          },
+          itemBuilder: (context) => [
+            PopupMenuItem(
+              value: const Locale('en', 'US'),
+              child: _LanguageMenuItem(
+                isNepali: false,
+                isCurrent: controller.currentLocale.value.languageCode == 'en',
+              ),
+            ),
+            PopupMenuItem(
+              value: const Locale('ne', 'NP'),
+              child: _LanguageMenuItem(
+                isNepali: true,
+                isCurrent: controller.currentLocale.value.languageCode == 'ne',
+              ),
+            ),
+          ],
+        ),
+      );
+    });
+  }
+}
+
+class _LanguageMenuItem extends StatelessWidget {
+  final bool isNepali;
+  final bool isCurrent;
+
+  const _LanguageMenuItem({
+    required this.isNepali,
+    required this.isCurrent,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Text(
+          isNepali ? 'नेपा' : 'EN',
+          style: TextStyle(
+            fontWeight: isCurrent ? FontWeight.bold : FontWeight.normal,
+            color: isCurrent ? const Color(0xFF2E7D32) : Colors.black87,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Text(isNepali ? 'nepali'.tr : 'english'.tr),
+      ],
     );
   }
 }

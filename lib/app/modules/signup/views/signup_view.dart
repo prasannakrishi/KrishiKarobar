@@ -1,4 +1,4 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/signup_controller.dart';
@@ -41,7 +41,7 @@ class SignupView extends GetView<SignupController> {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(30),
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                       child: Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
@@ -418,33 +418,33 @@ class SignupView extends GetView<SignupController> {
   }
 
   Widget _buildActionButton(String label, VoidCallback onPressed,
-      {RxBool? isLoading}) {
-    return Obx(() => ElevatedButton(
-          onPressed: (isLoading?.value ?? false) ? null : onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.green,
-            foregroundColor: Colors.white,
-            padding: const EdgeInsets.symmetric(vertical: 16),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-            elevation: 0,
+      {bool? isLoading}) {
+    return ElevatedButton(
+        onPressed: (isLoading ?? false) ? null : onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
           ),
-          child: (isLoading?.value ?? false)
-              ? const SizedBox(
-                  height: 20,
-                  width: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                )
-              : Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 16, FontWeight.bold),
+          elevation: 0,
+        ),
+        child: (isLoading ?? false)
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
-        ));
+              )
+            : Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+    );
   }
 
   Widget _buildErrorMessage() {
