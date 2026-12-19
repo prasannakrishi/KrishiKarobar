@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:krishikarobar/app/routes/app_routes.dart';
 import '../controllers/welcome_controller.dart';
 
 class WelcomeView extends GetView<WelcomeController> {
@@ -177,13 +178,7 @@ class WelcomeView extends GetView<WelcomeController> {
                 const Spacer(),
                 ElevatedButton(
                   onPressed: () {
-                    Get.snackbar(
-                      'app_name'.tr,
-                      'welcome_title'.tr,
-                      snackPosition: SnackPosition.BOTTOM,
-                      backgroundColor: Colors.white.withValues(alpha: 0.9),
-                      colorText: const Color(0xFF1B5E20),
-                    );
+                    Get.toNamed(Routes.login);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF2E7D32),
