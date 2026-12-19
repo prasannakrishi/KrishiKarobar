@@ -88,7 +88,18 @@ class LoginController extends GetxController {
         .getSingleOrNull();
 
       if (account == null) {
-        _errorMessage.value = 'no_user_found'.tr;
+        // No account found - show warning and navigate to signup
+        Get.snackbar(
+          'warning'.tr,
+          'no_account_found_navigate_signup'.tr,
+          backgroundColor: Colors.orange.withValues(alpha: 0.9),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 4),
+          margin: const EdgeInsets.only(bottom: 20),
+        );
+        // Navigate to signup for new account creation
+        Get.toNamed(Routes.signup);
         _isLoggingIn.value = false;
         return;
       }

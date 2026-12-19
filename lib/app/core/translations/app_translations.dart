@@ -65,6 +65,8 @@ class AppTranslations extends Translations {
           'setup_error': 'Setup failed. Please try again.',
           'workspace_name_required': 'Workspace name is required',
           'enter_org_name': 'Please enter organization name',
+          'warning': 'Warning',
+          'no_account_found_navigate_signup': 'No account found. Please create a new account.',
         },
         'ne_NP': {
           'app_name': 'कृषि कारोबार',
@@ -128,6 +130,8 @@ class AppTranslations extends Translations {
           'setup_error': 'सेटअप विफल। कृपया पुनः प्रयास गर्नुहोस्।',
           'workspace_name_required': 'खोलको नाम आवश्यक छ',
           'enter_org_name': 'कृपया संस्थाको नाम प्रविष्ट गर्नुहोस्',
+          'warning': 'चेतावनी',
+          'no_account_found_navigate_signup': 'कुनै खाता फेला पायोनसक्यो। कृपया नयाँ खाता सिर्जना गर्नुहोस्।',
         },
       };
 }
