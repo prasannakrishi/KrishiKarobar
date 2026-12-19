@@ -30,7 +30,7 @@ All five primary navigation pages use the same app layout and shared shell:
 - Show the shared notification icon.
 - Other right-side action icons are selected according to the current page's workflows.
 
-The five pages retain the Stage 1 navigation baseline: Dashboard (Home) is fixed; the other four primary navigation slots remain user-configurable through Settings.
+The five-slot Main Navigation is owner-confirmed as follows: Page 1 = fixed Home; Page 2 = Activities by default; Page 3 = Entries by default; Page 4 = Parties by default; Page 5 = fixed More. Only Pages 2–4 can be reassigned through Settings. Confirmed independent function choices are Activities, Attendance, Reporting, Entries, Sites / Farms and Parties.
 
 ## 2. Home Dashboard — Information Hierarchy
 
@@ -63,9 +63,12 @@ Required figures:
 
 - Quick Actions are user-configurable.
 - Users can add and remove available action shortcuts.
-- Each action navigates to its corresponding page or workflow.
-- The action catalogue, maximum visible count, ordering, and persistence details remain to be specified in the detailed customization/navigation planning.
-- Quick Actions are shortcuts; they do not create a separate primary navigation model.
+- Users can long-press and drag to reorder shortcuts.
+- The Edit Quick Actions screen provides Save and Reset actions.
+- Each action navigates to its corresponding function/page or workflow.
+- A function may appear in both Main Navigation and Quick Actions.
+- Quick Actions are independently configured from Main Navigation: editing one does not change the other.
+- The complete action catalogue, default shortcut list and maximum visible count remain to be specified.
 
 ## 5. Active Crops
 
@@ -141,7 +144,8 @@ A previous owner requirement stated that Multi-Site functionality is paid-only a
 - The other four pages show their own page title instead of the Site / Season selector.
 - Right-side action icons can differ by page.
 - Home summary aggregates all Seasons for the current Fiscal Year through today.
-- Quick Actions support adding and removing shortcuts and navigate to the intended destination.
+- Quick Actions support adding, removing, drag-reordering, Save and Reset, and navigate to the intended destination.
+- Quick Actions customization remains independent from Main Navigation assignment.
 - Active Crops rows show all seven specified data points and open the corresponding crop Season detail.
 - Farm rows show all five specified data points and open the editable Farm Form.
 - Farm Form has separate Crops and Expenses tabs.
