@@ -46,13 +46,13 @@ class WelcomeView extends GetView<WelcomeController> {
                     fit: BoxFit.contain,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 10),
                 Center(
                   child: Text(
                     'welcome_title'.tr,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 24,
+                      fontSize: 28,
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
                     ),
@@ -66,8 +66,8 @@ class WelcomeView extends GetView<WelcomeController> {
                       'welcome_subtitle'.tr,
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        fontSize: 14,
-                        height: 1.4,
+                        fontSize: 16,
+                        fontWeight: FontWeight(300),
                         color: Colors.white70,
                       ),
                     ),
@@ -80,7 +80,7 @@ class WelcomeView extends GetView<WelcomeController> {
           Align(
             alignment: Alignment.bottomCenter,
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 40),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -92,7 +92,7 @@ class WelcomeView extends GetView<WelcomeController> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
                       elevation: 4,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -101,11 +101,12 @@ class WelcomeView extends GetView<WelcomeController> {
                     label: Text(
                       'get_started'.tr,
                       style: const TextStyle(
-                        fontSize: 18,
+                        fontSize: 20,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    icon: const Icon(Icons.arrow_forward, size: 20),
+                    icon: const Icon(Icons.arrow_forward_ios, size: 23),
+                    iconAlignment: IconAlignment.end,
                   ),
                   const SizedBox(height: 14),
                   // Progress dots at bottom center

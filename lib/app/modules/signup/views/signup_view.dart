@@ -17,6 +17,10 @@ class SignupView extends GetView<SignupController> {
               image: DecorationImage(
                 image: AssetImage('assets/images/AppBackground.jpeg'),
                 fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(
+                  Colors.black45,
+                  BlendMode.darken,
+                ),
               ),
             ),
           ),
@@ -25,7 +29,7 @@ class SignupView extends GetView<SignupController> {
             child: SingleChildScrollView(
               child: Column(
                 children: [
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   // Logo
                   Center(
                     child: Image.asset(
@@ -33,23 +37,16 @@ class SignupView extends GetView<SignupController> {
                       height: 100,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 10),
                   // Step Indicator
                   Obx(() => _buildStepIndicator()),
                   const SizedBox(height: 20),
                   // Glassmorphic Container
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(30),
-                    child: BackdropFilter(
-                      filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                      child: Container(
-                        padding: const EdgeInsets.all(24),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.2),
-                          ),
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(24),
                         ),
                         child: Obx(() {
                           switch (controller.step) {
@@ -64,9 +61,6 @@ class SignupView extends GetView<SignupController> {
                           }
                         }),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
                 ],
               ),
             ),
@@ -103,8 +97,8 @@ class SignupView extends GetView<SignupController> {
     return Column(
       children: [
         Container(
-          width: 30,
-          height: 30,
+          width: 25,
+          height: 25,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: isActive ? Colors.green : Colors.white.withOpacity(0.3),
@@ -125,7 +119,7 @@ class SignupView extends GetView<SignupController> {
           label,
           style: TextStyle(
             color: isActive ? Colors.white : Colors.white60,
-            fontSize: 10,
+            fontSize: 14,
           ),
         ),
       ],

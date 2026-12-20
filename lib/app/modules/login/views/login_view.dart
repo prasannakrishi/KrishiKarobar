@@ -16,6 +16,10 @@ class LoginView extends GetView<LoginController> {
               image: DecorationImage(
                 image: AssetImage('assets/images/AppBackground.jpeg'),
                 fit: BoxFit.cover,
+                colorFilter: ColorFilter.mode(
+                  Colors.black45,
+                  BlendMode.darken,
+                ),
               ),
             ),
           ),
@@ -30,9 +34,9 @@ class LoginView extends GetView<LoginController> {
                     // Logo
                     Image.asset(
                       'assets/logos/KrishiKarobar logo.png',
-                      height: 120,
+                      height: 100,
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 10),
                     Text(
                       'Krishi Karobar',
                       style: TextStyle(
@@ -41,7 +45,7 @@ class LoginView extends GetView<LoginController> {
                         color: Colors.white,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 5),
                     const Text(
                       'Smart Agriculture • Better Farming • Better Business',
                       textAlign: TextAlign.center,
@@ -50,12 +54,12 @@ class LoginView extends GetView<LoginController> {
                         color: Colors.white70,
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 16),
                     // Glassmorphism Container
                     Container(
-                      padding: const EdgeInsets.all(24),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.8),
+                        color: Colors.white.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Column(
@@ -66,8 +70,7 @@ class LoginView extends GetView<LoginController> {
                             children: [
                               Icon(Icons.lock, color: Colors.green),
                               SizedBox(width: 8),
-                              Text(
-                                'Login with PIN',
+                              Text('Login with PIN',
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -83,58 +86,119 @@ class LoginView extends GetView<LoginController> {
                           ),
                           const SizedBox(height: 24),
                           // Mobile Input
-                          TextField(
-                            controller: controller.mobileNumberController,
-                            keyboardType: TextInputType.phone,
-                            decoration: InputDecoration(
-                              hintText: 'Mobile Number',
-                              prefixIcon: const Icon(Icons.phone),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.5),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
+                          Obx(() => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextField(
+                                controller: controller.mobileNumberController,
+                                keyboardType: TextInputType.phone,
+                                onChanged: (value) => controller.setMobileNumber(value),
+                                decoration: InputDecoration(
+                                  hintText: 'Mobile Number',
+                                  prefixIcon: const Icon(Icons.phone),
+                                  filled: true,
+                                  fillColor: Colors.white.withOpacity(0.5),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  errorText: controller.mobileError.isEmpty
+                                      ? null
+                                      : controller.mobileError,
+                                ),
                               ),
-                            ),
-                          ),
+                            ],
+                          )),
                           const SizedBox(height: 16),
                           // PIN Input
-                          TextField(
-                            controller: controller.pinController,
-                            keyboardType: TextInputType.number,
-                            obscureText: true,
-                            decoration: InputDecoration(
-                              hintText: 'PIN',
-                              prefixIcon: const Icon(Icons.lock),
-                              suffixIcon: const Icon(Icons.visibility_off),
-                              filled: true,
-                              fillColor: Colors.white.withOpacity(0.5),
-                              border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
-                                borderSide: BorderSide.none,
+                          Obx(() => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              TextField(
+                                controller: controller.pinController,
+                                keyboardType: TextInputType.number,
+                                obscureText: true,
+                                onChanged: (value) => controller.setPin(value),
+                                decoration: InputDecoration(
+                                  hintText: 'PIN',
+                                  prefixIcon: const Icon(Icons.lock),
+                                  suffixIcon: const Icon(Icons.visibility_off),
+                                  filled: true,
+                                  fillColor: Colors.white.withOpacity(0.5),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    borderSide: BorderSide.none,
+                                  ),
+                                  errorText: controller.pinError.isEmpty
+                                      ? null
+                                      : controller.pinError,
+                                ),
                               ),
-                            ),
-                          ),
+                            ],
+                          )),
                           const SizedBox(height: 24),
                           // Login Button
-                          ElevatedButton(
-                            onPressed: () => controller.login(),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green,
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                          Obx(() => Column(
+                            children: [
+                              ElevatedButton(
+                                onPressed: controller.isLoggingIn
+                                    ? null
+                                    : () => controller.login(),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.green,
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    if (controller.isLoggingIn)
+                                      const SizedBox(
+                                        width: 20,
+                                        height: 20,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                    if (controller.isLoggingIn)
+                                      const SizedBox(width: 8),
+                                    if (!controller.isLoggingIn)
+                                      const SizedBox(width: 8),
+                                    const Text(
+                                      'Login',
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    if (!controller.isLoggingIn)
+                                      const SizedBox(width: 8),
+                                    if (!controller.isLoggingIn)
+                                      const Icon(
+                                        Icons.arrow_forward,
+                                        color: Colors.white,
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            child: const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text('Login', style: TextStyle(fontSize: 16, color: Colors.white)),
-                                SizedBox(width: 8),
-                                Icon(Icons.arrow_forward, color: Colors.white),
-                              ],
-                            ),
-                          ),
+                              const SizedBox(height: 16),
+                              if (controller.errorMessage.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 8.0),
+                                  child: Text(
+                                    controller.errorMessage,
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 14,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                            ],
+                          )),
                           const SizedBox(height: 16),
                           const Divider(),
                           const SizedBox(height: 16),

@@ -12,15 +12,20 @@ class LoginController extends GetxController {
   final _mobileNumber = RxString('');
   final _isLoggingIn = RxBool(false);
   final _errorMessage = RxString('');
+  final _mobileError = RxString('');
+  final _pinError = RxString('');
 
   String get mobileNumber => _mobileNumber.value;
   bool get isLoggingIn => _isLoggingIn.value;
   String get errorMessage => _errorMessage.value;
+  String get mobileError => _mobileError.value;
+  String get pinError => _pinError.value;
 
   @override
   void onInit() {
     super.onInit();
     _checkSession();
+    _checkLoginDetailsExist();
   }
 
   @override
@@ -32,15 +37,13 @@ class LoginController extends GetxController {
 
   void setMobileNumber(String value) {
     _mobileNumber.value = value;
+    _mobileError.value = '';
     _errorMessage.value = '';
   }
 
   void setPin(String value) {
-    if (value.isEmpty) {
-      _errorMessage.value = 'enter_valid_pin'.tr;
-    } else {
-      _errorMessage.value = '';
-    }
+    _pinError.value = '';
+    _errorMessage.value = '';
   }
 
   Future<void> _checkSession() async {
@@ -60,11 +63,33 @@ class LoginController extends GetxController {
     }
   }
 
+  Future<void> _checkLoginDetailsExist() async {
+    try {
+      final db = Get.find<AppDatabase>();
+      final count = await (db.select(db.accounts)).get().then((rows) => rows.length);
+      if (count == 0) {
+        Get.snackbar(
+          'warning'.tr,
+          'no_login_details_found'.tr,
+          backgroundColor: Colors.orange.withValues(alpha: 0.9),
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          duration: const Duration(seconds: 4),
+          margin: const EdgeInsets.only(bottom: 20),
+        );
+      }
+    } catch (e) {
+      // Silently handle - database might not exist yet
+    }
+  }
+
   Future<void> login() async {
     if (_isLoggingIn.value) return;
 
     _isLoggingIn.value = true;
     _errorMessage.value = '';
+    _mobileError.value = '';
+    _pinError.value = '';
 
     if (_pinService.isLockedOut) {
       _errorMessage.value = 'account_locked'.tr;
@@ -72,14 +97,18 @@ class LoginController extends GetxController {
       return;
     }
 
+    // Validate mobile number
     if (mobileNumberController.text.trim().isEmpty) {
-      _errorMessage.value = 'enter_mobile_number'.tr;
-      _isLoggingIn.value = false;
-      return;
+      _mobileError.value = 'enter_mobile_number'.tr;
     }
 
-    if (pinController.text.length != 6) {
-      _errorMessage.value = 'enter_valid_pin'.tr;
+    // Validate PIN
+    if (pinController.text.isEmpty) {
+      _pinError.value = 'enter_valid_pin'.tr;
+    }
+
+    // If there are validation errors, don't proceed with login
+    if (_mobileError.value.isNotEmpty || _pinError.value.isNotEmpty) {
       _isLoggingIn.value = false;
       return;
     }
@@ -123,7 +152,7 @@ class LoginController extends GetxController {
         if (_pinService.isLockedOut) {
           _errorMessage.value = 'account_locked'.tr;
         } else {
-          _errorMessage.value = 'invalid_pin'.tr;
+          _errorMessage.value = 'login_number_pin_incorrect'.tr;
         }
         _isLoggingIn.value = false;
       }

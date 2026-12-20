@@ -5,7 +5,7 @@ class AppTranslations extends Translations {
   Map<String, Map<String, String>> get keys => {
         'en_US': {
           'app_name': 'KrishiKarobar',
-          'welcome_title': 'Welcome to KrishiKarobar',
+          'welcome_title': 'Welcome to Krishi Karobar',
           'welcome_subtitle': 'Digital Farm Management & Agriculture Business Platform',
           'get_started': 'Get Started',
           'language': 'Language',
@@ -29,6 +29,7 @@ class AppTranslations extends Translations {
           'no_user_found': 'No account found with this mobile number',
           'account_locked': 'Account locked due to too many failed attempts',
           'login_error': 'An error occurred. Please try again.',
+          'login_number_pin_incorrect': 'Login number and PIN are incorrect',
           'forgot_pin': 'Forgot PIN?',
           'reset_pin': 'Reset PIN',
           'enter_email': 'Enter your email',
@@ -48,6 +49,8 @@ class AppTranslations extends Translations {
           'password_strength': 'PIN must be 6 digits',
           'account_exists': 'An account with this mobile number already exists',
           'signup_error': 'Failed to create account. Please try again.',
+          'enter_full_name': 'Please enter your full name',
+          'enter_address': 'Please enter your address',
           'select_account_type': 'Select your account type',
           'next': 'Next',
           'skip': 'Skip',
@@ -67,6 +70,7 @@ class AppTranslations extends Translations {
           'enter_org_name': 'Please enter organization name',
           'warning': 'Warning',
           'no_account_found_navigate_signup': 'No account found. Please create a new account.',
+          'no_login_details_found': 'No login details found. Please sign up now to continue.',
         },
         'ne_NP': {
           'app_name': 'कृषि कारोबार',
@@ -94,6 +98,7 @@ class AppTranslations extends Translations {
           'no_user_found': 'यो मोबाइल नं. मा कुनै खाता फेला पायो नसक्यो',
           'account_locked': 'बहु संख्या विफल प्रयासहरूपछि खाता विरोचित गरियो',
           'login_error': 'एउटा त्रुटि भई गईको छ। कृपया पुनः प्रयास गर्नुहोस्।',
+          'login_number_pin_incorrect': 'लगिन नम्बर र पिन अमान्य छ',
           'forgot_pin': 'पिन भूलियो?',
           'reset_pin': 'पिन रिजेट गर्नुहोस्',
           'enter_email': 'आफ्नो इमेल प्रविष्ट गर्नुहोस्',
@@ -113,6 +118,8 @@ class AppTranslations extends Translations {
           'password_strength': 'पिल ६ अंकको हुनुपर्छ',
           'account_exists': 'यो मोबाइल नं. मा अहिले नै एउटा खाता अस्तित्वमा छ',
           'signup_error': 'खाता सिर्जनामा विफलता भई गईको छ। कृपया पुनः प्रयास गर्नुहोस्।',
+          'enter_full_name': 'कृपया आफ्नो पूर्ण नाम प्रविष्ट गर्नुहोस्',
+          'enter_address': 'कृपया विवरण प्रविष्ट गर्नुहोस्',
           'select_account_type': 'आफ्नो खाता प्रकार चयन गर्नुहोस्',
           'next': 'पछको कदम',
           'skip': 'छोड़़ देना',
@@ -132,6 +139,7 @@ class AppTranslations extends Translations {
           'enter_org_name': 'कृपया संस्थाको नाम प्रविष्ट गर्नुहोस्',
           'warning': 'चेतावनी',
           'no_account_found_navigate_signup': 'कुनै खाता फेला पायोनसक्यो। कृपया नयाँ खाता सिर्जना गर्नुहोस्।',
+          'no_login_details_found': 'कुनै लगइन विवरण फेला पायोनसक्यो। कृपया निरन्तर हुन जानको लागि अहिले नै साइनअप गर्नुहोस्।',
         },
       };
 }

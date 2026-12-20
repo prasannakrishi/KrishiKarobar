@@ -75,8 +75,15 @@ LazyDatabase _openConnection() {
       defaultValue: 'dev',
     );
     final dbName = 'krishikarobar_$env';
+
+    // Use driftDatabase with web options for web compilation
+    // On native platforms, the web parameter is ignored
     return driftDatabase(
       name: dbName,
+      web: DriftWebOptions(
+        sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+        driftWorker: Uri.parse('drift_worker.js'),
+      ),
     );
   });
 }

@@ -112,10 +112,47 @@ class SignupController extends GetxController {
   Future<void> createAccount() async {
     if (_isCreating.value) return;
 
-    _isCreating.value = true;
+    // Clear all previous error messages before starting
     _errorMessage.value = '';
 
+    _isCreating.value = true;
+
     final mobileNumber = _normalizeMobileNumber(mobileNumberController.text);
+
+    // Validate all required fields before attempting database operation
+    if (_step.value == 1) {
+      if (fullNameController.text.trim().isEmpty) {
+        _errorMessage.value = 'enter_full_name'.tr;
+        _isCreating.value = false;
+        return;
+      }
+      if (mobileNumberController.text.trim().isEmpty) {
+        _errorMessage.value = 'enter_mobile_number'.tr;
+        _isCreating.value = false;
+        return;
+      }
+      if (pinController.text.length < 4) {
+        _errorMessage.value = 'enter_valid_pin'.tr;
+        _isCreating.value = false;
+        return;
+      }
+      if (pinController.text != confirmPinController.text) {
+        _errorMessage.value = 'pin_mismatch'.tr;
+        _isCreating.value = false;
+        return;
+      }
+    } else if (_step.value == 2) {
+      if (organizationNameController.text.trim().isEmpty) {
+        _errorMessage.value = 'enter_org_name'.tr;
+        _isCreating.value = false;
+        return;
+      }
+      if (addressController.text.trim().isEmpty) {
+        _errorMessage.value = 'enter_address'.tr;
+        _isCreating.value = false;
+        return;
+      }
+    }
 
     try {
       final db = Get.find<AppDatabase>();
@@ -126,7 +163,7 @@ class SignupController extends GetxController {
         .getSingleOrNull();
 
       if (existingAccount != null) {
-        _errorMessage.value = 'Account already exists for this number';
+        _errorMessage.value = 'account_exists'.tr;
         _isCreating.value = false;
         return;
       }
@@ -146,7 +183,15 @@ class SignupController extends GetxController {
 
       Get.offAllNamed(Routes.mainScreen);
     } catch (e) {
-      _errorMessage.value = 'Error creating account';
+      // Provide specific error messages based on the error
+      if (e.toString().contains('duplicate')) {
+        _errorMessage.value = 'account_exists'.tr;
+      } else if (e.toString().contains('ConstraintException') ||
+          e.toString().contains('UNIQUE constraint')) {
+        _errorMessage.value = 'account_exists'.tr;
+      } else {
+        _errorMessage.value = 'signup_error'.tr;
+      }
     } finally {
       _isCreating.value = false;
     }
