@@ -17,7 +17,7 @@ class LoginView extends GetView<LoginController> {
                 image: AssetImage('assets/images/AppBackground.jpeg'),
                 fit: BoxFit.cover,
                 colorFilter: ColorFilter.mode(
-                  Colors.black45,
+                  Color(0x73000000),
                   BlendMode.darken,
                 ),
               ),
@@ -27,9 +27,8 @@ class LoginView extends GetView<LoginController> {
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
+                padding: const EdgeInsets.all(18),
                 child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     // Logo
                     Image.asset(
@@ -59,7 +58,7 @@ class LoginView extends GetView<LoginController> {
                     Container(
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.7),
+                        color: Colors.white.withValues(alpha: 0.5),
                         borderRadius: BorderRadius.circular(24),
                       ),
                       child: Column(
@@ -84,7 +83,7 @@ class LoginView extends GetView<LoginController> {
                             'Enter your mobile number and PIN to login',
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 20),
                           // Mobile Input
                           Obx(() => Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +96,7 @@ class LoginView extends GetView<LoginController> {
                                   hintText: 'Mobile Number',
                                   prefixIcon: const Icon(Icons.phone),
                                   filled: true,
-                                  fillColor: Colors.white.withOpacity(0.5),
+                                  fillColor: Colors.white.withValues(alpha: 0.5),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide.none,
@@ -111,20 +110,27 @@ class LoginView extends GetView<LoginController> {
                           )),
                           const SizedBox(height: 16),
                           // PIN Input
-                          Obx(() => Column(
+                          Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              TextField(
+                              Obx(() => TextField(
                                 controller: controller.pinController,
                                 keyboardType: TextInputType.number,
-                                obscureText: true,
+                                obscureText: controller.obscurePin,
                                 onChanged: (value) => controller.setPin(value),
                                 decoration: InputDecoration(
                                   hintText: 'PIN',
                                   prefixIcon: const Icon(Icons.lock),
-                                  suffixIcon: const Icon(Icons.visibility_off),
+                                  suffixIcon: IconButton(
+                                    icon: Icon(
+                                      controller.obscurePin
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                    ),
+                                    onPressed: controller.togglePinVisibility,
+                                  ),
                                   filled: true,
-                                  fillColor: Colors.white.withOpacity(0.5),
+                                  fillColor: Colors.white.withValues(alpha: 0.5),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     borderSide: BorderSide.none,
@@ -133,9 +139,20 @@ class LoginView extends GetView<LoginController> {
                                       ? null
                                       : controller.pinError,
                                 ),
-                              ),
+                              )),
+                              if (controller.pinError.isNotEmpty)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 8.0),
+                                  child: Text(
+                                    controller.pinError,
+                                    style: const TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                             ],
-                          )),
+                          ),
                           const SizedBox(height: 24),
                           // Login Button
                           Obx(() => Column(

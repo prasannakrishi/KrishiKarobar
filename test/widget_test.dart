@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const KrishiKarobarApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome to KrishiKarobar'), findsOneWidget);
+    expect(find.text('Welcome to Krishi Karobar'), findsOneWidget);
     expect(find.text('Get Started'), findsOneWidget);
   });
 

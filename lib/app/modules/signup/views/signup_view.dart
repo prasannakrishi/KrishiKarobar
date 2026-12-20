@@ -1,4 +1,3 @@
-import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/signup_controller.dart';
@@ -18,7 +17,7 @@ class SignupView extends GetView<SignupController> {
                 image: AssetImage('assets/images/AppBackground.jpeg'),
                 fit: BoxFit.cover,
                 colorFilter: ColorFilter.mode(
-                  Colors.black45,
+                  Color(0x73000000),
                   BlendMode.darken,
                 ),
               ),
@@ -26,17 +25,15 @@ class SignupView extends GetView<SignupController> {
           ),
           // Content
           SafeArea(
+            child: Center(
             child: SingleChildScrollView(
+              padding: const EdgeInsets.all(18),
               child: Column(
                 children: [
-                  const SizedBox(height: 10),
-                  // Logo
-                  Center(
-                    child: Image.asset(
+                    Image.asset(
                       'assets/logos/KrishiKarobar logo.png',
                       height: 100,
                     ),
-                  ),
                   const SizedBox(height: 10),
                   // Step Indicator
                   Obx(() => _buildStepIndicator()),
@@ -45,7 +42,7 @@ class SignupView extends GetView<SignupController> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white.withValues(alpha: 0.5),
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: Obx(() {
@@ -63,6 +60,7 @@ class SignupView extends GetView<SignupController> {
                       ),
                 ],
               ),
+            ),
             ),
           ),
           // Back Button
@@ -101,8 +99,8 @@ class SignupView extends GetView<SignupController> {
           height: 25,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isActive ? Colors.green : Colors.white.withOpacity(0.3),
-            border: Border.all(color: Colors.white.withOpacity(0.5)),
+            color: isActive ? Colors.green : Colors.white.withValues(alpha: 0.3),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
           ),
           child: Center(
             child: Text(
@@ -132,7 +130,7 @@ class SignupView extends GetView<SignupController> {
       width: 40,
       height: 2,
       margin: const EdgeInsets.only(bottom: 16),
-      color: isActive ? Colors.green : Colors.white.withOpacity(0.3),
+      color: isActive ? Colors.green : Colors.white.withValues(alpha: 0.3),
     );
   }
 
@@ -150,34 +148,42 @@ class SignupView extends GetView<SignupController> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
-        _buildTextField(
+        Obx(() => _buildTextField(
           controller: controller.fullNameController,
           hint: 'Full Name',
           icon: Icons.person_outline,
-        ),
+          errorText: controller.fullNameError.isEmpty ? null : controller.fullNameError,
+          onChanged: (_) => controller.clearFullNameError(),
+        )),
         const SizedBox(height: 16),
-        _buildTextField(
+        Obx(() => _buildTextField(
           controller: controller.mobileNumberController,
           hint: 'Mobile Number',
           icon: Icons.phone_android_outlined,
           keyboardType: TextInputType.phone,
-        ),
+          errorText: controller.mobileNumberError.isEmpty ? null : controller.mobileNumberError,
+          onChanged: (_) => controller.clearMobileNumberError(),
+        )),
         const SizedBox(height: 16),
-        _buildTextField(
+        Obx(() => _buildTextField(
           controller: controller.pinController,
           hint: 'Create PIN',
           icon: Icons.lock_outline,
           isPassword: true,
           keyboardType: TextInputType.number,
-        ),
+          errorText: controller.pinError.isEmpty ? null : controller.pinError,
+          onChanged: (_) => controller.clearPinError(),
+        )),
         const SizedBox(height: 16),
-        _buildTextField(
+        Obx(() => _buildTextField(
           controller: controller.confirmPinController,
           hint: 'Confirm PIN',
           icon: Icons.lock_reset_outlined,
           isPassword: true,
           keyboardType: TextInputType.number,
-        ),
+          errorText: controller.confirmPinError.isEmpty ? null : controller.confirmPinError,
+          onChanged: (_) => controller.clearConfirmPinError(),
+        )),
         const SizedBox(height: 24),
         _buildErrorMessage(),
         _buildActionButton('Next', () => controller.nextStep()),
@@ -262,8 +268,8 @@ class SignupView extends GetView<SignupController> {
                         const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? Colors.green.withOpacity(0.5)
-                          : Colors.white.withOpacity(0.1),
+                          ? Colors.green.withValues(alpha: 0.5)
+                          : Colors.white.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(
                         color: isSelected ? Colors.green : Colors.white24,
@@ -356,26 +362,42 @@ class SignupView extends GetView<SignupController> {
     required IconData icon,
     bool isPassword = false,
     TextInputType keyboardType = TextInputType.text,
+    String? errorText,
+    ValueChanged<String>? onChanged,
   }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: TextField(
-        controller: controller,
-        obscureText: isPassword,
-        keyboardType: keyboardType,
-        style: const TextStyle(color: Colors.white),
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: TextStyle(color: Colors.white.withOpacity(0.5)),
-          prefixIcon: Icon(icon, color: Colors.white70),
-          border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(15),
+          ),
+          child: TextField(
+            controller: controller,
+            obscureText: isPassword,
+            keyboardType: keyboardType,
+            onChanged: onChanged,
+            style: const TextStyle(color: Colors.white),
+            decoration: InputDecoration(
+              hintText: hint,
+              hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
+              prefixIcon: Icon(icon, color: Colors.white70),
+              border: InputBorder.none,
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+            ),
+          ),
         ),
-      ),
+        if (errorText != null && errorText.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 4),
+            child: Text(
+              errorText,
+              style: const TextStyle(color: Colors.redAccent, fontSize: 12),
+            ),
+          ),
+      ],
     );
   }
 
@@ -387,7 +409,7 @@ class SignupView extends GetView<SignupController> {
     return Obx(() => Container(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.1),
+            color: Colors.white.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(15),
           ),
           child: DropdownButtonHideUnderline(

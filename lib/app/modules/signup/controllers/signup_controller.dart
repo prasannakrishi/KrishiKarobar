@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:krishikarobar/app/routes/app_routes.dart';
-import 'package:krishikarobar/app/core/services/pin_service.dart';
-import 'package:krishikarobar/database/app_database.dart';
-import 'package:drift/drift.dart' as drift;
+import 'package:krishikarobar/core/services/auth/auth_service.dart';
 
 class SignupController extends GetxController {
   final fullNameController = TextEditingController();
@@ -16,29 +14,37 @@ class SignupController extends GetxController {
   final addressController = TextEditingController();
   final landAreaController = TextEditingController();
 
-  final PinService _pinService = PinService();
+  final AuthService _authService = AuthService();
 
   final _isCreating = RxBool(false);
   final _errorMessage = RxString('');
   final _step = RxInt(1);
 
-  final selectedOrgType = RxString('Pvt. Ltd.');
+  final _fullNameError = RxString('');
+  final _mobileNumberError = RxString('');
+  final _pinError = RxString('');
+  final _confirmPinError = RxString('');
+  final _fullNameFocusNode = FocusNode();
+  final _mobileNumberFocusNode = FocusNode();
+  final _pinFocusNode = FocusNode();
+  final _confirmPinFocusNode = FocusNode();
+
+  final selectedOrgType = RxString('individual');
   final selectedLandUnit = RxString('Kattha');
   final selectedFarmTypes = <String>[].obs;
 
-  final orgTypes = ['Pvt. Ltd.', 'Individual Farm', 'Cooperative', 'Partnership'];
+  final orgTypes = ['individual', 'organization', 'cooperative', 'partnership'];
   final landUnits = ['Kattha', 'Bigha', 'Ropani', 'Acre'];
   final farmTypesList = ['Crops / Grain', 'Agri Machinery', 'Vegetables', 'Livestock', 'Poultry', 'Fishery'];
 
   bool get isCreating => _isCreating.value;
   String get errorMessage => _errorMessage.value;
   int get step => _step.value;
+  String get fullNameError => _fullNameError.value;
+  String get mobileNumberError => _mobileNumberError.value;
+  String get pinError => _pinError.value;
+  String get confirmPinError => _confirmPinError.value;
   set step(int value) => _step.value = value;
-
-  @override
-  void onInit() {
-    super.onInit();
-  }
 
   @override
   void onClose() {
@@ -50,6 +56,10 @@ class SignupController extends GetxController {
     registrationNumberController.dispose();
     addressController.dispose();
     landAreaController.dispose();
+    _fullNameFocusNode.dispose();
+    _mobileNumberFocusNode.dispose();
+    _pinFocusNode.dispose();
+    _confirmPinFocusNode.dispose();
     super.onClose();
   }
 
@@ -71,34 +81,59 @@ class SignupController extends GetxController {
 
   bool _validateCurrentStep() {
     _errorMessage.value = '';
+    _fullNameError.value = '';
+    _mobileNumberError.value = '';
+    _pinError.value = '';
+    _confirmPinError.value = '';
+
     if (_step.value == 1) {
       if (fullNameController.text.trim().isEmpty) {
-        _errorMessage.value = 'Enter full name';
+        _fullNameError.value = 'enter_full_name'.tr;
+        _errorMessage.value = 'enter_full_name'.tr;
         return false;
       }
       if (mobileNumberController.text.trim().isEmpty) {
-        _errorMessage.value = 'Enter mobile number';
+        _mobileNumberError.value = 'enter_mobile_number'.tr;
+        _errorMessage.value = 'enter_mobile_number'.tr;
         return false;
       }
       if (pinController.text.length < 4) {
-        _errorMessage.value = 'PIN must be at least 4 digits';
+        _pinError.value = 'enter_valid_pin'.tr;
+        _errorMessage.value = 'enter_valid_pin'.tr;
         return false;
       }
       if (pinController.text != confirmPinController.text) {
-        _errorMessage.value = 'PINs do not match';
+        _confirmPinError.value = 'pin_mismatch'.tr;
+        _errorMessage.value = 'pin_mismatch'.tr;
         return false;
       }
     } else if (_step.value == 2) {
       if (organizationNameController.text.trim().isEmpty) {
-        _errorMessage.value = 'Enter organization name';
+        _errorMessage.value = 'enter_org_name'.tr;
         return false;
       }
       if (addressController.text.trim().isEmpty) {
-        _errorMessage.value = 'Enter address';
+        _errorMessage.value = 'enter_address'.tr;
         return false;
       }
     }
     return true;
+  }
+
+  void clearFullNameError() {
+    _fullNameError.value = '';
+  }
+
+  void clearMobileNumberError() {
+    _mobileNumberError.value = '';
+  }
+
+  void clearPinError() {
+    _pinError.value = '';
+  }
+
+  void clearConfirmPinError() {
+    _confirmPinError.value = '';
   }
 
   void toggleFarmType(String type) {
@@ -112,99 +147,49 @@ class SignupController extends GetxController {
   Future<void> createAccount() async {
     if (_isCreating.value) return;
 
-    // Clear all previous error messages before starting
     _errorMessage.value = '';
-
     _isCreating.value = true;
 
-    final mobileNumber = _normalizeMobileNumber(mobileNumberController.text);
-
-    // Validate all required fields before attempting database operation
-    if (_step.value == 1) {
-      if (fullNameController.text.trim().isEmpty) {
-        _errorMessage.value = 'enter_full_name'.tr;
-        _isCreating.value = false;
-        return;
-      }
-      if (mobileNumberController.text.trim().isEmpty) {
-        _errorMessage.value = 'enter_mobile_number'.tr;
-        _isCreating.value = false;
-        return;
-      }
-      if (pinController.text.length < 4) {
-        _errorMessage.value = 'enter_valid_pin'.tr;
-        _isCreating.value = false;
-        return;
-      }
-      if (pinController.text != confirmPinController.text) {
-        _errorMessage.value = 'pin_mismatch'.tr;
-        _isCreating.value = false;
-        return;
-      }
-    } else if (_step.value == 2) {
-      if (organizationNameController.text.trim().isEmpty) {
-        _errorMessage.value = 'enter_org_name'.tr;
-        _isCreating.value = false;
-        return;
-      }
-      if (addressController.text.trim().isEmpty) {
-        _errorMessage.value = 'enter_address'.tr;
-        _isCreating.value = false;
-        return;
-      }
-    }
-
     try {
-      final db = Get.find<AppDatabase>();
+      final result = await _authService.registerAccount(
+        fullName: fullNameController.text.trim(),
+        mobileNumber: mobileNumberController.text.trim(),
+        pin: pinController.text,
+        organizationName: organizationNameController.text.trim(),
+        organizationType: selectedOrgType.value,
+        address: addressController.text.trim(),
+        landArea: double.tryParse(landAreaController.text) ?? 0.0,
+        landUnit: selectedLandUnit.value,
+        farmTypes: List.from(selectedFarmTypes),
+      );
 
-      final existingAccount = await (db.select(db.accounts)
-            ..where((t) => t.mobileNumber.equals(mobileNumber))
-            ..limit(1))
-        .getSingleOrNull();
-
-      if (existingAccount != null) {
-        _errorMessage.value = 'account_exists'.tr;
+      if (result.success) {
+        Get.offAllNamed(Routes.mainScreen);
+      } else {
+        // Map error message to user-friendly message
+        if (result.errorMessage != null && result.errorMessage!.isNotEmpty) {
+          final msg = result.errorMessage!;
+          switch (msg) {
+            case 'account_exists':
+            case 'duplicate':
+              _errorMessage.value = 'account_exists'.tr;
+              break;
+            case 'no_internet_connection':
+              _errorMessage.value = 'no_internet_connection'.tr;
+              break;
+            default:
+              _errorMessage.value = msg.tr;
+          }
+        } else {
+          _errorMessage.value = 'signup_generic_error'.tr;
+        }
         _isCreating.value = false;
         return;
       }
-
-      final salt = _pinService.generateSalt();
-      final pinHash = _pinService.hashPin(pinController.text, salt);
-
-      await db.into(db.accounts).insert(AccountsCompanion(
-        mobileNumber: drift.Value(mobileNumber),
-        accountName: drift.Value(fullNameController.text),
-        accountType: drift.Value(selectedOrgType.value),
-        address: drift.Value(addressController.text),
-        isDefaultOrganization: drift.Value(true),
-        pinHash: drift.Value(pinHash),
-        pinSalt: drift.Value(salt),
-      ));
-
-      Get.offAllNamed(Routes.mainScreen);
     } catch (e) {
-      // Provide specific error messages based on the error
-      if (e.toString().contains('duplicate')) {
-        _errorMessage.value = 'account_exists'.tr;
-      } else if (e.toString().contains('ConstraintException') ||
-          e.toString().contains('UNIQUE constraint')) {
-        _errorMessage.value = 'account_exists'.tr;
-      } else {
-        _errorMessage.value = 'signup_error'.tr;
-      }
+      _errorMessage.value = 'signup_generic_error'.tr;
     } finally {
       _isCreating.value = false;
     }
-  }
-
-  String _normalizeMobileNumber(String input) {
-    final digits = input.replaceAll(RegExp(r'\D'), '');
-    if (digits.length == 10) {
-      return '977$digits';
-    }
-    if (digits.startsWith('977') && digits.length == 13) {
-      return digits;
-    }
-    return digits;
   }
 }

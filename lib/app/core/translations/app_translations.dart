@@ -71,6 +71,10 @@ class AppTranslations extends Translations {
           'warning': 'Warning',
           'no_account_found_navigate_signup': 'No account found. Please create a new account.',
           'no_login_details_found': 'No login details found. Please sign up now to continue.',
+          'no_internet_connection': 'No internet connection. Please check your network.',
+          'registration_failed': 'Failed to create account. Please try again later.',
+          'login_generic_error': 'An error occurred. Please try again.',
+          'signup_generic_error': 'Failed to create account. Please try again later.',
         },
         'ne_NP': {
           'app_name': 'कृषि कारोबार',
@@ -140,6 +144,10 @@ class AppTranslations extends Translations {
           'warning': 'चेतावनी',
           'no_account_found_navigate_signup': 'कुनै खाता फेला पायोनसक्यो। कृपया नयाँ खाता सिर्जना गर्नुहोस्।',
           'no_login_details_found': 'कुनै लगइन विवरण फेला पायोनसक्यो। कृपया निरन्तर हुन जानको लागि अहिले नै साइनअप गर्नुहोस्।',
+          'no_internet_connection': 'इन्टरनेट कनेक्टिभ्टिबाट विहीन छ। कृपया आफ्नो नेटवर्क जाँच गर्नुहोस्।',
+          'registration_failed': 'खाता सिर्जनामा विफलता भई गईको छ। कृपया पुनः प्रयास गर्नुहोस्।',
+          'login_generic_error': 'एउटा त्रुटि भई गईको छ। कृपया पुनः प्रयास गर्नुहोस्।',
+          'signup_generic_error': 'खाता सिर्जनामा विफलता भई गईको छ। कृपया पुनः प्रयास गर्नुहोस्।',
         },
       };
 }
