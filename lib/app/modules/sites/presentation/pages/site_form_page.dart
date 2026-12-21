@@ -4,6 +4,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
 
 import '../../domain/entities/site.dart';
@@ -87,8 +88,30 @@ class _SiteFormPageState extends State<SiteFormPage> {
 
   Future<void> _pickCoverImage() async {
     try {
-      final image = await _imagePicker.pickImage(source: ImageSource.gallery, imageQuality: 85, maxWidth: 1800);
-      if (image != null && mounted) setState(() { _photoPath.text = image.path; _dirty = true; });
+      final image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1800,
+      );
+      if (image == null) return;
+
+      final appDirectory = await getApplicationDocumentsDirectory();
+      final coverDirectory = Directory('${appDirectory.path}/farm_covers');
+      await coverDirectory.create(recursive: true);
+      final extension = image.path.contains('.')
+          ? image.path.substring(image.path.lastIndexOf('.'))
+          : '.jpg';
+      final localFile = File(
+        '${coverDirectory.path}/farm_cover_${DateTime.now().microsecondsSinceEpoch}$extension',
+      );
+      await File(image.path).copy(localFile.path);
+
+      if (mounted) {
+        setState(() {
+          _photoPath.text = localFile.path;
+          _dirty = true;
+        });
+      }
     } catch (error) {
       if (mounted) Get.snackbar('site_cover'.tr, error.toString());
     }
@@ -156,38 +179,38 @@ class _SiteFormPageState extends State<SiteFormPage> {
         child: ListView(
           padding: const EdgeInsets.all(USizes.md),
           children: [
-            Text('site_cover'.tr, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: USizes.sm),
-            InkWell(
-              onTap: _pickCoverImage,
-              borderRadius: BorderRadius.circular(16),
-              child: Container(
-                height: 156,
-                width: double.infinity,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Theme.of(context).dividerColor),
-                ),
-                child: _photoPath.text.isNotEmpty && File(_photoPath.text).existsSync()
-                    ? Stack(fit: StackFit.expand, children: [
-                        Image.file(File(_photoPath.text), fit: BoxFit.cover),
-                        Positioned(right: 10, bottom: 10, child: FilledButton.tonalIcon(
-                          onPressed: _pickCoverImage,
-                          icon: const Icon(Icons.edit_outlined),
-                          label: Text('change_photo'.tr),
-                        )),
-                      ])
-                    : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Icon(Icons.add_photo_alternate_outlined, size: 38, color: Theme.of(context).colorScheme.primary),
-                        const SizedBox(height: 8),
-                        Text('add_cover_photo'.tr),
-                        Text('cover_photo_hint'.tr, style: Theme.of(context).textTheme.bodySmall),
-                      ]),
+            SizedBox(
+              width: double.infinity,
+              height: 190,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (_photoPath.text.isNotEmpty && File(_photoPath.text).existsSync())
+                    Image.file(File(_photoPath.text), fit: BoxFit.cover)
+                  else
+                    const CustomPaint(painter: _FarmCoverPlaceholderPainter()),
+                  Positioned(
+                    right: 14,
+                    bottom: 14,
+                    child: Material(
+                      color: Theme.of(context).colorScheme.surface,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      child: IconButton(
+                        tooltip: 'add_cover_photo'.tr,
+                        onPressed: _pickCoverImage,
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: USizes.lg),
+            Padding(
+              padding: const EdgeInsets.all(USizes.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             Text('site_information'.tr, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: USizes.sm),
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -266,10 +289,64 @@ class _SiteFormPageState extends State<SiteFormPage> {
                   onPressed: controller.isSaving.value ? null : _submit,
                 );
               })),
-            ]),
+                ]),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class _FarmCoverPlaceholderPainter extends CustomPainter {
+  const _FarmCoverPlaceholderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sky = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFB9DCEB), Color(0xFFE5F0D8)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, sky);
+
+    final sun = Paint()..color = const Color(0xFFFFD477);
+    canvas.drawCircle(Offset(size.width * .82, size.height * .22), 25, sun);
+
+    final hillPaint = Paint()..color = const Color(0xFF83AD68);
+    final hill = Path()
+      ..moveTo(0, size.height * .58)
+      ..quadraticBezierTo(size.width * .28, size.height * .24, size.width * .52, size.height * .57)
+      ..quadraticBezierTo(size.width * .78, size.height * .30, size.width, size.height * .52)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hill, hillPaint);
+
+    final fieldPaint = Paint()..color = const Color(0xFF4F874A);
+    final field = Path()
+      ..moveTo(0, size.height * .78)
+      ..quadraticBezierTo(size.width * .5, size.height * .53, size.width, size.height * .73)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(field, fieldPaint);
+
+    final rows = Paint()
+      ..color = const Color(0xFFB5CF83)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < 7; i++) {
+      final y = size.height * (.79 + i * .035);
+      canvas.drawLine(
+        Offset(size.width * .5, size.height * .66),
+        Offset(size.width * (.08 + i * .14), y),
+        rows,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
