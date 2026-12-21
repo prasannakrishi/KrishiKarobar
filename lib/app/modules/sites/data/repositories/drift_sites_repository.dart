@@ -25,10 +25,13 @@ class DriftSitesRepository implements SitesRepository {
         return rows.first.read<String>('id');
       }
 
-      final account = await (_database.select(_database.accounts)
-            ..where((table) => table.isDefaultOrganization.equals(true))
-            ..limit(1))
-          .getSingleOrNull();
+      final account =
+          await (_database.select(_database.accounts)
+                ..where((table) => table.isDefaultOrganization.equals(true))
+                ..limit(1))
+              .getSingleOrNull() ??
+          await (_database.select(_database.accounts)..limit(1))
+              .getSingleOrNull();
 
       if (account == null) {
         throw StateError(
