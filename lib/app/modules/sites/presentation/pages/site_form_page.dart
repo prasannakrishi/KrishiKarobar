@@ -104,7 +104,10 @@ class _SiteFormPageState extends State<SiteFormPage> {
       final localFile = File(
         '${coverDirectory.path}/farm_cover_${DateTime.now().microsecondsSinceEpoch}$extension',
       );
-      await File(image.path).copy(localFile.path);
+      // XFile.saveTo supports Android Photo Picker content URIs as well as
+      // regular cache-file paths. File(image.path).copy can fail on devices
+      // where the picker returns a content:// URI.
+      await image.saveTo(localFile.path);
 
       if (mounted) {
         setState(() {
@@ -241,7 +244,115 @@ class _SiteFormPageState extends State<SiteFormPage> {
               Expanded(child: UTextField(
                 controller: _area, labelText: 'site_area'.tr, required: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\\d*\\.?\\d*'))],
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\\d*\\.?\\d*
+                validator: (value) { final area = double.tryParse(value ?? ''); return area == null || area <= 0 ? 'site_area_required'.tr : null; },
+              )),
+              const SizedBox(width: USizes.sm),
+              Expanded(child: UOptionField<String>(
+                options: _areaUnits.map((unit) => UOption<String>(value: unit, label: unit)).toList(),
+                value: _areaUnit, labelText: 'area_unit'.tr, hintText: 'select_area_unit'.tr, required: true,
+                onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
+                validator: (value) => value == null ? 'area_unit_required'.tr : null,
+              )),
+              const SizedBox(width: USizes.sm),
+              Expanded(child: UOptionField<String>(
+                options: [
+                  UOption<String>(value: 'Owned', label: 'owned'.tr),
+                  UOption<String>(value: 'Leased', label: 'leased'.tr),
+                  UOption<String>(value: 'Shared', label: 'shared'.tr),
+                ],
+                value: _ownership, labelText: 'ownership'.tr, hintText: 'select_ownership'.tr, required: true,
+                onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
+                validator: (value) => value == null ? 'ownership_required'.tr : null,
+              )),
+            ]),
+            const SizedBox(height: USizes.lg),
+            UTextField(
+              controller: _address, labelText: 'address'.tr, hintText: 'site_address_hint'.tr,
+              maxLines: 1,
+              suffixIcon: IconButton(
+                tooltip: 'use_current_location'.tr,
+                onPressed: _isGettingLocation ? null : _useCurrentLocation,
+                icon: _isGettingLocation
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location_rounded),
+              ),
+            ),
+            const SizedBox(height: USizes.md),
+            UTextField(controller: _notes, labelText: 'notes'.tr, hintText: 'notes'.tr, maxLines: 1),
+            const SizedBox(height: USizes.xl),
+            Row(children: [
+              Expanded(child: UButton(text: 'cancel'.tr, style: UButtonStyle.outline, onPressed: _cancel)),
+              const SizedBox(width: USizes.sm),
+              Expanded(child: Obx(() {
+                final controller = Get.find<SitesController>();
+                return UButton(
+                  text: controller.isSaving.value ? 'saving'.tr : (_isEdit ? 'update'.tr : 'save'.tr),
+                  isLoading: controller.isSaving.value,
+                  onPressed: controller.isSaving.value ? null : _submit,
+                );
+              })),
+                ]),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _FarmCoverPlaceholderPainter extends CustomPainter {
+  const _FarmCoverPlaceholderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sky = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFB9DCEB), Color(0xFFE5F0D8)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, sky);
+
+    final sun = Paint()..color = const Color(0xFFFFD477);
+    canvas.drawCircle(Offset(size.width * .82, size.height * .22), 25, sun);
+
+    final hillPaint = Paint()..color = const Color(0xFF83AD68);
+    final hill = Path()
+      ..moveTo(0, size.height * .58)
+      ..quadraticBezierTo(size.width * .28, size.height * .24, size.width * .52, size.height * .57)
+      ..quadraticBezierTo(size.width * .78, size.height * .30, size.width, size.height * .52)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hill, hillPaint);
+
+    final fieldPaint = Paint()..color = const Color(0xFF4F874A);
+    final field = Path()
+      ..moveTo(0, size.height * .78)
+      ..quadraticBezierTo(size.width * .5, size.height * .53, size.width, size.height * .73)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(field, fieldPaint);
+
+    final rows = Paint()
+      ..color = const Color(0xFFB5CF83)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < 7; i++) {
+      final y = size.height * (.79 + i * .035);
+      canvas.drawLine(
+        Offset(size.width * .5, size.height * .66),
+        Offset(size.width * (.08 + i * .14), y),
+        rows,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}))],
                 validator: (value) { final area = double.tryParse(value ?? ''); return area == null || area <= 0 ? 'site_area_required'.tr : null; },
               )),
               const SizedBox(width: USizes.sm),
