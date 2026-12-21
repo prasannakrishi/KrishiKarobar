@@ -198,7 +198,7 @@ class _DashboardFilters extends StatelessWidget {
         ),
       ),
       const SizedBox(width: 10),
-      const Expanded(
+      Expanded(
         child: InputDecorator(
           decoration: InputDecoration(
             labelText: 'active_seasons'.tr,
