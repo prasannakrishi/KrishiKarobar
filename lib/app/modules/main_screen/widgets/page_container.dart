@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:krishikarobar/app/modules/records/presentation/pages/records_page.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
 
@@ -9,6 +10,7 @@ class PageContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Obx(() {
+    if (controller.activePageId.value == 'records') return const RecordsPage();
     final item=MainNavigationConstants.itemById(controller.activePageId.value);
     return SafeArea(child:Center(child:Padding(
       padding:const EdgeInsets.all(24),
