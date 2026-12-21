@@ -69,6 +69,7 @@ class DriftSitesRepository implements SitesRepository {
     workspaceId: row.read<String>('workspace_id'),
     siteCode: row.read<String>('site_code'),
     name: row.read<String>('name'),
+    farmNumber: row.readNullable<String>('farm_number'),
     farmTypes: (jsonDecode(row.read<String>('farm_types')) as List).cast<String>(),
     area: row.read<double>('area'),
     areaUnit: row.read<String>('area_unit'),
@@ -103,15 +104,16 @@ class DriftSitesRepository implements SitesRepository {
 
     await _database.customStatement(
       '''INSERT INTO sites
-      (id, workspace_id, site_code, name, farm_types, area, area_unit,
+      (id, workspace_id, site_code, name, farm_number, farm_types, area, area_unit,
        ownership, status, address, latitude, longitude, notes,
        cover_photo_path, created_at, updated_at, sync_status, version)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)''',
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)''',
       [
         id,
         workspaceId,
         siteCode,
         draft.name,
+        draft.farmNumber,
         jsonEncode(draft.farmTypes),
         draft.area,
         draft.areaUnit,
@@ -136,12 +138,13 @@ class DriftSitesRepository implements SitesRepository {
   Future<Site> updateSite(String id, SiteDraft draft) async {
     final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     await _database.customStatement(
-      '''UPDATE sites SET name = ?, farm_types = ?, area = ?, area_unit = ?,
+      '''UPDATE sites SET name = ?, farm_number = ?, farm_types = ?, area = ?, area_unit = ?,
        ownership = ?, address = ?, latitude = ?, longitude = ?, notes = ?,
        cover_photo_path = ?, updated_at = ?, sync_status = 'Pending',
        version = version + 1 WHERE id = ? AND deleted_at IS NULL''',
       [
         draft.name,
+        draft.farmNumber,
         jsonEncode(draft.farmTypes),
         draft.area,
         draft.areaUnit,
