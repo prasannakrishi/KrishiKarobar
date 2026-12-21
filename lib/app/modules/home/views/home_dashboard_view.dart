@@ -65,7 +65,7 @@ class HomeDashboardView extends GetView<HomeController> {
               _EmptySection(
                 icon: Icons.agriculture_outlined,
                 title: 'no_sites_added'.tr,
-                message: 'Add a site to start organizing your farm locations.',
+                message: 'add_site_to_start'.tr,
               )
             else
               ...controller.visibleFarms.map((farm) => Padding(
@@ -104,7 +104,7 @@ class HomeDashboardView extends GetView<HomeController> {
                     const SizedBox(height: 4),
                     Text('select_reorder_shortcuts'.tr),
                     const SizedBox(height: 10),
-                    Text('Selected · drag to reorder', style: Theme.of(context).textTheme.titleSmall),
+                    Text('selected_drag_to_reorder'.tr, style: Theme.of(context).textTheme.titleSmall),
                     Expanded(
                       child: ReorderableListView(
                         buildDefaultDragHandles: false,
@@ -120,7 +120,7 @@ class HomeDashboardView extends GetView<HomeController> {
                               leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
                               title: Text((HomeController.quickActionLabels[draft[i]] ?? draft[i]).tr),
                               trailing: IconButton(
-                                tooltip: 'Remove',
+                                tooltip: 'remove'.tr,
                                 icon: const Icon(Icons.close),
                                 onPressed: () => setState(() => draft.removeAt(i)),
                               ),
@@ -129,7 +129,7 @@ class HomeDashboardView extends GetView<HomeController> {
                       ),
                     ),
                     if (available.isNotEmpty) ...[
-                      Text('Add shortcuts', style: Theme.of(context).textTheme.titleSmall),
+                      Text('add_shortcuts'.tr, style: Theme.of(context).textTheme.titleSmall),
                       Wrap(
                         spacing: 8,
                         children: available.map((id) => ActionChip(
@@ -201,7 +201,7 @@ class _DashboardFilters extends StatelessWidget {
       Expanded(
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: 'active_seasons'.tr,
+            labelText: 'season'.tr,
             prefixIcon: Icon(Icons.spa_outlined),
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -393,6 +393,12 @@ class _SiteCard extends StatelessWidget {
             style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 3),
           Text(area == 'Area not set' ? 'area_not_set'.tr : area, style: Theme.of(context).textTheme.labelSmall),
+          const SizedBox(height: 6),
+          Row(children: [
+            Text('${'income'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
+            const SizedBox(width: 12),
+            Text('${'expense'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
+          ]),
         ])),
         const Icon(Icons.chevron_right),
       ]),
