@@ -19,10 +19,10 @@ class HomeDashboardView extends GetView<HomeController> {
             const SizedBox(height: 100),
             const Icon(Icons.cloud_off_outlined, size: 42),
             const SizedBox(height: 12),
-            Center(child: Text('Could not load your dashboard.')),
+            Center(child: Text('could_not_load_dashboard'.tr)),
             Center(child: TextButton(
               onPressed: controller.loadDashboard,
-              child: const Text('Try again'),
+              child: Text('try_again'.tr),
             )),
           ]);
         }
@@ -31,41 +31,41 @@ class HomeDashboardView extends GetView<HomeController> {
           children: [
             _DashboardFilters(controller: controller),
             const SizedBox(height: 20),
-            _SectionHeading(title: 'Financial Overview', trailing: 'Fiscal year to date'),
+            _SectionHeading(title: 'Financial Overview', trailing: 'fiscal_year_to_date'.tr),
             const SizedBox(height: 12),
             const _FinancialUnavailable(),
             const SizedBox(height: 22),
             _SectionHeading(
-              title: 'Quick Actions',
+              title: 'quick_actions'.tr,
               trailingWidget: TextButton.icon(
                 onPressed: () => _showQuickActionEditor(context),
                 icon: const Icon(Icons.tune, size: 17),
-                label: const Text('Edit'),
+                label: Text('edit'.tr),
               ),
             ),
             const SizedBox(height: 10),
             _QuickActionsGrid(controller: controller),
             const SizedBox(height: 22),
-            const _SectionHeading(title: 'Active Seasons'),
+            const _SectionHeading(title: 'active_seasons'.tr),
             const SizedBox(height: 10),
             const _EmptySection(
               icon: Icons.spa_outlined,
-              title: 'No active seasons yet',
-              message: 'Season tracking will appear here when the season module is available.',
+              title: 'no_active_seasons'.tr,
+              message: 'season_module_unavailable'.tr,
             ),
             const SizedBox(height: 22),
             _SectionHeading(
-              title: 'My Sites',
+              title: 'my_sites'.tr,
               trailingWidget: TextButton(
                 onPressed: () => controller.openQuickAction('sites'),
-                child: const Text('View all'),
+                child: Text('view_all'.tr),
               ),
             ),
             const SizedBox(height: 10),
             if (controller.visibleFarms.isEmpty)
               const _EmptySection(
                 icon: Icons.agriculture_outlined,
-                title: 'No sites added',
+                title: 'no_sites_added'.tr,
                 message: 'Add a site to start organizing your farm locations.',
               )
             else
@@ -97,9 +97,9 @@ class HomeDashboardView extends GetView<HomeController> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Customize Quick Actions', style: Theme.of(context).textTheme.titleLarge),
+                Text('customize_quick_actions'.tr, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 6),
-                const Text('Select and reorder shortcuts shown on Home.'),
+                Text('select_reorder_shortcuts'.tr),
                 const SizedBox(height: 12),
                 ...HomeController.quickActionLabels.entries.map((entry) => CheckboxListTile(
                   contentPadding: EdgeInsets.zero,
@@ -122,16 +122,16 @@ class HomeDashboardView extends GetView<HomeController> {
                         ..clear()
                         ..addAll(HomeController.defaultQuickActions);
                     }),
-                    child: const Text('Reset'),
+                    child: Text('reset'.tr),
                   ),
                   const Spacer(),
                   TextButton(
                     onPressed: () => Navigator.pop(sheetContext),
-                    child: const Text('Cancel'),
+                    child: Text('cancel'.tr),
                   ),
                   FilledButton(
                     onPressed: () => Navigator.pop(sheetContext, draft),
-                    child: const Text('Save'),
+                    child: Text('save'.tr),
                   ),
                 ]),
               ],
@@ -156,7 +156,7 @@ class _DashboardFilters extends StatelessWidget {
           value: controller.selectedSiteId.value,
           isExpanded: true,
           decoration: const InputDecoration(
-            labelText: 'Site',
+            labelText: 'sites'.tr,
             prefixIcon: Icon(Icons.location_on_outlined),
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -175,14 +175,14 @@ class _DashboardFilters extends StatelessWidget {
       const Expanded(
         child: InputDecorator(
           decoration: InputDecoration(
-            labelText: 'Season',
+            labelText: 'active_seasons'.tr,
             prefixIcon: Icon(Icons.spa_outlined),
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
           child: Row(
             children: [
-              Expanded(child: Text('All Seasons', overflow: TextOverflow.ellipsis)),
+              Expanded(child: Text('all_seasons'.tr, overflow: TextOverflow.ellipsis)),
               Icon(Icons.lock_outline, size: 16),
             ],
           ),
@@ -228,7 +228,7 @@ class _FinancialUnavailable extends StatelessWidget {
       const SizedBox(height: 8),
       const Align(
         alignment: Alignment.centerLeft,
-        child: Text('Financial totals will appear after Income and Expense records are implemented.',
+        child: Text('financial_records_unavailable'.tr,
           style: TextStyle(fontSize: 11, color: Colors.grey)),
       ),
     ],
@@ -250,7 +250,7 @@ class _MetricCard extends StatelessWidget {
         Icon(icon, size: 19, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 10),
         Text('—', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-        Text(label, style: Theme.of(context).textTheme.bodySmall),
+        Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
       ]),
     ),
   );
@@ -300,7 +300,7 @@ class _QuickActionsGrid extends StatelessWidget {
               child: Icon(_icons[id], color: Theme.of(context).colorScheme.onPrimaryContainer),
             ),
             const SizedBox(height: 6),
-            Text(HomeController.quickActionLabels[id] ?? id,
+            Text((HomeController.quickActionLabels[id] ?? id).tr,
               maxLines: 2, textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.labelSmall),
           ],
@@ -362,11 +362,11 @@ class _SiteCard extends StatelessWidget {
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(name, style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
           const SizedBox(height: 3),
-          Text(location.isEmpty ? 'Location not set' : location,
+          Text(location.isEmpty ? 'location_not_set'.tr : location,
             maxLines: 1, overflow: TextOverflow.ellipsis,
             style: Theme.of(context).textTheme.bodySmall),
           const SizedBox(height: 3),
-          Text(area, style: Theme.of(context).textTheme.labelSmall),
+          Text(area == 'Area not set' ? 'area_not_set'.tr : area, style: Theme.of(context).textTheme.labelSmall),
         ])),
         const Icon(Icons.chevron_right),
       ]),
