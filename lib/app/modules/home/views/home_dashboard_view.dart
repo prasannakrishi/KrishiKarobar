@@ -408,6 +408,7 @@ class _SiteCard extends StatelessWidget {
         ])),
         const Icon(Icons.chevron_right),
       ]),
+      ),
     ),
   );
 }
