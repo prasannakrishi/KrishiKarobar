@@ -23,14 +23,14 @@ class HomeController extends GetxController {
   final loadError = false.obs;
 
   static const quickActionLabels = <String, String>{
-    'add_income': 'Add Income',
-    'add_expense': 'Add Expense',
-    'attendance': 'Attendance',
-    'records': 'Records',
-    'my_crops': 'My Crops',
-    'sites': 'Sites',
-    'parties': 'Parties',
-    'reports': 'Reports',
+    'add_income': 'add_income',
+    'add_expense': 'add_expense',
+    'attendance': 'attendance',
+    'records': 'records',
+    'my_crops': 'my_crops',
+    'sites': 'sites',
+    'parties': 'parties',
+    'reports': 'reports',
   };
 
   @override
@@ -113,7 +113,7 @@ class HomeController extends GetxController {
       'add_income' || 'add_expense' || 'records' => 'records',
       _ => 'home',
     };
-    _mainController.openDrawerDestination(destination);
+    _mainController.activePageId.value = destination;
   }
 
   String areaLabel(String farmId) {
