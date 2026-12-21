@@ -98,7 +98,7 @@ class HomeController extends GetxController {
       quickActions.assignAll(unique);
       return true;
     } catch (_) {
-      Get.snackbar('Quick Actions', 'Could not save your shortcuts.');
+      Get.snackbar('quick_actions'.tr, 'could_not_save_shortcuts'.tr);
       return false;
     }
   }
