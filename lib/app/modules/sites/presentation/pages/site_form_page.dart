@@ -7,7 +7,7 @@ import '../../domain/repositories/sites_repository.dart';
 import '../controllers/sites_controller.dart';
 import '../../../../../common/widgets/u_button.dart';
 import '../../../../../common/widgets/u_text_field.dart';
-import '../../../../../common/widgets/u_display_size.dart';
+import '../../../../../common/widgets/u_option_field.dart';
 import '../../../../../utils/constants/sizes.dart';
 
 class SiteFormPage extends StatefulWidget {
@@ -79,7 +79,7 @@ class _SiteFormPageState extends State<SiteFormPage> {
   }
 
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _farmTypes.isEmpty) {
+    if (!_formKey.currentState!.validate()) {
       setState(() {});
       return;
     }
@@ -101,7 +101,6 @@ class _SiteFormPageState extends State<SiteFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final size = UDisplaySizeController.instance.displaySize.value;
     return Scaffold(
       appBar: AppBar(
         title: Text((_isEdit ? 'edit_site' : 'add_site').tr),
@@ -121,23 +120,27 @@ class _SiteFormPageState extends State<SiteFormPage> {
               validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
             ),
             const SizedBox(height: USizes.md),
-            Text('farm_type'.tr, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: USizes.xs),
-            Wrap(
-              spacing: 8, runSpacing: 4,
-              children: _farmTypeOptions.map((type) => FilterChip(
-                label: Text(type.tr), selected: _farmTypes.contains(type),
-                onSelected: (selected) => setState(() {
-                  selected ? _farmTypes.add(type) : _farmTypes.remove(type);
-                  _dirty = true;
-                }),
-              )).toList(),
+            UOptionField<String>(
+              options: _farmTypeOptions
+                  .map((type) => UOption<String>(value: type, label: type.tr))
+                  .toList(),
+              selectedValues: _farmTypes.toList(),
+              labelText: 'farm_type'.tr,
+              hintText: 'select_farm_types'.tr,
+              required: true,
+              multiOption: true,
+              searchable: true,
+              onMultiChanged: (values) => setState(() {
+                _farmTypes
+                  ..clear()
+                  ..addAll(values);
+                _dirty = true;
+              }),
+              validator: (value) =>
+                  value is List && value.isNotEmpty
+                      ? null
+                      : 'farm_type_required'.tr,
             ),
-            if (_farmTypes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('farm_type_required'.tr, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: size.labelSize)),
-              ),
             const SizedBox(height: USizes.md),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Expanded(
@@ -155,26 +158,36 @@ class _SiteFormPageState extends State<SiteFormPage> {
               const SizedBox(width: USizes.sm),
               Expanded(
                 flex: 2,
-                child: DropdownButtonFormField<String>(
+                child: UOptionField<String>(
+                  options: _areaUnits
+                      .map((unit) => UOption<String>(value: unit, label: unit))
+                      .toList(),
                   value: _areaUnit,
-                  decoration: InputDecoration(labelText: 'area_unit'.tr, border: const OutlineInputBorder()),
-                  items: _areaUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),
-                  onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
-                  validator: (value) => value == null ? 'area_unit_required'.tr : null,
+                  labelText: 'area_unit'.tr,
+                  hintText: 'select_area_unit'.tr,
+                  required: true,
+                  onChanged: (value) =>
+                      setState(() { _areaUnit = value; _dirty = true; }),
+                  validator: (value) =>
+                      value == null ? 'area_unit_required'.tr : null,
                 ),
               ),
             ]),
             const SizedBox(height: USizes.md),
-            DropdownButtonFormField<String>(
-              value: _ownership,
-              decoration: InputDecoration(labelText: 'ownership'.tr, border: const OutlineInputBorder()),
-              items: [
-                DropdownMenuItem(value: 'Owned', child: Text('owned'.tr)),
-                DropdownMenuItem(value: 'Leased', child: Text('leased'.tr)),
-                DropdownMenuItem(value: 'Shared', child: Text('shared'.tr)),
+            UOptionField<String>(
+              options: [
+                UOption<String>(value: 'Owned', label: 'owned'.tr),
+                UOption<String>(value: 'Leased', label: 'leased'.tr),
+                UOption<String>(value: 'Shared', label: 'shared'.tr),
               ],
-              onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
-              validator: (value) => value == null ? 'ownership_required'.tr : null,
+              value: _ownership,
+              labelText: 'ownership'.tr,
+              hintText: 'select_ownership'.tr,
+              required: true,
+              onChanged: (value) =>
+                  setState(() { _ownership = value; _dirty = true; }),
+              validator: (value) =>
+                  value == null ? 'ownership_required'.tr : null,
             ),
             const SizedBox(height: USizes.lg),
             Text('site_location'.tr, style: Theme.of(context).textTheme.titleMedium),
