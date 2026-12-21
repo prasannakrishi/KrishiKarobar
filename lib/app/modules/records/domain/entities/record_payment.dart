@@ -30,7 +30,7 @@ class RecordSettlement {
   final int paidAmountMinor;
 
   int get outstandingMinor =>
-      (recordAmountMinor - paidAmountMinor).clamp(0, recordAmountMinor);
+      (recordAmountMinor - paidAmountMinor).clamp(0, recordAmountMinor).toInt();
 
   RecordPaymentStatus get status {
     if (paidAmountMinor <= 0) return RecordPaymentStatus.unpaid;
