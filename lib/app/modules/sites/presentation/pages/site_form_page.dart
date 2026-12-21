@@ -24,7 +24,7 @@ class SiteFormPage extends StatefulWidget {
 
 class _SiteFormPageState extends State<SiteFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name, _area, _address, _latitude, _longitude, _notes, _photoPath;
+  late final TextEditingController _name, _farmNumber, _area, _address, _latitude, _longitude, _notes, _photoPath;
   bool _isGettingLocation = false;
   final _imagePicker = ImagePicker();
   final _farmTypes = <String>{};
@@ -41,6 +41,7 @@ class _SiteFormPageState extends State<SiteFormPage> {
     super.initState();
     final site = widget.site;
     _name = TextEditingController(text: site?.name ?? '');
+    _farmNumber = TextEditingController(text: site?.farmNumber ?? '');
     _area = TextEditingController(text: site?.area.toString() ?? '');
     _address = TextEditingController(text: site?.address ?? '');
     _latitude = TextEditingController(text: site?.latitude?.toString() ?? '');
@@ -52,14 +53,14 @@ class _SiteFormPageState extends State<SiteFormPage> {
       _areaUnit = site.areaUnit;
       _ownership = site.ownership;
     }
-    for (final controller in [_name, _area, _address, _latitude, _longitude, _notes, _photoPath]) {
+    for (final controller in [_name, _farmNumber, _area, _address, _latitude, _longitude, _notes, _photoPath]) {
       controller.addListener(() => _dirty = true);
     }
   }
 
   @override
   void dispose() {
-    _name.dispose(); _area.dispose(); _address.dispose(); _latitude.dispose();
+    _name.dispose(); _farmNumber.dispose(); _area.dispose(); _address.dispose(); _latitude.dispose();
     _longitude.dispose(); _notes.dispose(); _photoPath.dispose();
     super.dispose();
   }
@@ -128,6 +129,7 @@ class _SiteFormPageState extends State<SiteFormPage> {
     }
     final draft = SiteDraft(
       name: _name.text.trim(),
+      farmNumber: _farmNumber.text.trim().isEmpty ? null : _farmNumber.text.trim(),
       farmTypes: _farmTypes.toList(),
       area: double.parse(_area.text.trim()),
       areaUnit: _areaUnit!,
@@ -188,20 +190,28 @@ class _SiteFormPageState extends State<SiteFormPage> {
             const SizedBox(height: USizes.lg),
             Text('site_information'.tr, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: USizes.sm),
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(child: UTextField(
-                controller: _name, labelText: 'site_name'.tr, hintText: 'site_name_hint'.tr,
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              UTextField(
+                controller: _name, labelText: 'farm_name'.tr, hintText: 'farm_name_hint'.tr,
                 required: true, textCapitalization: TextCapitalization.words,
                 validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
-              )),
-              const SizedBox(width: USizes.sm),
-              Expanded(child: UOptionField<String>(
+              ),
+              const SizedBox(height: USizes.sm),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: UTextField(
+                  controller: _farmNumber, labelText: 'farm_number'.tr, hintText: 'farm_number_hint'.tr,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                )),
+                const SizedBox(width: USizes.sm),
+                Expanded(child: UOptionField<String>(
                 options: _farmTypeOptions.map((type) => UOption<String>(value: type, label: type.tr)).toList(),
                 selectedValues: _farmTypes.toList(), labelText: 'farm_type'.tr,
                 hintText: 'select_farm_types'.tr, required: true, multiOption: true, searchable: true,
                 onMultiChanged: (values) => setState(() { _farmTypes..clear()..addAll(values); _dirty = true; }),
                 validator: (_) => _farmTypes.isNotEmpty ? null : 'farm_type_required'.tr,
-              )),
+                )),
+              ]),
             ]),
             const SizedBox(height: USizes.md),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
