@@ -136,10 +136,9 @@ class _SiteFormPageState extends State<SiteFormPage> {
                   ..addAll(values);
                 _dirty = true;
               }),
-              validator: (value) =>
-                  value is List && value.isNotEmpty
-                      ? null
-                      : 'farm_type_required'.tr,
+              validator: (_) => _farmTypes.isNotEmpty
+                  ? null
+                  : 'farm_type_required'.tr,
             ),
             const SizedBox(height: USizes.md),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
