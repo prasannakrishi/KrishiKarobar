@@ -1,0 +1,24 @@
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import '../constants/main_navigation_constants.dart';
+import '../controllers/main_screen_controller.dart';
+
+class PageContainer extends StatelessWidget {
+  const PageContainer({super.key, required this.controller});
+  final MainScreenController controller;
+
+  @override
+  Widget build(BuildContext context) => Obx(() {
+    final item=MainNavigationConstants.itemById(controller.activePageId.value);
+    return SafeArea(child:Center(child:Padding(
+      padding:const EdgeInsets.all(24),
+      child:Column(mainAxisSize:MainAxisSize.min, children:[
+        Icon(item.selectedIcon, size:48, color:Theme.of(context).colorScheme.primary),
+        const SizedBox(height:16),
+        Text(item.titleKey.tr, style:Theme.of(context).textTheme.titleLarge, textAlign:TextAlign.center),
+        const SizedBox(height:8),
+        Text('page_module_placeholder'.trParams({'page':item.titleKey.tr}), textAlign:TextAlign.center, style:Theme.of(context).textTheme.bodyMedium),
+      ]),
+    )));
+  });
+}
