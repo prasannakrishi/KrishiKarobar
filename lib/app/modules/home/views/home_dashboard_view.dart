@@ -7,7 +7,6 @@ class HomeDashboardView extends GetView<HomeController> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return RefreshIndicator(
       onRefresh: controller.loadDashboard,
       child: Obx(() {
@@ -31,7 +30,7 @@ class HomeDashboardView extends GetView<HomeController> {
           children: [
             _DashboardFilters(controller: controller),
             const SizedBox(height: 20),
-            _SectionHeading(title: 'Financial Overview', trailing: 'fiscal_year_to_date'.tr),
+            _SectionHeading(title: 'financial_overview'.tr, trailing: 'fiscal_year_to_date'.tr),
             const SizedBox(height: 12),
             const _FinancialUnavailable(),
             const SizedBox(height: 22),
@@ -46,9 +45,9 @@ class HomeDashboardView extends GetView<HomeController> {
             const SizedBox(height: 10),
             _QuickActionsGrid(controller: controller),
             const SizedBox(height: 22),
-            const _SectionHeading(title: 'active_seasons'.tr),
+            _SectionHeading(title: 'active_seasons'.tr),
             const SizedBox(height: 10),
-            const _EmptySection(
+            _EmptySection(
               icon: Icons.spa_outlined,
               title: 'no_active_seasons'.tr,
               message: 'season_module_unavailable'.tr,
@@ -63,7 +62,7 @@ class HomeDashboardView extends GetView<HomeController> {
             ),
             const SizedBox(height: 10),
             if (controller.visibleFarms.isEmpty)
-              const _EmptySection(
+              _EmptySection(
                 icon: Icons.agriculture_outlined,
                 title: 'no_sites_added'.tr,
                 message: 'Add a site to start organizing your farm locations.',
@@ -182,14 +181,14 @@ class _DashboardFilters extends StatelessWidget {
         child: DropdownButtonFormField<String>(
           value: controller.selectedSiteId.value,
           isExpanded: true,
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             labelText: 'sites'.tr,
             prefixIcon: Icon(Icons.location_on_outlined),
             border: OutlineInputBorder(),
             contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           ),
           items: [
-            const DropdownMenuItem(value: '', child: Text('All Sites')),
+            DropdownMenuItem(value: '', child: Text('all_sites'.tr)),
             ...controller.farms.map((farm) => DropdownMenuItem(
               value: farm.id,
               child: Text(farm.name, overflow: TextOverflow.ellipsis),
@@ -253,7 +252,7 @@ class _FinancialUnavailable extends StatelessWidget {
         Expanded(child: _MetricCard(label: 'wages_to_pay', icon: Icons.payments_outlined)),
       ]),
       const SizedBox(height: 8),
-      const Align(
+      Align(
         alignment: Alignment.centerLeft,
         child: Text('financial_records_unavailable'.tr,
           style: TextStyle(fontSize: 11, color: Colors.grey)),
