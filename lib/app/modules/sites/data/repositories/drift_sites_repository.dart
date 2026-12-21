@@ -13,14 +13,43 @@ class DriftSitesRepository implements SitesRepository {
   final AppDatabase _database;
   static const _uuid = Uuid();
 
+  /// Returns the local workspace, creating a default one when workspace
+  /// setup was skipped. Workspace setup is optional, but Sites always belong
+  /// to a workspace.
   Future<String> _workspaceId() async {
-    final rows = await _database.customSelect(
-      'SELECT id FROM workspaces ORDER BY created_at ASC LIMIT 1',
-    ).get();
-    if (rows.isEmpty) {
-      throw StateError('Create a workspace before adding a site.');
-    }
-    return rows.first.read<String>('id');
+    return _database.transaction(() async {
+      final rows = await _database.customSelect(
+        'SELECT id FROM workspaces ORDER BY created_at ASC LIMIT 1',
+      ).get();
+      if (rows.isNotEmpty) {
+        return rows.first.read<String>('id');
+      }
+
+      final account = await (_database.select(_database.accounts)
+            ..where((table) => table.isDefaultOrganization.equals(true))
+            ..limit(1))
+          .getSingleOrNull();
+
+      if (account == null) {
+        throw StateError(
+          'No local account was found. Please sign in again before creating a site.',
+        );
+      }
+
+      final workspaceId = _uuid.v4();
+      final now = DateTime.now();
+      await _database.into(_database.workspaces).insert(
+        WorkspacesCompanion(
+          id: Value(workspaceId),
+          name: Value(account.accountName),
+          localOwnerId: Value(account.id),
+          activityCategories: const Value(0),
+          createdAt: Value(now),
+          updatedAt: Value(now),
+        ),
+      );
+      return workspaceId;
+    });
   }
 
   Future<String> _nextSiteCode(String workspaceId) async {
@@ -54,8 +83,10 @@ class DriftSitesRepository implements SitesRepository {
 
   @override
   Future<List<Site>> getSites() async {
+    final workspaceId = await _workspaceId();
     final rows = await _database.customSelect(
-      'SELECT * FROM sites WHERE deleted_at IS NULL ORDER BY created_at DESC',
+      'SELECT * FROM sites WHERE workspace_id = ? AND deleted_at IS NULL ORDER BY created_at DESC',
+      variables: [Variable<String>(workspaceId)],
     ).get();
     return rows.map(_map).toList(growable: false);
   }
