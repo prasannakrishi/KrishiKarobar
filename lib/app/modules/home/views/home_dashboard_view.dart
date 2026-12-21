@@ -118,7 +118,7 @@ class HomeDashboardView extends GetView<HomeController> {
                           for (var i = 0; i < draft.length; i++)
                             ListTile(
                               key: ValueKey(draft[i]),
-                              leading: const Icon(Icons.drag_handle),
+                              leading: ReorderableDragStartListener(index: i, child: const Icon(Icons.drag_handle)),
                               title: Text((HomeController.quickActionLabels[draft[i]] ?? draft[i]).tr),
                               trailing: IconButton(
                                 tooltip: 'Remove',
@@ -242,15 +242,15 @@ class _FinancialUnavailable extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       Row(children: const [
-        Expanded(child: _MetricCard(label: 'Total Income', icon: Icons.south_west_rounded)),
+        Expanded(child: _MetricCard(label: 'total_income', icon: Icons.south_west_rounded)),
         SizedBox(width: 10),
-        Expanded(child: _MetricCard(label: 'Total Expense', icon: Icons.north_east_rounded)),
+        Expanded(child: _MetricCard(label: 'total_expense', icon: Icons.north_east_rounded)),
       ]),
       const SizedBox(height: 10),
       Row(children: const [
-        Expanded(child: _MetricCard(label: 'Net Profit', icon: Icons.account_balance_wallet_outlined)),
+        Expanded(child: _MetricCard(label: 'net_profit', icon: Icons.account_balance_wallet_outlined)),
         SizedBox(width: 10),
-        Expanded(child: _MetricCard(label: 'Wages to Pay', icon: Icons.payments_outlined)),
+        Expanded(child: _MetricCard(label: 'wages_to_pay', icon: Icons.payments_outlined)),
       ]),
       const SizedBox(height: 8),
       const Align(
