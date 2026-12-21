@@ -11,7 +11,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -26,6 +26,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3 && to >= 3) {
         await _createSitesTable();
       }
+      if (from < 4 && to >= 4) {
+        await customStatement('ALTER TABLE sites ADD COLUMN farm_number TEXT');
+      }
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -39,6 +42,7 @@ class AppDatabase extends _$AppDatabase {
         workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
         site_code TEXT NOT NULL,
         name TEXT NOT NULL,
+        farm_number TEXT,
         farm_types TEXT NOT NULL,
         area REAL NOT NULL CHECK (area > 0),
         area_unit TEXT NOT NULL,
