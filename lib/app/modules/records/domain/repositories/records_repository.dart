@@ -42,7 +42,7 @@ class RecordsSummary {
 }
 
 abstract interface class RecordsRepository {
-  Stream<List<RecordWithSettlement>> watchRecords(RecordsQuery query);
+  Future<List<RecordWithSettlement>> getRecords(RecordsQuery query);
   Future<RecordsSummary> getSummary({
     DateTime? fromDate,
     DateTime? toDate,
