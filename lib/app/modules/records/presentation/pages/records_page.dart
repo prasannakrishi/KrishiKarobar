@@ -22,6 +22,7 @@ class RecordsPage extends GetView<RecordsController> {
         _Summary(label: 'Expense', value: s.expenseMinor, color: Colors.orange),
         SizedBox(width: (MediaQuery.sizeOf(context).width - 42) / 2, child: Card(child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('Record Count'), Text('${s.recordCount}', style: Theme.of(context).textTheme.titleLarge)])))),
       ]),
+      Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: () => Get.snackbar('Reports', 'Reporting module will be connected in its implementation stage.'), icon: const Icon(Icons.analytics_outlined), label: const Text('Reports'))),
       const SizedBox(height: 14),
       Row(children: [
         Expanded(child: FilledButton.tonalIcon(onPressed: () => _open(FinancialRecordType.income), icon: const Icon(Icons.add), label: const Text('Add Income'))),
@@ -29,12 +30,13 @@ class RecordsPage extends GetView<RecordsController> {
         Expanded(child: FilledButton.tonalIcon(onPressed: () => _open(FinancialRecordType.expense), icon: const Icon(Icons.remove), label: const Text('Add Expense'))),
       ]),
       const SizedBox(height: 16),
-      TextField(controller: controller.search, onChanged: (_) => controller.refreshRecords(), decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Search records', border: OutlineInputBorder())),
+      TextField(controller: controller.search, onChanged: (_) => controller.refreshRecords(), decoration: InputDecoration(prefixIcon: const Icon(Icons.search), hintText: 'Search records', suffixIcon: IconButton(icon: const Icon(Icons.calendar_month_outlined), onPressed: controller.showDateFilter), border: const OutlineInputBorder())),
       const SizedBox(height: 12),
       Wrap(spacing: 8, children: [
         _Chip(label: 'All', selected: controller.tab.value == 0, onTap: () => controller.selectTab(0)),
         _Chip(label: 'Income', selected: controller.tab.value == 1, onTap: () => controller.selectTab(1)),
         _Chip(label: 'Expense', selected: controller.tab.value == 2, onTap: () => controller.selectTab(2)),
+        if (controller.fromDate.value != null || controller.status.value != null) ActionChip(label: const Text('Clear filters'), onPressed: controller.clearFilters),
         PopupMenuButton<RecordPaymentStatus?>(onSelected: controller.chooseStatus, itemBuilder: (_) => const [
           PopupMenuItem(value: null, child: Text('All statuses')),
           PopupMenuItem(value: RecordPaymentStatus.unpaid, child: Text('Unpaid')),

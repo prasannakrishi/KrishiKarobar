@@ -15,6 +15,8 @@ class RecordsController extends GetxController {
   final tab = 0.obs;
   final loading = false.obs;
   final status = Rxn<RecordPaymentStatus>();
+  final fromDate = Rxn<DateTime>();
+  final toDate = Rxn<DateTime>();
   final search = TextEditingController();
   RecordsRepository? repository;
   String? workspaceId;
@@ -37,8 +39,9 @@ class RecordsController extends GetxController {
           : tab.value == 2 ? FinancialRecordType.expense : null;
       rows.assignAll(await repository!.getRecords(RecordsQuery(
         type: type, paymentStatus: status.value, searchQuery: search.text,
+        fromDate: fromDate.value, toDate: toDate.value,
       )));
-      summary.value = await repository!.getSummary();
+      summary.value = await repository!.getSummary(fromDate: _fiscalYearStart(), toDate: DateTime.now());
     } catch (_) {
       Get.snackbar('Records', 'Could not load records. Please retry.');
     } finally { loading.value = false; }
@@ -77,6 +80,35 @@ class RecordsController extends GetxController {
       paymentDate: DateTime.now(), createdAt: DateTime.now(),
     ));
     await refreshRecords();
+  }
+
+  Future<void> setDateRange(DateTime? start, DateTime? end) async {
+    fromDate.value = start;
+    toDate.value = end;
+    await refreshRecords();
+  }
+
+  Future<void> showDateFilter() async {
+    final picked = await showDateRangePicker(
+      context: Get.context!, firstDate: DateTime(2000),
+      lastDate: DateTime.now().add(const Duration(days: 3650)),
+      initialDateRange: fromDate.value == null ? null : DateTimeRange(
+        start: fromDate.value!, end: toDate.value ?? fromDate.value!),
+    );
+    if (picked != null) await setDateRange(picked.start, picked.end);
+  }
+
+  void clearFilters() {
+    status.value = null;
+    fromDate.value = null;
+    toDate.value = null;
+    refreshRecords();
+  }
+
+  DateTime _fiscalYearStart() {
+    final now = DateTime.now();
+    final beforeNepalFiscalStart = now.month < 7 || (now.month == 7 && now.day < 16);
+    return DateTime(beforeNepalFiscalStart ? now.year - 1 : now.year, 7, 16);
   }
 
   Future<void> chooseStatus(RecordPaymentStatus? value) async {

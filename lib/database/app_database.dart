@@ -17,6 +17,7 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      await _migrateV2toV3(m);
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2 && to >= 2) {
