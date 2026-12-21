@@ -74,6 +74,7 @@ class HomeDashboardView extends GetView<HomeController> {
                   name: farm.name,
                   location: farm.location,
                   area: controller.areaLabel(farm.id),
+                  onTap: () => controller.openQuickAction('sites'),
                 ),
               )),
           ],
@@ -278,6 +279,7 @@ class _MetricCard extends StatelessWidget {
         Text('—', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
       ]),
+      ),
     ),
   );
 }
@@ -364,15 +366,19 @@ class _EmptySection extends StatelessWidget {
 }
 
 class _SiteCard extends StatelessWidget {
-  const _SiteCard({required this.name, required this.location, required this.area});
+  const _SiteCard({required this.name, required this.location, required this.area, required this.onTap});
   final String name;
   final String location;
   final String area;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => Card(
     elevation: 0,
-    child: Padding(
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
       padding: const EdgeInsets.all(15),
       child: Row(children: [
         Container(
