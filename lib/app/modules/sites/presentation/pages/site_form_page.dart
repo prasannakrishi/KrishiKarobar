@@ -244,7 +244,7 @@ class _SiteFormPageState extends State<SiteFormPage> {
               Expanded(child: UTextField(
                 controller: _area, labelText: 'site_area'.tr, required: true,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\\d*\\.?\\d*
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
                 validator: (value) { final area = double.tryParse(value ?? ''); return area == null || area <= 0 ? 'site_area_required'.tr : null; },
               )),
               const SizedBox(width: USizes.sm),
