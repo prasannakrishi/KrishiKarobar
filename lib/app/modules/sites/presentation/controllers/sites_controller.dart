@@ -24,10 +24,7 @@ class SitesController extends GetxController {
       sites.assignAll(await _repository.getSites());
     } catch (error, stackTrace) {
       debugPrint('[SitesController.loadSites] ERROR: $error');
-      debugPrintStack(
-        label: '[SitesController.loadSites] STACK TRACE',
-        stackTrace: stackTrace,
-      );
+      debugPrint('[SitesController.loadSites] STACK TRACE:\n$stackTrace');
       Get.snackbar('sites_error'.tr, error.toString());
     } finally {
       isLoading.value = false;
@@ -47,10 +44,7 @@ class SitesController extends GetxController {
       return true;
     } catch (error, stackTrace) {
       debugPrint('[SitesController.save] ERROR: $error');
-      debugPrintStack(
-        label: '[SitesController.save] STACK TRACE',
-        stackTrace: stackTrace,
-      );
+      debugPrint('[SitesController.save] STACK TRACE:\n$stackTrace');
       Get.snackbar('sites_error'.tr, error.toString());
       return false;
     } finally {
