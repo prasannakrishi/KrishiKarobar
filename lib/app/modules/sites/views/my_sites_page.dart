@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../../common/widgets/u_button.dart';
 import '../../../../common/widgets/u_empty_state.dart';
 import '../../../../common/widgets/u_search_bar.dart';
 import '../domain/entities/site.dart';
@@ -39,32 +38,10 @@ class _MySitesPageState extends State<MySitesPage> {
   @override
   Widget build(BuildContext context) {
     final controller = Get.find<SitesController>();
-    final theme = Theme.of(context);
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'sites'.tr,
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF405A49),
-                  ),
-                ),
-              ),
-              IconButton.filledTonal(
-                tooltip: 'add_site'.tr,
-                onPressed: _openCreate,
-                icon: const Icon(Icons.add_rounded),
-              ),
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
           child: USearchBar(
             hintText: 'search_sites'.tr,
             onChanged: (value) => setState(() => _query = value),
@@ -118,19 +95,6 @@ class _MySitesPageState extends State<MySitesPage> {
                     ),
             );
           }),
-        ),
-        SafeArea(
-          top: false,
-          minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: SizedBox(
-            width: double.infinity,
-            child: UButton(
-              text: 'add_site'.tr,
-              icon: const Icon(Icons.add_rounded),
-              onPressed: _openCreate,
-              isFullWidth: true,
-            ),
-          ),
         ),
       ],
     );
