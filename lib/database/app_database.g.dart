@@ -3299,34 +3299,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ];
 }
 
-typedef $$AccountsTableCreateCompanionBuilder =
-    AccountsCompanion Function({
-      Value<String> id,
-      required String mobileNumber,
-      required String accountName,
-      required String accountType,
-      required String address,
-      required String pinHash,
-      required String pinSalt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> isDefaultOrganization,
-      Value<int> rowid,
-    });
-typedef $$AccountsTableUpdateCompanionBuilder =
-    AccountsCompanion Function({
-      Value<String> id,
-      Value<String> mobileNumber,
-      Value<String> accountName,
-      Value<String> accountType,
-      Value<String> address,
-      Value<String> pinHash,
-      Value<String> pinSalt,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<bool> isDefaultOrganization,
-      Value<int> rowid,
-    });
+typedef $$AccountsTableCreateCompanionBuilder = AccountsCompanion Function({
+  Value<String> id,
+  required String mobileNumber,
+  required String accountName,
+  required String accountType,
+  required String address,
+  required String pinHash,
+  required String pinSalt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<bool> isDefaultOrganization,
+  Value<int> rowid,
+});
+typedef $$AccountsTableUpdateCompanionBuilder = AccountsCompanion Function({
+  Value<String> id,
+  Value<String> mobileNumber,
+  Value<String> accountName,
+  Value<String> accountType,
+  Value<String> address,
+  Value<String> pinHash,
+  Value<String> pinSalt,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<bool> isDefaultOrganization,
+  Value<int> rowid,
+});
 
 class $$AccountsTableFilterComposer
     extends Composer<_$AppDatabase, $AccountsTable> {
@@ -3596,18 +3594,16 @@ typedef $$AccountsTableProcessedTableManager =
       Account,
       PrefetchHooks Function()
     >;
-typedef $$AppMetaTableCreateCompanionBuilder =
-    AppMetaCompanion Function({
-      required String metaKey,
-      required String metaValue,
-      Value<int> rowid,
-    });
-typedef $$AppMetaTableUpdateCompanionBuilder =
-    AppMetaCompanion Function({
-      Value<String> metaKey,
-      Value<String> metaValue,
-      Value<int> rowid,
-    });
+typedef $$AppMetaTableCreateCompanionBuilder = AppMetaCompanion Function({
+  required String metaKey,
+  required String metaValue,
+  Value<int> rowid,
+});
+typedef $$AppMetaTableUpdateCompanionBuilder = AppMetaCompanion Function({
+  Value<String> metaKey,
+  Value<String> metaValue,
+  Value<int> rowid,
+});
 
 class $$AppMetaTableFilterComposer
     extends Composer<_$AppDatabase, $AppMetaTable> {
@@ -3736,36 +3732,34 @@ typedef $$AppMetaTableProcessedTableManager =
       AppMetaData,
       PrefetchHooks Function()
     >;
-typedef $$WorkspacesTableCreateCompanionBuilder =
-    WorkspacesCompanion Function({
-      Value<String> id,
-      required String name,
-      required String localOwnerId,
-      required int activityCategories,
-      Value<double?> area,
-      Value<String?> areaUnit,
-      Value<DateTime?> startDate,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<int> rowid,
-    });
-typedef $$WorkspacesTableUpdateCompanionBuilder =
-    WorkspacesCompanion Function({
-      Value<String> id,
-      Value<String> name,
-      Value<String> localOwnerId,
-      Value<int> activityCategories,
-      Value<double?> area,
-      Value<String?> areaUnit,
-      Value<DateTime?> startDate,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<int> rowid,
-    });
+typedef $$WorkspacesTableCreateCompanionBuilder = WorkspacesCompanion Function({
+  Value<String> id,
+  required String name,
+  required String localOwnerId,
+  required int activityCategories,
+  Value<double?> area,
+  Value<String?> areaUnit,
+  Value<DateTime?> startDate,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<int> rowid,
+});
+typedef $$WorkspacesTableUpdateCompanionBuilder = WorkspacesCompanion Function({
+  Value<String> id,
+  Value<String> name,
+  Value<String> localOwnerId,
+  Value<int> activityCategories,
+  Value<double?> area,
+  Value<String?> areaUnit,
+  Value<DateTime?> startDate,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<int> rowid,
+});
 
 class $$WorkspacesTableFilterComposer
     extends Composer<_$AppDatabase, $WorkspacesTable> {
@@ -4051,32 +4045,30 @@ typedef $$WorkspacesTableProcessedTableManager =
       Workspace,
       PrefetchHooks Function()
     >;
-typedef $$FarmsTableCreateCompanionBuilder =
-    FarmsCompanion Function({
-      Value<String> id,
-      required String workspaceId,
-      required String name,
-      required String location,
-      Value<String?> description,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
-typedef $$FarmsTableUpdateCompanionBuilder =
-    FarmsCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String> name,
-      Value<String> location,
-      Value<String?> description,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
+typedef $$FarmsTableCreateCompanionBuilder = FarmsCompanion Function({
+  Value<String> id,
+  required String workspaceId,
+  required String name,
+  required String location,
+  Value<String?> description,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$FarmsTableUpdateCompanionBuilder = FarmsCompanion Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String> name,
+  Value<String> location,
+  Value<String?> description,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
 
 class $$FarmsTableFilterComposer extends Composer<_$AppDatabase, $FarmsTable> {
   $$FarmsTableFilterComposer({
@@ -4324,34 +4316,32 @@ typedef $$FarmsTableProcessedTableManager =
       Farm,
       PrefetchHooks Function()
     >;
-typedef $$LandsTableCreateCompanionBuilder =
-    LandsCompanion Function({
-      Value<String> id,
-      required String workspaceId,
-      Value<String?> farmId,
-      required String name,
-      required double areaSquareMeters,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
-typedef $$LandsTableUpdateCompanionBuilder =
-    LandsCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String?> farmId,
-      Value<String> name,
-      Value<double> areaSquareMeters,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
+typedef $$LandsTableCreateCompanionBuilder = LandsCompanion Function({
+  Value<String> id,
+  required String workspaceId,
+  Value<String?> farmId,
+  required String name,
+  required double areaSquareMeters,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$LandsTableUpdateCompanionBuilder = LandsCompanion Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String?> farmId,
+  Value<String> name,
+  Value<double> areaSquareMeters,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
 
 class $$LandsTableFilterComposer extends Composer<_$AppDatabase, $LandsTable> {
   $$LandsTableFilterComposer({
@@ -4616,34 +4606,32 @@ typedef $$LandsTableProcessedTableManager =
       Land,
       PrefetchHooks Function()
     >;
-typedef $$PlotsTableCreateCompanionBuilder =
-    PlotsCompanion Function({
-      Value<String> id,
-      required String workspaceId,
-      Value<String?> landId,
-      required String name,
-      required double areaSquareMeters,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
-typedef $$PlotsTableUpdateCompanionBuilder =
-    PlotsCompanion Function({
-      Value<String> id,
-      Value<String> workspaceId,
-      Value<String?> landId,
-      Value<String> name,
-      Value<double> areaSquareMeters,
-      Value<String?> notes,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<int> version,
-      Value<DateTime?> deletedAt,
-      Value<int> rowid,
-    });
+typedef $$PlotsTableCreateCompanionBuilder = PlotsCompanion Function({
+  Value<String> id,
+  required String workspaceId,
+  Value<String?> landId,
+  required String name,
+  required double areaSquareMeters,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$PlotsTableUpdateCompanionBuilder = PlotsCompanion Function({
+  Value<String> id,
+  Value<String> workspaceId,
+  Value<String?> landId,
+  Value<String> name,
+  Value<double> areaSquareMeters,
+  Value<String?> notes,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<int> version,
+  Value<DateTime?> deletedAt,
+  Value<int> rowid,
+});
 
 class $$PlotsTableFilterComposer extends Composer<_$AppDatabase, $PlotsTable> {
   $$PlotsTableFilterComposer({

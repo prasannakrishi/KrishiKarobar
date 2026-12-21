@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../modules/welcome/controllers/welcome_controller.dart';
 
 /// A shared authentication shell that provides a common background
@@ -11,11 +12,7 @@ class AuthShell extends StatelessWidget {
   final Widget child;
   final bool showBackground;
 
-  const AuthShell({
-    super.key,
-    required this.child,
-    this.showBackground = true,
-  });
+  const AuthShell({super.key, required this.child, this.showBackground = true});
 
   @override
   Widget build(BuildContext context) {
@@ -72,14 +69,21 @@ class AuthPage extends StatelessWidget {
             elevation: 0,
             leading: showBackButton
                 ? IconButton(
-                    icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white),
+                    icon: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                    ),
                     onPressed: () {
                       // Go back to previous page
                       Get.back();
                     },
                   )
                 : null,
-            actions: actions ?? (showLanguageSelector ? [_buildLanguageSelector(controller)] : null),
+            actions:
+                actions ??
+                (showLanguageSelector
+                    ? [_buildLanguageSelector(controller)]
+                    : null),
           ),
           // Body
           Expanded(child: body),
@@ -91,7 +95,8 @@ class AuthPage extends StatelessWidget {
   /// Language Selector widget - extracted to avoid Obx issues inside AppBar
   Widget _buildLanguageSelector(WelcomeController controller) {
     return Obx(() {
-      final isNepaliLocale = controller.currentLocale.value.languageCode == 'ne';
+      final isNepaliLocale =
+          controller.currentLocale.value.languageCode == 'ne';
       return Container(
         margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
         decoration: BoxDecoration(
@@ -225,10 +230,7 @@ class _LanguageMenuItem extends StatelessWidget {
   final bool isNepali;
   final bool isCurrent;
 
-  const _LanguageMenuItem({
-    required this.isNepali,
-    required this.isCurrent,
-  });
+  const _LanguageMenuItem({required this.isNepali, required this.isCurrent});
 
   @override
   Widget build(BuildContext context) {

@@ -26,29 +26,19 @@ class UAppTheme {
   static ThemeData darkFor(Locale locale) =>
       locale.languageCode == 'ne' ? darkThemeNe : darkTheme;
 
-  static ThemeData get lightThemeNe => _build(
-    Brightness.light,
+  static ThemeData get lightThemeNe =>
+      _build(Brightness.light, devanagariFont, const [latinFont]);
+
+  static ThemeData get darkThemeNe =>
+      _build(Brightness.dark, devanagariFont, const [latinFont]);
+
+  static ThemeData lightTheme = _build(Brightness.light, latinFont, const [
     devanagariFont,
-    const [latinFont],
-  );
+  ]);
 
-  static ThemeData get darkThemeNe => _build(
-    Brightness.dark,
+  static ThemeData darkTheme = _build(Brightness.dark, latinFont, const [
     devanagariFont,
-    const [latinFont],
-  );
-
-  static ThemeData lightTheme = _build(
-    Brightness.light,
-    latinFont,
-    const [devanagariFont],
-  );
-
-  static ThemeData darkTheme = _build(
-    Brightness.dark,
-    latinFont,
-    const [devanagariFont],
-  );
+  ]);
 
   static ThemeData _build(
     Brightness brightness,

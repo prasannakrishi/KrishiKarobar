@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:krishikarobar/database/app_database.dart';
+
 import '../controllers/main_screen_controller.dart';
 
 class MainScreenBinding extends Bindings {

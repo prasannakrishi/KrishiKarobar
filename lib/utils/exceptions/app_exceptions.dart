@@ -236,15 +236,12 @@ class OperationException extends AppException {
 
 /// Stored/incoming data format validation errors.
 class DataFormatException extends AppException {
-  const DataFormatException({
-    String? message,
-    String? code,
-    Object? details,
-  }) : super(
-         message ?? 'Invalid format. Please check your input.',
-         code: code ?? 'invalid-format',
-         details: details,
-       );
+  const DataFormatException({String? message, String? code, Object? details})
+    : super(
+        message ?? 'Invalid format. Please check your input.',
+        code: code ?? 'invalid-format',
+        details: details,
+      );
 }
 
 /// Platform-specific operation failure.
@@ -252,11 +249,7 @@ class AppPlatformException extends AppException {
   final String code;
 
   AppPlatformException(this.code, {Object? details})
-    : super(
-        _platformMessage(code),
-        code: code,
-        details: details,
-      );
+    : super(_platformMessage(code), code: code, details: details);
 
   static String _platformMessage(String code) {
     switch (code) {

@@ -5,6 +5,7 @@
 library;
 
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:connectivity_plus/connectivity_plus.dart';
 
@@ -13,10 +14,7 @@ class WebAuthConfig {
   final String baseUrl;
   final String apiKey;
 
-  const WebAuthConfig({
-    required this.baseUrl,
-    required this.apiKey,
-  });
+  const WebAuthConfig({required this.baseUrl, required this.apiKey});
 
   // For development - override with production values
   static const dev = WebAuthConfig(
@@ -38,10 +36,13 @@ class AuthResponse {
   final Map<String, dynamic>? userData;
 
   AuthResponse.success(this.token, this.userData)
-    : success = true, errorMessage = null;
+    : success = true,
+      errorMessage = null;
 
   AuthResponse.failure(this.errorMessage)
-    : success = false, token = null, userData = null;
+    : success = false,
+      token = null,
+      userData = null;
 
   /// Alias for errorMessage - used in auth_service.dart
   String? get message => errorMessage;
@@ -61,7 +62,8 @@ class WebAuthService {
       final results = await _connectivity.checkConnectivity();
       // connectivity_plus returns List<ConnectivityResult>
       // Check if any result indicates no connectivity
-      if (results.isEmpty || results.every((r) => r == ConnectivityResult.none)) {
+      if (results.isEmpty ||
+          results.every((r) => r == ConnectivityResult.none)) {
         return false;
       }
       return true;
@@ -93,10 +95,7 @@ class WebAuthService {
     try {
       final response = await http.post(
         Uri.parse('$_config.baseUrl/api/v1/auth/register'),
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': _config.apiKey,
-        },
+        headers: {'Content-Type': 'application/json', 'apikey': _config.apiKey},
         body: jsonEncode({
           'full_name': fullName,
           'mobile_number': mobileNumber,
@@ -143,14 +142,8 @@ class WebAuthService {
     try {
       final response = await http.post(
         Uri.parse('$_config.baseUrl/api/v1/auth/login'),
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': _config.apiKey,
-        },
-        body: jsonEncode({
-          'mobile_number': mobileNumber,
-          'pin': pin,
-        }),
+        headers: {'Content-Type': 'application/json', 'apikey': _config.apiKey},
+        body: jsonEncode({'mobile_number': mobileNumber, 'pin': pin}),
       );
 
       if (response.statusCode == 200) {
@@ -180,10 +173,7 @@ class WebAuthService {
     try {
       final response = await http.get(
         Uri.parse('$_config.baseUrl/api/v1/auth/verify'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'apikey': _config.apiKey,
-        },
+        headers: {'Authorization': 'Bearer $token', 'apikey': _config.apiKey},
       );
 
       if (response.statusCode == 200) {
@@ -207,9 +197,7 @@ class WebAuthService {
     try {
       final response = await http.get(
         Uri.parse('$_config.baseUrl/api/v1/accounts/exists/$mobileNumber'),
-        headers: {
-          'apikey': _config.apiKey,
-        },
+        headers: {'apikey': _config.apiKey},
       );
 
       if (response.statusCode == 200) {
@@ -229,10 +217,7 @@ class WebAuthService {
     try {
       await http.post(
         Uri.parse('$_config.baseUrl/api/v1/auth/reset-attempts'),
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': _config.apiKey,
-        },
+        headers: {'Content-Type': 'application/json', 'apikey': _config.apiKey},
         body: jsonEncode({'mobile_number': mobileNumber}),
       );
     } catch (e) {

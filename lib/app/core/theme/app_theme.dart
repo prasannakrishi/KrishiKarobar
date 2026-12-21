@@ -35,9 +35,6 @@ class AppTheme {
       seedColor: primaryGreen,
       brightness: Brightness.dark,
     ),
-    appBarTheme: const AppBarTheme(
-      centerTitle: true,
-      elevation: 0,
-    ),
+    appBarTheme: const AppBarTheme(centerTitle: true, elevation: 0),
   );
 }

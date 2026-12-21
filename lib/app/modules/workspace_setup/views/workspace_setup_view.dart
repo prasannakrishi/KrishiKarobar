@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/workspace_setup_controller.dart';
+
 import 'package:krishikarobar/app/routes/app_routes.dart';
 
 class WorkspaceSetupView extends GetView<WorkspaceSetupController> {
@@ -9,10 +11,7 @@ class WorkspaceSetupView extends GetView<WorkspaceSetupController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('workspace_setup'.tr),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: Text('workspace_setup'.tr), centerTitle: true),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24.0),
@@ -50,46 +49,50 @@ class WorkspaceSetupView extends GetView<WorkspaceSetupController> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  Obx(() => ctrl.errorMessages.isNotEmpty
-                      ? Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.red.shade50,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            ctrl.errorMessages.first,
-                            style: const TextStyle(color: Colors.red),
-                            textAlign: TextAlign.center,
-                          ),
-                        )
-                      : const SizedBox.shrink()),
+                  Obx(
+                    () => ctrl.errorMessages.isNotEmpty
+                        ? Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.red.shade50,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              ctrl.errorMessages.first,
+                              style: const TextStyle(color: Colors.red),
+                              textAlign: TextAlign.center,
+                            ),
+                          )
+                        : const SizedBox.shrink(),
+                  ),
                   const SizedBox(height: 24),
-                  Obx(() => ElevatedButton(
-                        onPressed: ctrl.isSettingUp ? null : ctrl.setupWorkspace,
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
+                  Obx(
+                    () => ElevatedButton(
+                      onPressed: ctrl.isSettingUp ? null : ctrl.setupWorkspace,
+                      style: ElevatedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
                         ),
-                        child: ctrl.isSettingUp
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : Text(
-                                'create_workspace'.tr,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.bold,
-                                ),
+                      ),
+                      child: ctrl.isSettingUp
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
                               ),
-                      )),
+                            )
+                          : Text(
+                              'create_workspace'.tr,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
+                  ),
                   const SizedBox(height: 16),
                   TextButton(
                     onPressed: ctrl.skipWorkspaceSetup,
@@ -105,9 +108,7 @@ class WorkspaceSetupView extends GetView<WorkspaceSetupController> {
                     Text(
                       'account_not_found'.tr,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 18,
-                      ),
+                      style: const TextStyle(fontSize: 18),
                     ),
                     const SizedBox(height: 16),
                     ElevatedButton(

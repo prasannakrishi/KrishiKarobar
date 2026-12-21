@@ -35,7 +35,14 @@ class SignupController extends GetxController {
 
   final orgTypes = ['individual', 'organization', 'cooperative', 'partnership'];
   final landUnits = ['Kattha', 'Bigha', 'Ropani', 'Acre'];
-  final farmTypesList = ['Crops / Grain', 'Agri Machinery', 'Vegetables', 'Livestock', 'Poultry', 'Fishery'];
+  final farmTypesList = [
+    'Crops / Grain',
+    'Agri Machinery',
+    'Vegetables',
+    'Livestock',
+    'Poultry',
+    'Fishery',
+  ];
 
   bool get isCreating => _isCreating.value;
   String get errorMessage => _errorMessage.value;

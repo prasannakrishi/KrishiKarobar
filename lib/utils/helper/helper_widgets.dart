@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+
 import 'nepali_date_time.dart';
 import '../constants/colors.dart';
 
@@ -67,9 +68,8 @@ void customToast({required String message}) {
 }
 
 void showSnackBar(String message) {
-  ScaffoldMessenger.of(
-    Get.context!,
-  ).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(Get.context!)
+      .showSnackBar(SnackBar(content: Text(message)));
 }
 
 void showAlert(String title, String message) {

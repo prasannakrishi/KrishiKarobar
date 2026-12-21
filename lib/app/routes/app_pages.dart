@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+
 import '../modules/welcome/bindings/welcome_binding.dart';
 import '../modules/welcome/views/welcome_view.dart';
 import '../modules/login/bindings/login_binding.dart';

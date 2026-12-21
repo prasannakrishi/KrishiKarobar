@@ -7,14 +7,16 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:get/get.dart';
+
 import 'web_auth_service.dart';
+
 import 'package:krishikarobar/app/core/services/pin_service.dart';
 import 'package:krishikarobar/database/app_database.dart';
 import 'package:drift/drift.dart' as drift;
 
 /// Authentication mode for different platforms
 enum AuthMode {
-  webOnline,  // Web requires internet connection and server-side auth
+  webOnline, // Web requires internet connection and server-side auth
   mobileLocal, // Android uses local SQLite with offline auth
 }
 
@@ -37,11 +39,9 @@ class AuthService {
   final WebAuthService _webAuthService;
   final AuthMode _mode;
 
-  AuthService({
-    WebAuthConfig? webConfig,
-    AuthMode? mode,
-  })  : _webAuthService = WebAuthService(config: webConfig),
-        _mode = mode ?? (kIsWeb ? AuthMode.webOnline : AuthMode.mobileLocal);
+  AuthService({WebAuthConfig? webConfig, AuthMode? mode})
+    : _webAuthService = WebAuthService(config: webConfig),
+      _mode = mode ?? (kIsWeb ? AuthMode.webOnline : AuthMode.mobileLocal);
 
   /// Get current authentication mode
   AuthMode get mode => _mode;
@@ -100,10 +100,11 @@ class AuthService {
       final db = Get.find<AppDatabase>();
 
       // Check for existing account
-      final existing = await (db.select(db.accounts)
-            ..where((t) => t.mobileNumber.equals(normalizedMobile))
-            ..limit(1))
-          .getSingleOrNull();
+      final existing =
+          await (db.select(db.accounts)
+                ..where((t) => t.mobileNumber.equals(normalizedMobile))
+                ..limit(1))
+              .getSingleOrNull();
 
       if (existing != null) {
         return AuthResult.failure('account_exists');
@@ -115,15 +116,19 @@ class AuthService {
 
       // Insert into local database
       try {
-        await db.into(db.accounts).insert(AccountsCompanion(
-          mobileNumber: drift.Value(normalizedMobile),
-          accountName: drift.Value(fullName),
-          accountType: drift.Value(organizationType.toLowerCase()),
-          address: drift.Value(address),
-          isDefaultOrganization: drift.Value(true),
-          pinHash: drift.Value(pinHash),
-          pinSalt: drift.Value(salt),
-        ));
+        await db
+            .into(db.accounts)
+            .insert(
+              AccountsCompanion(
+                mobileNumber: drift.Value(normalizedMobile),
+                accountName: drift.Value(fullName),
+                accountType: drift.Value(organizationType.toLowerCase()),
+                address: drift.Value(address),
+                isDefaultOrganization: drift.Value(true),
+                pinHash: drift.Value(pinHash),
+                pinSalt: drift.Value(salt),
+              ),
+            );
 
         return AuthResult.success(null);
       } catch (e) {
@@ -185,10 +190,11 @@ class AuthService {
       // Android: Local offline login
       final db = Get.find<AppDatabase>();
 
-      final account = await (db.select(db.accounts)
-            ..where((t) => t.mobileNumber.equals(normalizedMobile))
-            ..limit(1))
-          .getSingleOrNull();
+      final account =
+          await (db.select(db.accounts)
+                ..where((t) => t.mobileNumber.equals(normalizedMobile))
+                ..limit(1))
+              .getSingleOrNull();
 
       if (account == null) {
         return AuthResult.failure('no_account_found_navigate_signup');
@@ -227,7 +233,9 @@ class AuthService {
     }
 
     final db = Get.find<AppDatabase>();
-    final count = await (db.select(db.accounts)).get().then((rows) => rows.length);
+    final count = await (db.select(db.accounts))
+        .get()
+        .then((rows) => rows.length);
     return count > 0;
   }
 

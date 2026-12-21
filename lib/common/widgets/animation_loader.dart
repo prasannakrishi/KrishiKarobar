@@ -46,9 +46,8 @@ class UAnimationLoader extends StatelessWidget {
                     ),
                     child: Text(
                       actionText!,
-                      style: Theme.of(
-                        context,
-                      ).textTheme.bodyMedium!.apply(color: UColors.light),
+                      style: Theme.of(context).textTheme.bodyMedium!
+                          .apply(color: UColors.light),
                     ),
                   ),
                 )

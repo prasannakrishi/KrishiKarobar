@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
+
 import '../../utils/constants/colors.dart';
 import '../../utils/constants/sizes.dart';
 import '../../utils/helper/helper_widgets.dart';
@@ -49,9 +50,7 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
                   title ?? '',
                   style: TextStyle(color: dark ? UColors.white : UColors.dark),
                 ),
-            if (showUserName) ...[
-              const Spacer(),
-            ],
+            if (showUserName) ...[const Spacer()],
           ],
         ),
         actions: actions,

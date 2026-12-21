@@ -6,30 +6,27 @@ import 'tables.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(
-  tables: [Accounts, AppMeta, Workspaces, Farms, Lands, Plots],
-)
+@DriftDatabase(tables: [Accounts, AppMeta, Workspaces, Farms, Lands, Plots])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase()
-      : super(_openConnection());
+  AppDatabase() : super(_openConnection());
 
   @override
   int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (Migrator m) async {
-          await m.createAll();
-        },
-        onUpgrade: (Migrator m, int from, int to) async {
-          if (from == 1 && to >= 2) {
-            await _migrateV1toV2(m);
-          }
-        },
-        beforeOpen: (OpeningDetails details) async {
-          await customStatement('PRAGMA foreign_keys = ON');
-        },
-      );
+    onCreate: (Migrator m) async {
+      await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from == 1 && to >= 2) {
+        await _migrateV1toV2(m);
+      }
+    },
+    beforeOpen: (OpeningDetails details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
 }
 
 Future<void> _migrateV1toV2(Migrator m) async {

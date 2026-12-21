@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'u_data_table.dart';
 
 /// Configuration for column headers in [CommonRecordTable].

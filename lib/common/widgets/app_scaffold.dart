@@ -1,5 +1,7 @@
 import 'dart:ui';
+
 import 'package:flutter/material.dart';
+
 import '../../utils/constants/background_config.dart';
 import '../../utils/constants/colors.dart';
 

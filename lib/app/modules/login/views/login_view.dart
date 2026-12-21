@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/login_controller.dart';
 
 class LoginView extends GetView<LoginController> {
@@ -48,10 +49,7 @@ class LoginView extends GetView<LoginController> {
                     const Text(
                       'Smart Agriculture • Better Farming • Better Business',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.white70,
-                      ),
+                      style: TextStyle(fontSize: 14, color: Colors.white70),
                     ),
                     const SizedBox(height: 16),
                     // Glassmorphism Container
@@ -69,7 +67,8 @@ class LoginView extends GetView<LoginController> {
                             children: [
                               Icon(Icons.lock, color: Colors.green),
                               SizedBox(width: 8),
-                              Text('Login with PIN',
+                              Text(
+                                'Login with PIN',
                                 style: TextStyle(
                                   fontSize: 20,
                                   fontWeight: FontWeight.bold,
@@ -85,61 +84,71 @@ class LoginView extends GetView<LoginController> {
                           ),
                           const SizedBox(height: 20),
                           // Mobile Input
-                          Obx(() => Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              TextField(
-                                controller: controller.mobileNumberController,
-                                keyboardType: TextInputType.phone,
-                                onChanged: (value) => controller.setMobileNumber(value),
-                                decoration: InputDecoration(
-                                  hintText: 'Mobile Number',
-                                  prefixIcon: const Icon(Icons.phone),
-                                  filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.5),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
+                          Obx(
+                            () => Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                TextField(
+                                  controller: controller.mobileNumberController,
+                                  keyboardType: TextInputType.phone,
+                                  onChanged: (value) =>
+                                      controller.setMobileNumber(value),
+                                  decoration: InputDecoration(
+                                    hintText: 'Mobile Number',
+                                    prefixIcon: const Icon(Icons.phone),
+                                    filled: true,
+                                    fillColor: Colors.white.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    errorText: controller.mobileError.isEmpty
+                                        ? null
+                                        : controller.mobileError,
                                   ),
-                                  errorText: controller.mobileError.isEmpty
-                                      ? null
-                                      : controller.mobileError,
                                 ),
-                              ),
-                            ],
-                          )),
+                              ],
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           // PIN Input
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Obx(() => TextField(
-                                controller: controller.pinController,
-                                keyboardType: TextInputType.number,
-                                obscureText: controller.obscurePin,
-                                onChanged: (value) => controller.setPin(value),
-                                decoration: InputDecoration(
-                                  hintText: 'PIN',
-                                  prefixIcon: const Icon(Icons.lock),
-                                  suffixIcon: IconButton(
-                                    icon: Icon(
-                                      controller.obscurePin
-                                          ? Icons.visibility_off
-                                          : Icons.visibility,
+                              Obx(
+                                () => TextField(
+                                  controller: controller.pinController,
+                                  keyboardType: TextInputType.number,
+                                  obscureText: controller.obscurePin,
+                                  onChanged: (value) =>
+                                      controller.setPin(value),
+                                  decoration: InputDecoration(
+                                    hintText: 'PIN',
+                                    prefixIcon: const Icon(Icons.lock),
+                                    suffixIcon: IconButton(
+                                      icon: Icon(
+                                        controller.obscurePin
+                                            ? Icons.visibility_off
+                                            : Icons.visibility,
+                                      ),
+                                      onPressed: controller.togglePinVisibility,
                                     ),
-                                    onPressed: controller.togglePinVisibility,
+                                    filled: true,
+                                    fillColor: Colors.white.withValues(
+                                      alpha: 0.5,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: BorderSide.none,
+                                    ),
+                                    errorText: controller.pinError.isEmpty
+                                        ? null
+                                        : controller.pinError,
                                   ),
-                                  filled: true,
-                                  fillColor: Colors.white.withValues(alpha: 0.5),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                  errorText: controller.pinError.isEmpty
-                                      ? null
-                                      : controller.pinError,
                                 ),
-                              )),
+                              ),
                               if (controller.pinError.isNotEmpty)
                                 Padding(
                                   padding: const EdgeInsets.only(top: 8.0),
@@ -155,67 +164,71 @@ class LoginView extends GetView<LoginController> {
                           ),
                           const SizedBox(height: 24),
                           // Login Button
-                          Obx(() => Column(
-                            children: [
-                              ElevatedButton(
-                                onPressed: controller.isLoggingIn
-                                    ? null
-                                    : () => controller.login(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.green,
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                          Obx(
+                            () => Column(
+                              children: [
+                                ElevatedButton(
+                                  onPressed: controller.isLoggingIn
+                                      ? null
+                                      : () => controller.login(),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 16,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
                                   ),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    if (controller.isLoggingIn)
-                                      const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (controller.isLoggingIn)
+                                        const SizedBox(
+                                          width: 20,
+                                          height: 20,
+                                          child: CircularProgressIndicator(
+                                            color: Colors.white,
+                                            strokeWidth: 2,
+                                          ),
+                                        ),
+                                      if (controller.isLoggingIn)
+                                        const SizedBox(width: 8),
+                                      if (!controller.isLoggingIn)
+                                        const SizedBox(width: 8),
+                                      const Text(
+                                        'Login',
+                                        style: TextStyle(
+                                          fontSize: 16,
                                           color: Colors.white,
-                                          strokeWidth: 2,
                                         ),
                                       ),
-                                    if (controller.isLoggingIn)
-                                      const SizedBox(width: 8),
-                                    if (!controller.isLoggingIn)
-                                      const SizedBox(width: 8),
-                                    const Text(
-                                      'Login',
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    if (!controller.isLoggingIn)
-                                      const SizedBox(width: 8),
-                                    if (!controller.isLoggingIn)
-                                      const Icon(
-                                        Icons.arrow_forward,
-                                        color: Colors.white,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 16),
-                              if (controller.errorMessage.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(bottom: 8.0),
-                                  child: Text(
-                                    controller.errorMessage,
-                                    style: const TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 14,
-                                    ),
-                                    textAlign: TextAlign.center,
+                                      if (!controller.isLoggingIn)
+                                        const SizedBox(width: 8),
+                                      if (!controller.isLoggingIn)
+                                        const Icon(
+                                          Icons.arrow_forward,
+                                          color: Colors.white,
+                                        ),
+                                    ],
                                   ),
                                 ),
-                            ],
-                          )),
+                                const SizedBox(height: 16),
+                                if (controller.errorMessage.isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(bottom: 8.0),
+                                    child: Text(
+                                      controller.errorMessage,
+                                      style: const TextStyle(
+                                        color: Colors.red,
+                                        fontSize: 14,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                           const SizedBox(height: 16),
                           const Divider(),
                           const SizedBox(height: 16),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/signup_controller.dart';
 
 class SignupView extends GetView<SignupController> {
@@ -26,41 +27,41 @@ class SignupView extends GetView<SignupController> {
           // Content
           SafeArea(
             child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                children: [
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  children: [
                     Image.asset(
                       'assets/logos/KrishiKarobar logo.png',
                       height: 100,
                     ),
-                  const SizedBox(height: 10),
-                  // Step Indicator
-                  Obx(() => _buildStepIndicator()),
-                  const SizedBox(height: 20),
-                  // Glassmorphic Container
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        child: Obx(() {
-                          switch (controller.step) {
-                            case 1:
-                              return _buildPersonalStep();
-                            case 2:
-                              return _buildOrganizationStep();
-                            case 3:
-                              return _buildSummaryStep();
-                            default:
-                              return const SizedBox.shrink();
-                          }
-                        }),
+                    const SizedBox(height: 10),
+                    // Step Indicator
+                    Obx(() => _buildStepIndicator()),
+                    const SizedBox(height: 20),
+                    // Glassmorphic Container
+                    Container(
+                      padding: const EdgeInsets.all(20),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                ],
+                      child: Obx(() {
+                        switch (controller.step) {
+                          case 1:
+                            return _buildPersonalStep();
+                          case 2:
+                            return _buildOrganizationStep();
+                          case 3:
+                            return _buildSummaryStep();
+                          default:
+                            return const SizedBox.shrink();
+                        }
+                      }),
+                    ),
+                  ],
+                ),
               ),
-            ),
             ),
           ),
           // Back Button
@@ -99,7 +100,9 @@ class SignupView extends GetView<SignupController> {
           height: 25,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isActive ? Colors.green : Colors.white.withValues(alpha: 0.3),
+            color: isActive
+                ? Colors.green
+                : Colors.white.withValues(alpha: 0.3),
             border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
           ),
           child: Center(
@@ -148,42 +151,56 @@ class SignupView extends GetView<SignupController> {
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 24),
-        Obx(() => _buildTextField(
-          controller: controller.fullNameController,
-          hint: 'Full Name',
-          icon: Icons.person_outline,
-          errorText: controller.fullNameError.isEmpty ? null : controller.fullNameError,
-          onChanged: (_) => controller.clearFullNameError(),
-        )),
+        Obx(
+          () => _buildTextField(
+            controller: controller.fullNameController,
+            hint: 'Full Name',
+            icon: Icons.person_outline,
+            errorText: controller.fullNameError.isEmpty
+                ? null
+                : controller.fullNameError,
+            onChanged: (_) => controller.clearFullNameError(),
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => _buildTextField(
-          controller: controller.mobileNumberController,
-          hint: 'Mobile Number',
-          icon: Icons.phone_android_outlined,
-          keyboardType: TextInputType.phone,
-          errorText: controller.mobileNumberError.isEmpty ? null : controller.mobileNumberError,
-          onChanged: (_) => controller.clearMobileNumberError(),
-        )),
+        Obx(
+          () => _buildTextField(
+            controller: controller.mobileNumberController,
+            hint: 'Mobile Number',
+            icon: Icons.phone_android_outlined,
+            keyboardType: TextInputType.phone,
+            errorText: controller.mobileNumberError.isEmpty
+                ? null
+                : controller.mobileNumberError,
+            onChanged: (_) => controller.clearMobileNumberError(),
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => _buildTextField(
-          controller: controller.pinController,
-          hint: 'Create PIN',
-          icon: Icons.lock_outline,
-          isPassword: true,
-          keyboardType: TextInputType.number,
-          errorText: controller.pinError.isEmpty ? null : controller.pinError,
-          onChanged: (_) => controller.clearPinError(),
-        )),
+        Obx(
+          () => _buildTextField(
+            controller: controller.pinController,
+            hint: 'Create PIN',
+            icon: Icons.lock_outline,
+            isPassword: true,
+            keyboardType: TextInputType.number,
+            errorText: controller.pinError.isEmpty ? null : controller.pinError,
+            onChanged: (_) => controller.clearPinError(),
+          ),
+        ),
         const SizedBox(height: 16),
-        Obx(() => _buildTextField(
-          controller: controller.confirmPinController,
-          hint: 'Confirm PIN',
-          icon: Icons.lock_reset_outlined,
-          isPassword: true,
-          keyboardType: TextInputType.number,
-          errorText: controller.confirmPinError.isEmpty ? null : controller.confirmPinError,
-          onChanged: (_) => controller.clearConfirmPinError(),
-        )),
+        Obx(
+          () => _buildTextField(
+            controller: controller.confirmPinController,
+            hint: 'Confirm PIN',
+            icon: Icons.lock_reset_outlined,
+            isPassword: true,
+            keyboardType: TextInputType.number,
+            errorText: controller.confirmPinError.isEmpty
+                ? null
+                : controller.confirmPinError,
+            onChanged: (_) => controller.clearConfirmPinError(),
+          ),
+        ),
         const SizedBox(height: 24),
         _buildErrorMessage(),
         _buildActionButton('Next', () => controller.nextStep()),
@@ -256,36 +273,40 @@ class SignupView extends GetView<SignupController> {
           style: TextStyle(color: Colors.white70, fontSize: 12),
         ),
         const SizedBox(height: 8),
-        Obx(() => Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: controller.farmTypesList.map((type) {
-                bool isSelected = controller.selectedFarmTypes.contains(type);
-                return GestureDetector(
-                  onTap: () => controller.toggleFarmType(type),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? Colors.green.withValues(alpha: 0.5)
-                          : Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: isSelected ? Colors.green : Colors.white24,
-                      ),
-                    ),
-                    child: Text(
-                      type,
-                      style: TextStyle(
-                        color: isSelected ? Colors.white : Colors.white70,
-                        fontSize: 12,
-                      ),
+        Obx(
+          () => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: controller.farmTypesList.map((type) {
+              bool isSelected = controller.selectedFarmTypes.contains(type);
+              return GestureDetector(
+                onTap: () => controller.toggleFarmType(type),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? Colors.green.withValues(alpha: 0.5)
+                        : Colors.white.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isSelected ? Colors.green : Colors.white24,
                     ),
                   ),
-                );
-              }).toList(),
-            )),
+                  child: Text(
+                    type,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : Colors.white70,
+                      fontSize: 12,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ),
         const SizedBox(height: 24),
         _buildErrorMessage(),
         _buildActionButton('Next', () => controller.nextStep()),
@@ -309,14 +330,17 @@ class SignupView extends GetView<SignupController> {
         const SizedBox(height: 24),
         _summaryItem('Full Name', controller.fullNameController.text),
         _summaryItem('Mobile', controller.mobileNumberController.text),
-        _summaryItem('Organization', controller.organizationNameController.text),
+        _summaryItem(
+          'Organization',
+          controller.organizationNameController.text,
+        ),
         _summaryItem('Type', controller.selectedOrgType.value),
         _summaryItem('Address', controller.addressController.text),
         _summaryItem(
-            'Area',
-            '${controller.landAreaController.text} ${controller.selectedLandUnit.value}'),
-        _summaryItem(
-            'Farm Types', controller.selectedFarmTypes.join(', ')),
+          'Area',
+          '${controller.landAreaController.text} ${controller.selectedLandUnit.value}',
+        ),
+        _summaryItem('Farm Types', controller.selectedFarmTypes.join(', ')),
         const SizedBox(height: 32),
         _buildErrorMessage(),
         _buildActionButton(
@@ -384,8 +408,10 @@ class SignupView extends GetView<SignupController> {
               hintStyle: TextStyle(color: Colors.white.withValues(alpha: 0.5)),
               prefixIcon: Icon(icon, color: Colors.white70),
               border: InputBorder.none,
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 20,
+                vertical: 15,
+              ),
             ),
           ),
         ),
@@ -406,73 +432,74 @@ class SignupView extends GetView<SignupController> {
     required RxString value,
     required List<String> items,
   }) {
-    return Obx(() => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(15),
+    return Obx(
+      () => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(15),
+        ),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: value.value,
+            dropdownColor: Colors.grey[900],
+            icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
+            isExpanded: true,
+            style: const TextStyle(color: Colors.white),
+            onChanged: (newValue) {
+              if (newValue != null) value.value = newValue;
+            },
+            items: items.map<DropdownMenuItem<String>>((String value) {
+              return DropdownMenuItem<String>(value: value, child: Text(value));
+            }).toList(),
           ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value.value,
-              dropdownColor: Colors.grey[900],
-              icon: const Icon(Icons.arrow_drop_down, color: Colors.white70),
-              isExpanded: true,
-              style: const TextStyle(color: Colors.white),
-              onChanged: (newValue) {
-                if (newValue != null) value.value = newValue;
-              },
-              items: items.map<DropdownMenuItem<String>>((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Text(value),
-                );
-              }).toList(),
-            ),
-          ),
-        ));
+        ),
+      ),
+    );
   }
 
-  Widget _buildActionButton(String label, VoidCallback onPressed,
-      {bool? isLoading}) {
+  Widget _buildActionButton(
+    String label,
+    VoidCallback onPressed, {
+    bool? isLoading,
+  }) {
     return ElevatedButton(
-        onPressed: (isLoading ?? false) ? null : onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.green,
-          foregroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(15),
-          ),
-          elevation: 0,
-        ),
-        child: (isLoading ?? false)
-            ? const SizedBox(
-                height: 20,
-                width: 20,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                ),
-              )
-            : Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold),
+      onPressed: (isLoading ?? false) ? null : onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: Colors.green,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        elevation: 0,
+      ),
+      child: (isLoading ?? false)
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
               ),
+            )
+          : Text(
+              label,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
     );
   }
 
   Widget _buildErrorMessage() {
-    return Obx(() => controller.errorMessage.isNotEmpty
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: Text(
-              controller.errorMessage,
-              style: const TextStyle(color: Colors.redAccent, fontSize: 14),
-              textAlign: TextAlign.center,
-            ),
-          )
-        : const SizedBox.shrink());
+    return Obx(
+      () => controller.errorMessage.isNotEmpty
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: 16),
+              child: Text(
+                controller.errorMessage,
+                style: const TextStyle(color: Colors.redAccent, fontSize: 14),
+                textAlign: TextAlign.center,
+              ),
+            )
+          : const SizedBox.shrink(),
+    );
   }
 }

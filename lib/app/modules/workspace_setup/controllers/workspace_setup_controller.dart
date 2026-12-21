@@ -29,10 +29,11 @@ class WorkspaceSetupController extends GetxController {
   Future<void> _checkAccountAndWorkspaces() async {
     final db = Get.find<AppDatabase>();
 
-    final account = await (db.select(db.accounts)
-          ..where((t) => t.isDefaultOrganization.equals(true))
-          ..limit(1))
-        .getSingleOrNull();
+    final account =
+        await (db.select(db.accounts)
+              ..where((t) => t.isDefaultOrganization.equals(true))
+              ..limit(1))
+            .getSingleOrNull();
 
     if (account == null) {
       _isAccountInitialized.value = false;
@@ -62,10 +63,11 @@ class WorkspaceSetupController extends GetxController {
     try {
       final db = Get.find<AppDatabase>();
 
-      final account = await (db.select(db.accounts)
-            ..where((t) => t.isDefaultOrganization.equals(true))
-            ..limit(1))
-        .getSingleOrNull();
+      final account =
+          await (db.select(db.accounts)
+                ..where((t) => t.isDefaultOrganization.equals(true))
+                ..limit(1))
+              .getSingleOrNull();
 
       if (account == null) {
         _errorMessages.assignAll(['account_not_found'.tr]);
@@ -73,13 +75,17 @@ class WorkspaceSetupController extends GetxController {
         return;
       }
 
-      await db.into(db.workspaces).insert(WorkspacesCompanion(
-        id: const drift.Value.absent(),
-        name: drift.Value(workspaceNameController.text.trim()),
-        localOwnerId: drift.Value(account.id),
-        activityCategories: drift.Value(0),
-        createdAt: drift.Value(DateTime.now()),
-      ));
+      await db
+          .into(db.workspaces)
+          .insert(
+            WorkspacesCompanion(
+              id: const drift.Value.absent(),
+              name: drift.Value(workspaceNameController.text.trim()),
+              localOwnerId: drift.Value(account.id),
+              activityCategories: drift.Value(0),
+              createdAt: drift.Value(DateTime.now()),
+            ),
+          );
 
       Get.offAllNamed(Routes.mainScreen);
     } catch (e) {

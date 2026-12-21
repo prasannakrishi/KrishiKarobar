@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
 import '../controllers/welcome_controller.dart';
 
 class WelcomeView extends GetView<WelcomeController> {
@@ -13,9 +14,7 @@ class WelcomeView extends GetView<WelcomeController> {
         title: Text('app_name'.tr),
         backgroundColor: Colors.transparent,
         elevation: 0,
-        actions: [
-          _LanguageSelector(),
-        ],
+        actions: [_LanguageSelector()],
       ),
       body: Stack(
         children: [
@@ -25,10 +24,7 @@ class WelcomeView extends GetView<WelcomeController> {
               image: DecorationImage(
                 image: AssetImage('assets/images/AppBackground.jpeg'),
                 fit: BoxFit.cover,
-                colorFilter: ColorFilter.mode(
-                  Colors.black45,
-                  BlendMode.darken,
-                ),
+                colorFilter: ColorFilter.mode(Colors.black45, BlendMode.darken),
               ),
             ),
           ),
@@ -92,7 +88,10 @@ class WelcomeView extends GetView<WelcomeController> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF2E7D32),
                       foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 30,
+                        vertical: 10,
+                      ),
                       elevation: 4,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(14),
@@ -146,7 +145,8 @@ class _LanguageSelector extends StatelessWidget {
     final controller = Get.find<WelcomeController>();
 
     return Obx(() {
-      final isNepaliLocale = controller.currentLocale.value.languageCode == 'ne';
+      final isNepaliLocale =
+          controller.currentLocale.value.languageCode == 'ne';
       return Container(
         margin: const EdgeInsets.only(right: 16, top: 8, bottom: 8),
         decoration: BoxDecoration(
@@ -217,10 +217,7 @@ class _LanguageMenuItem extends StatelessWidget {
   final bool isNepali;
   final bool isCurrent;
 
-  const _LanguageMenuItem({
-    required this.isNepali,
-    required this.isCurrent,
-  });
+  const _LanguageMenuItem({required this.isNepali, required this.isCurrent});
 
   @override
   Widget build(BuildContext context) {
