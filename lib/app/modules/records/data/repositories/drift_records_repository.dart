@@ -1,17 +1,15 @@
 import 'package:drift/drift.dart';
-import 'package:uuid/uuid.dart';
 
 import '../../domain/entities/financial_record.dart';
 import '../../domain/entities/record_payment.dart';
 import '../../domain/repositories/records_repository.dart';
-import '../../../database/app_database.dart';
+import 'package:krishikarobar/database/app_database.dart';
 
 class DriftRecordsRepository implements RecordsRepository {
   DriftRecordsRepository(this._database, this._workspaceId);
 
   final AppDatabase _database;
   final String _workspaceId;
-  final Uuid _uuid = const Uuid();
 
   @override
   Future<List<RecordWithSettlement>> getRecords(RecordsQuery query) async {
@@ -19,7 +17,7 @@ class DriftRecordsRepository implements RecordsRepository {
       'r.workspace_id = ?',
       'r.deleted_at IS NULL',
     ];
-    final variables = <Variable<Object>>[Variable.withString(_workspaceId)];
+    final variables = <Variable>[Variable.withString(_workspaceId)];
 
     if (query.type != null) {
       where.add('r.record_type = ?');
