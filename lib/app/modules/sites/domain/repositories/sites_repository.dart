@@ -3,6 +3,7 @@ import '../entities/site.dart';
 class SiteDraft {
   const SiteDraft({
     required this.name,
+    this.farmNumber,
     required this.farmTypes,
     required this.area,
     required this.areaUnit,
@@ -15,6 +16,7 @@ class SiteDraft {
   });
 
   final String name;
+  final String? farmNumber;
   final List<String> farmTypes;
   final double area;
   final String areaUnit;
