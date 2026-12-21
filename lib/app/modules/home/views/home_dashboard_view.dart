@@ -279,7 +279,6 @@ class _MetricCard extends StatelessWidget {
         Text('—', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
         Text(label.tr, style: Theme.of(context).textTheme.bodySmall),
       ]),
-      ),
     ),
   );
 }
