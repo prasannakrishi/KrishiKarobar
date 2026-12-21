@@ -90,54 +90,81 @@ class HomeDashboardView extends GetView<HomeController> {
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setState) => SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('customize_quick_actions'.tr, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 6),
-                Text('select_reorder_shortcuts'.tr),
-                const SizedBox(height: 12),
-                ...HomeController.quickActionLabels.entries.map((entry) => CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  dense: true,
-                  value: draft.contains(entry.key),
-                  title: Text(entry.value),
-                  onChanged: (checked) => setState(() {
-                    if (checked == true) {
-                      if (!draft.contains(entry.key)) draft.add(entry.key);
-                    } else {
-                      draft.remove(entry.key);
-                    }
-                  }),
-                )),
-                const SizedBox(height: 8),
-                Row(children: [
-                  TextButton(
-                    onPressed: () => setState(() {
-                      draft
-                        ..clear()
-                        ..addAll(HomeController.defaultQuickActions);
-                    }),
-                    child: Text('reset'.tr),
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    child: Text('cancel'.tr),
-                  ),
-                  FilledButton(
-                    onPressed: () => Navigator.pop(sheetContext, draft),
-                    child: Text('save'.tr),
-                  ),
-                ]),
-              ],
+        builder: (context, setState) {
+          final available = HomeController.quickActionLabels.keys
+              .where((id) => !draft.contains(id)).toList();
+          return SafeArea(
+            child: SizedBox(
+              height: MediaQuery.of(context).size.height * 0.78,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('customize_quick_actions'.tr, style: Theme.of(context).textTheme.titleLarge),
+                    const SizedBox(height: 4),
+                    Text('select_reorder_shortcuts'.tr),
+                    const SizedBox(height: 10),
+                    Text('Selected · drag to reorder', style: Theme.of(context).textTheme.titleSmall),
+                    Expanded(
+                      child: ReorderableListView(
+                        buildDefaultDragHandles: false,
+                        onReorder: (oldIndex, newIndex) => setState(() {
+                          if (newIndex > oldIndex) newIndex -= 1;
+                          final item = draft.removeAt(oldIndex);
+                          draft.insert(newIndex, item);
+                        }),
+                        children: [
+                          for (var i = 0; i < draft.length; i++)
+                            ListTile(
+                              key: ValueKey(draft[i]),
+                              leading: const Icon(Icons.drag_handle),
+                              title: Text((HomeController.quickActionLabels[draft[i]] ?? draft[i]).tr),
+                              trailing: IconButton(
+                                tooltip: 'Remove',
+                                icon: const Icon(Icons.close),
+                                onPressed: () => setState(() => draft.removeAt(i)),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (available.isNotEmpty) ...[
+                      Text('Add shortcuts', style: Theme.of(context).textTheme.titleSmall),
+                      Wrap(
+                        spacing: 8,
+                        children: available.map((id) => ActionChip(
+                          label: Text((HomeController.quickActionLabels[id] ?? id).tr),
+                          onPressed: () => setState(() => draft.add(id)),
+                        )).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      TextButton(
+                        onPressed: () => setState(() {
+                          draft
+                            ..clear()
+                            ..addAll(HomeController.defaultQuickActions);
+                        }),
+                        child: Text('reset'.tr),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => Navigator.pop(sheetContext),
+                        child: Text('cancel'.tr),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(sheetContext, draft),
+                        child: Text('save'.tr),
+                      ),
+                    ]),
+                  ],
+                ),
+              ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
     if (result != null) await controller.saveQuickActions(result);
