@@ -3,9 +3,9 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import '../../../../../../database/app_database.dart';
 import '../../domain/entities/site.dart';
 import '../../domain/repositories/sites_repository.dart';
-import '../../../../database/app_database.dart';
 
 class DriftSitesRepository implements SitesRepository {
   DriftSitesRepository(this._database);
@@ -26,7 +26,7 @@ class DriftSitesRepository implements SitesRepository {
   Future<String> _nextSiteCode(String workspaceId) async {
     final rows = await _database.customSelect(
       'SELECT COUNT(*) AS total FROM sites WHERE workspace_id = ?',
-      variables: [Variable.withString(workspaceId)],
+      variables: [Variable<String>(workspaceId)],
     ).get();
     final next = rows.first.read<int>('total') + 1;
     return 'KK-SITE-${next.toString().padLeft(6, '0')}';
@@ -47,8 +47,8 @@ class DriftSitesRepository implements SitesRepository {
     longitude: row.readNullable<double>('longitude'),
     notes: row.readNullable<String>('notes'),
     coverPhotoPath: row.readNullable<String>('cover_photo_path'),
-    createdAt: row.read<DateTime>('created_at'),
-    updatedAt: row.read<DateTime>('updated_at'),
+    createdAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('created_at') * 1000),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('updated_at') * 1000),
     syncStatus: row.read<String>('sync_status'),
   );
 
@@ -64,7 +64,7 @@ class DriftSitesRepository implements SitesRepository {
   Future<Site> createSite(SiteDraft draft) async {
     final workspaceId = await _workspaceId();
     final id = _uuid.v4();
-    final now = DateTime.now();
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final siteCode = await _nextSiteCode(workspaceId);
 
     await _database.customStatement(
@@ -74,38 +74,43 @@ class DriftSitesRepository implements SitesRepository {
        cover_photo_path, created_at, updated_at, sync_status, version)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'Active', ?, ?, ?, ?, ?, ?, ?, 'Pending', 1)''',
       [
-        id, workspaceId, siteCode, draft.name, jsonEncode(draft.farmTypes),
-        draft.area, draft.areaUnit, draft.ownership, draft.address,
-        draft.latitude, draft.longitude, draft.notes, draft.coverPhotoPath,
-        now.millisecondsSinceEpoch ~/ 1000,
-        now.millisecondsSinceEpoch ~/ 1000,
+        Variable<String>(id), Variable<String>(workspaceId),
+        Variable<String>(siteCode), Variable<String>(draft.name),
+        Variable<String>(jsonEncode(draft.farmTypes)),
+        Variable<double>(draft.area), Variable<String>(draft.areaUnit),
+        Variable<String>(draft.ownership), Variable<String?>(draft.address),
+        Variable<double?>(draft.latitude), Variable<double?>(draft.longitude),
+        Variable<String?>(draft.notes), Variable<String?>(draft.coverPhotoPath),
+        Variable<int>(now), Variable<int>(now),
       ],
     );
     final rows = await _database.customSelect(
       'SELECT * FROM sites WHERE id = ?',
-      variables: [Variable.withString(id)],
+      variables: [Variable<String>(id)],
     ).get();
     return _map(rows.single);
   }
 
   @override
   Future<Site> updateSite(String id, SiteDraft draft) async {
-    final now = DateTime.now();
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
     await _database.customStatement(
       '''UPDATE sites SET name = ?, farm_types = ?, area = ?, area_unit = ?,
        ownership = ?, address = ?, latitude = ?, longitude = ?, notes = ?,
        cover_photo_path = ?, updated_at = ?, sync_status = 'Pending',
        version = version + 1 WHERE id = ? AND deleted_at IS NULL''',
       [
-        draft.name, jsonEncode(draft.farmTypes), draft.area, draft.areaUnit,
-        draft.ownership, draft.address, draft.latitude, draft.longitude,
-        draft.notes, draft.coverPhotoPath,
-        now.millisecondsSinceEpoch ~/ 1000, id,
+        Variable<String>(draft.name), Variable<String>(jsonEncode(draft.farmTypes)),
+        Variable<double>(draft.area), Variable<String>(draft.areaUnit),
+        Variable<String>(draft.ownership), Variable<String?>(draft.address),
+        Variable<double?>(draft.latitude), Variable<double?>(draft.longitude),
+        Variable<String?>(draft.notes), Variable<String?>(draft.coverPhotoPath),
+        Variable<int>(now), Variable<String>(id),
       ],
     );
     final rows = await _database.customSelect(
       'SELECT * FROM sites WHERE id = ?',
-      variables: [Variable.withString(id)],
+      variables: [Variable<String>(id)],
     ).get();
     if (rows.isEmpty) throw StateError('Site not found.');
     return _map(rows.single);
