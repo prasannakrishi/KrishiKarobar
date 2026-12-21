@@ -78,9 +78,9 @@ class DriftSitesRepository implements SitesRepository {
         Variable<String>(siteCode), Variable<String>(draft.name),
         Variable<String>(jsonEncode(draft.farmTypes)),
         Variable<double>(draft.area), Variable<String>(draft.areaUnit),
-        Variable<String>(draft.ownership), Variable<String?>(draft.address),
-        Variable<double?>(draft.latitude), Variable<double?>(draft.longitude),
-        Variable<String?>(draft.notes), Variable<String?>(draft.coverPhotoPath),
+        Variable<String>(draft.ownership), Variable<String>(draft.address),
+        Variable<double>(draft.latitude), Variable<double>(draft.longitude),
+        Variable<String>(draft.notes), Variable<String>(draft.coverPhotoPath),
         Variable<int>(now), Variable<int>(now),
       ],
     );
@@ -102,9 +102,9 @@ class DriftSitesRepository implements SitesRepository {
       [
         Variable<String>(draft.name), Variable<String>(jsonEncode(draft.farmTypes)),
         Variable<double>(draft.area), Variable<String>(draft.areaUnit),
-        Variable<String>(draft.ownership), Variable<String?>(draft.address),
-        Variable<double?>(draft.latitude), Variable<double?>(draft.longitude),
-        Variable<String?>(draft.notes), Variable<String?>(draft.coverPhotoPath),
+        Variable<String>(draft.ownership), Variable<String>(draft.address),
+        Variable<double>(draft.latitude), Variable<double>(draft.longitude),
+        Variable<String>(draft.notes), Variable<String>(draft.coverPhotoPath),
         Variable<int>(now), Variable<String>(id),
       ],
     );
