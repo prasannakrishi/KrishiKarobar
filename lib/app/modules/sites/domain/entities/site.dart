@@ -4,6 +4,7 @@ class Site {
     required this.workspaceId,
     required this.siteCode,
     required this.name,
+    required this.farmNumber,
     required this.farmTypes,
     required this.area,
     required this.areaUnit,
@@ -23,6 +24,7 @@ class Site {
   final String workspaceId;
   final String siteCode;
   final String name;
+  final String? farmNumber;
   final List<String> farmTypes;
   final double area;
   final String areaUnit;
