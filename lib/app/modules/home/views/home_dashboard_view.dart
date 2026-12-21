@@ -400,9 +400,9 @@ class _SiteCard extends StatelessWidget {
           Text(area == 'Area not set' ? 'area_not_set'.tr : area, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 6),
           Row(children: [
-            Text('${'income'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
+            Text('income'.tr + ': —', style: Theme.of(context).textTheme.labelSmall),
             const SizedBox(width: 12),
-            Text('${'expense'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
+            Text('expense'.tr + ': —', style: Theme.of(context).textTheme.labelSmall),
           ]),
         ])),
         const Icon(Icons.chevron_right),
