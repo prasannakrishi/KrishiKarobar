@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../database/app_database.dart';
@@ -62,7 +61,7 @@ class CropRepository {
 
   Future<void> deleteCategory(String categoryId) async {
     await _database.customStatement(
-      'DELETE FROM crop_categories WHERE id = ? AND is_system_seed = 0',
+      'DELETE FROM crop_categories WHERE id = ?',
       [categoryId],
     );
   }
