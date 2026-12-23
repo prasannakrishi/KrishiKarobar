@@ -170,7 +170,7 @@ class AppDatabase extends _$AppDatabase {
       ('Ginger (अदुवा)', 'spices', 'A rhizome spice and cash crop.', '🫚'),
       ('Turmeric (बेसार)', 'spices', 'A rhizome crop used as a spice.', '🟠'),
       ('Garlic (लसुन)', 'spices', 'A bulb crop used as a seasoning.', '🧄'),
-      ('Marigold ( सयपत्री)', 'flowers', 'A popular ornamental and commercial flower.', '🌼'),
+      ('Marigold (सयपत्री)', 'flowers', 'A popular ornamental and commercial flower.', '🌼'),
       ('Rose (गुलाब)', 'flowers', 'An ornamental and cut-flower crop.', '🌹'),
       ('Chrysanthemum (गोदावरी)', 'flowers', 'An ornamental flowering crop.', '🌸'),
     ];
