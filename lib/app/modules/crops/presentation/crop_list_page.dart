@@ -49,19 +49,19 @@ class _CropListPageState extends State<CropListPage> {
         child: Wrap(children: [
           ListTile(
             leading: const Icon(Icons.calendar_month_outlined),
-            title: const Text('Add Season'),
+            title: Text('crop_add_season'.tr),
             subtitle: const Text('Start a crop cycle on a farm'),
             onTap: () => Navigator.pop(sheetContext, 'season'),
           ),
           ListTile(
             leading: const Icon(Icons.edit_outlined),
-            title: const Text('Edit Crop'),
+            title: Text('edit_crop'.tr),
             subtitle: const Text('Update crop information'),
             onTap: () => Navigator.pop(sheetContext, 'edit'),
           ),
           ListTile(
             leading: const Icon(Icons.archive_outlined),
-            title: const Text('Archive'),
+            title: Text('crop_archive'.tr),
             subtitle: const Text('Hide from the active crop master list'),
             onTap: () => Navigator.pop(sheetContext, 'archive'),
           ),
@@ -95,10 +95,10 @@ class _CropListPageState extends State<CropListPage> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Get.back()),
-        title: const Text('Crops'),
+        title: Text('crops'.tr),
         actions: [
           IconButton(
-            tooltip: 'Add Crop',
+            tooltip: 'add_crop'.tr,
             onPressed: _create,
             icon: const Icon(Icons.add),
           ),
@@ -111,7 +111,7 @@ class _CropListPageState extends State<CropListPage> {
           child: TextField(
             controller: _search,
             decoration: InputDecoration(
-              hintText: 'Search crops',
+              hintText: 'search_crops'.tr,
               suffixIcon: IconButton(
                 tooltip: 'Search',
                 onPressed: () => FocusScope.of(context).unfocus(),
@@ -128,7 +128,7 @@ class _CropListPageState extends State<CropListPage> {
               return const Center(child: CircularProgressIndicator());
             }
             if (controller.crops.isEmpty) {
-              return const Center(child: Text('No crops available. Add a crop to begin.'));
+              return Center(child: Text('no_crops'.tr));
             }
             final filtered = controller.crops.where((crop) {
               return crop.name.toLowerCase().contains(_query) ||
@@ -139,7 +139,7 @@ class _CropListPageState extends State<CropListPage> {
             for (final crop in filtered) {
               grouped.putIfAbsent(crop.categoryId, () => []).add(crop);
             }
-            if (grouped.isEmpty) return const Center(child: Text('No matching crops found.'));
+            if (grouped.isEmpty) return Center(child: Text('no_crops_found'.tr));
             return RefreshIndicator(
               onRefresh: controller.load,
               child: ListView(
