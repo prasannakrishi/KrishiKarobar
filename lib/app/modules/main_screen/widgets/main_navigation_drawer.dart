@@ -24,6 +24,11 @@ class MainNavigationDrawer extends StatelessWidget {
       _destination('activities', Icons.work_outline),
       _destination('entries', Icons.edit_note_outlined),
       const Divider(),
+      ListTile(
+        leading: const Icon(Icons.category_outlined),
+        title: const Text('Expenses Categories'),
+        onTap: () => controller.openDrawerDestination('expenses_categories'),
+      ),
       ListTile(leading:const Icon(Icons.tune), title:Text('customize_navigation'.tr), onTap:(){Get.back(); _showNavigationSettings();}),
       ListTile(leading:const Icon(Icons.settings_outlined), title:Text('settings'.tr), onTap:(){Get.back(); controller.openSettings();}),
     ])),
