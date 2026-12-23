@@ -98,7 +98,12 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _seedBaseCrops() async {
-    final seeded = await customSelect(\n      'SELECT meta_value FROM app_meta WHERE meta_key = ?',\n      variables: [Variable.withString('crop_master_seed_v1')],\n    ).getSingleOrNull();\n    if (seeded != null) return;\n    final now = DateTime.now().millisecondsSinceEpoch;
+    final seeded = await customSelect(
+      'SELECT meta_value FROM app_meta WHERE meta_key = ?',
+      variables: [Variable.withString('crop_master_seed_v1')],
+    ).getSingleOrNull();
+    if (seeded != null) return;
+    final now = DateTime.now().millisecondsSinceEpoch;
     const categories = <(String, String)>[
       ('cereals', 'Cereals'),
       ('vegetables', 'Vegetables'),
@@ -175,6 +180,10 @@ class AppDatabase extends _$AppDatabase {
         ['base_${crop.$2}_${crops.indexOf(crop) + 1}', crop.$1, crop.$2, crop.$3, crop.$4, now, now],
       );
     }
+    await customStatement(
+      'INSERT OR REPLACE INTO app_meta (meta_key, meta_value) VALUES (?, ?)',
+      ['crop_master_seed_v1', 'completed'],
+    );
   }
 }
 
