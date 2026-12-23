@@ -11,7 +11,7 @@ class CropCategoriesPage extends StatelessWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Add Category'),
+        title: Text('add_category'.tr),
         content: TextField(
           controller: input,
           autofocus: true,
@@ -39,10 +39,10 @@ class CropCategoriesPage extends StatelessWidget {
     final controller = Get.find<CropController>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Crop Categories'),
+        title: Text('crop_categories'.tr),
         actions: [
           IconButton(
-            tooltip: 'Add category',
+            tooltip: 'add_category'.tr,
             onPressed: () => _addCategory(context, controller),
             icon: const Icon(Icons.add),
           ),
@@ -64,7 +64,7 @@ class CropCategoriesPage extends StatelessWidget {
                 final confirmed = await showDialog<bool>(
                   context: context,
                   builder: (context) => AlertDialog(
-                    title: const Text('Delete category?'),
+                    title: Text('delete_category'.tr),
                     content: Text('Delete ${category.name}? Categories used by crops cannot be deleted.'),
                     actions: [
                       TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
