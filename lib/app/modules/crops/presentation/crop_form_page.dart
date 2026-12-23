@@ -122,7 +122,11 @@ class _CropFormPageState extends State<CropFormPage> {
   Future<void> _manageCategories() async {
     await Get.to(() => const CropCategoriesPage());
     if (!mounted) return;
-    setState(() {});
+    setState(() {
+      if (_categoryId != null && !Get.find<CropController>().categories.any((item) => item.id == _categoryId)) {
+        _categoryId = null;
+      }
+    });
   }
 
   Future<void> _save() async {
