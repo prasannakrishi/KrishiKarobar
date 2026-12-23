@@ -3,6 +3,8 @@ import 'package:krishikarobar/database/app_database.dart';
 
 import '../../sites/data/repositories/drift_sites_repository.dart';
 import '../../sites/presentation/controllers/sites_controller.dart';
+import '../../parties/data/parties_repository.dart';
+import '../../parties/presentation/parties_controller.dart';
 import '../controllers/main_screen_controller.dart';
 import '../../home/controllers/home_controller.dart';
 
@@ -15,6 +17,12 @@ class MainScreenBinding extends Bindings {
     if (!Get.isRegistered<SitesController>()) {
       Get.put<SitesController>(
         SitesController(DriftSitesRepository(Get.find<AppDatabase>())),
+        permanent: true,
+      );
+    }
+    if (!Get.isRegistered<PartiesController>()) {
+      Get.put<PartiesController>(
+        PartiesController(PartiesRepository(Get.find<AppDatabase>())),
         permanent: true,
       );
     }

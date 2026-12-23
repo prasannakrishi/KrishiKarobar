@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 
 import '../../sites/views/my_sites_page.dart';
 import '../../home/views/home_dashboard_view.dart';
+import '../../parties/presentation/parties_page.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
 
@@ -15,6 +16,7 @@ class PageContainer extends StatelessWidget {
     final pageId = controller.activePageId.value;
     if (pageId == 'home') return const HomeDashboardView();
     if (pageId == 'sites') return const MySitesPage();
+    if (pageId == 'parties') return const PartiesPage();
 
     final item = MainNavigationConstants.itemById(pageId);
     return SafeArea(
