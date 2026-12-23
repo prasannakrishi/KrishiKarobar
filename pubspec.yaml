@@ -49,6 +49,10 @@ dependencies:
   crypto: ^3.0.3
   http: ^1.2.0
   connectivity_plus: ^6.0.0
+  image_picker: ^1.1.2
+  path_provider: ^2.1.5
+  geolocator: ^13.0.2
+  geocoding: ^3.0.0
 
 dev_dependencies:
   flutter_test:
