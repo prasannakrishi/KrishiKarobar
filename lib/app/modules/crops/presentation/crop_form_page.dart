@@ -180,14 +180,14 @@ class _CropFormPageState extends State<CropFormPage> {
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: '${'crop_name'.tr} *', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: '${'crop_name'.tr} *', border: const OutlineInputBorder()),
               validator: (value) => value == null || value.trim().isEmpty ? 'crop_name_required'.tr : null,
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               value: _categoryId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: '${'crop_category'.tr} *', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: '${'crop_category'.tr} *', border: const OutlineInputBorder()),
               items: controller.categories.map((category) => DropdownMenuItem(
                 value: category.id,
                 child: Text(category.name),
@@ -207,7 +207,7 @@ class _CropFormPageState extends State<CropFormPage> {
               controller: _description,
               minLines: 3,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'crop_description'.tr, border: OutlineInputBorder(), alignLabelWithHint: true),
+              decoration: InputDecoration(labelText: 'crop_description'.tr, border: const OutlineInputBorder(), alignLabelWithHint: true),
             ),
             const SizedBox(height: 14),
             Text('Crop icon', style: Theme.of(context).textTheme.labelLarge),
