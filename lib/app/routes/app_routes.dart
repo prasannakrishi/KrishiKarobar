@@ -6,6 +6,7 @@ abstract class Routes {
   static const workspaceSetup = _Paths.workspaceSetup;
   static const mainScreen = _Paths.mainScreen;
   static const forgotPin = _Paths.forgotPin;
+  static const crops = _Paths.crops;
 }
 
 abstract class _Paths {
@@ -16,4 +17,5 @@ abstract class _Paths {
   static const workspaceSetup = '/workspace-setup';
   static const mainScreen = '/main-screen';
   static const forgotPin = '/forgot-pin';
+  static const crops = '/crops';
 }
