@@ -98,7 +98,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<void> _seedBaseCrops() async {
-    final now = DateTime.now().millisecondsSinceEpoch;
+    final seeded = await customSelect(\n      'SELECT meta_value FROM app_meta WHERE meta_key = ?',\n      variables: [Variable.withString('crop_master_seed_v1')],\n    ).getSingleOrNull();\n    if (seeded != null) return;\n    final now = DateTime.now().millisecondsSinceEpoch;
     const categories = <(String, String)>[
       ('cereals', 'Cereals'),
       ('vegetables', 'Vegetables'),
