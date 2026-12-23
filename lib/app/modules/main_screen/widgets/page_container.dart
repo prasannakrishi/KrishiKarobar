@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../sites/views/my_sites_page.dart';
+import '../../home/views/home_dashboard_view.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
 
@@ -12,6 +13,7 @@ class PageContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Obx(() {
     final pageId = controller.activePageId.value;
+    if (pageId == 'home') return const HomeDashboardView();
     if (pageId == 'sites') return const MySitesPage();
 
     final item = MainNavigationConstants.itemById(pageId);
