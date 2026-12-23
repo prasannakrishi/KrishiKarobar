@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
+import '../../crops/presentation/crop_list_page.dart';
 
 class MainNavigationDrawer extends StatelessWidget {
   const MainNavigationDrawer({super.key, required this.controller});
@@ -24,6 +25,7 @@ class MainNavigationDrawer extends StatelessWidget {
       _destination('activities', Icons.work_outline),
       _destination('entries', Icons.edit_note_outlined),
       const Divider(),
+      ListTile(leading:const Icon(Icons.grass_outlined), title:const Text('Crop List'), onTap:(){Get.back(); Get.to(() => const CropListPage());}),
       ListTile(leading:const Icon(Icons.tune), title:Text('customize_navigation'.tr), onTap:(){Get.back(); _showNavigationSettings();}),
       ListTile(leading:const Icon(Icons.settings_outlined), title:Text('settings'.tr), onTap:(){Get.back(); controller.openSettings();}),
     ])),
