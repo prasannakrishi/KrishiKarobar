@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+
+import '../../sites/views/my_sites_page.dart';
 import '../../home/views/home_dashboard_view.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
@@ -12,6 +14,8 @@ class PageContainer extends StatelessWidget {
   Widget build(BuildContext context) => Obx(() {
     final pageId = controller.activePageId.value;
     if (pageId == 'home') return const HomeDashboardView();
+    if (pageId == 'sites') return const MySitesPage();
+
     final item = MainNavigationConstants.itemById(pageId);
     return SafeArea(
       child: Center(
@@ -24,8 +28,11 @@ class PageContainer extends StatelessWidget {
               const SizedBox(height: 16),
               Text(item.titleKey.tr, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
               const SizedBox(height: 8),
-              Text('page_module_placeholder'.trParams({'page': item.titleKey.tr}),
-                textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyMedium),
+              Text(
+                'page_module_placeholder'.trParams({'page': item.titleKey.tr}),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
             ],
           ),
         ),
