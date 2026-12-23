@@ -234,7 +234,9 @@ class _CropRow extends StatelessWidget {
                 style: Theme.of(context).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 3),
               Text(
-                (crop.description?.trim().isNotEmpty ?? false)\n                    ? '${crop.categoryName} • ${crop.description}'\n                    : crop.categoryName,
+                (crop.description?.trim().isNotEmpty ?? false)
+                    ? '${crop.categoryName} • ${crop.description}'
+                    : crop.categoryName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).hintColor),
