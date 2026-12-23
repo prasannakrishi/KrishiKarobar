@@ -17,7 +17,7 @@ class CropListPage extends StatefulWidget {
 class _CropListPageState extends State<CropListPage> {
   final _search = TextEditingController();
   String _query = '';
-  final Set<String> _expanded = {};
+  final Set<String> _collapsed = {};
 
   @override
   void initState() {
@@ -94,7 +94,7 @@ class _CropListPageState extends State<CropListPage> {
     final controller = Get.find<CropController>();
     return Scaffold(
       appBar: AppBar(
-        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: Get.back),
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Get.back()),
         title: const Text('Crops'),
         actions: [
           IconButton(
@@ -112,7 +112,6 @@ class _CropListPageState extends State<CropListPage> {
             controller: _search,
             decoration: InputDecoration(
               hintText: 'Search crops',
-              prefixIcon: const Icon(Icons.tune),
               suffixIcon: IconButton(
                 tooltip: 'Search',
                 onPressed: () => FocusScope.of(context).unfocus(),
@@ -150,16 +149,16 @@ class _CropListPageState extends State<CropListPage> {
                     _CategoryHeader(
                       title: entry.value.first.categoryName,
                       count: entry.value.length,
-                      expanded: _query.isNotEmpty || _expanded.contains(entry.key),
+                      expanded: _query.isNotEmpty || !_collapsed.contains(entry.key),
                       onTap: () => setState(() {
-                        if (_expanded.contains(entry.key)) {
-                          _expanded.remove(entry.key);
+                        if (_collapsed.contains(entry.key)) {
+                          _collapsed.remove(entry.key);
                         } else {
-                          _expanded.add(entry.key);
+                          _collapsed.add(entry.key);
                         }
                       }),
                     ),
-                    if (_query.isNotEmpty || _expanded.contains(entry.key))
+                    if (_query.isNotEmpty || !_collapsed.contains(entry.key))
                       ...entry.value.map((crop) => _CropRow(
                         crop: crop,
                         onMenu: () => _showActions(crop),
