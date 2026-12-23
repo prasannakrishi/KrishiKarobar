@@ -57,17 +57,17 @@ class _CropFormPageState extends State<CropFormPage> {
         child: Wrap(children: [
           ListTile(
             leading: const Icon(Icons.camera_alt_outlined),
-            title: const Text('Camera'),
+            title: Text('camera'.tr),
             onTap: () => Navigator.pop(sheetContext, ImageSource.camera),
           ),
           ListTile(
             leading: const Icon(Icons.photo_library_outlined),
-            title: const Text('Gallery'),
+            title: Text('gallery'.tr),
             onTap: () => Navigator.pop(sheetContext, ImageSource.gallery),
           ),
           ListTile(
             leading: const Icon(Icons.close),
-            title: const Text('Cancel'),
+            title: Text('cancel'.tr),
             onTap: () => Navigator.pop(sheetContext),
           ),
         ]),
@@ -145,7 +145,7 @@ class _CropFormPageState extends State<CropFormPage> {
     final controller = Get.find<CropController>();
     return Scaffold(
       appBar: AppBar(
-        title: Text(_isEdit ? 'Edit Crop' : 'Add Crop'),
+        title: Text(_isEdit ? 'edit_crop'.tr : 'add_crop'.tr),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: _cancel),
       ),
       body: Form(
@@ -175,39 +175,39 @@ class _CropFormPageState extends State<CropFormPage> {
               ),
             ),
             const SizedBox(height: 7),
-            const Center(child: Text('Tap to add crop image')),
+            Center(child: Text('tap_add_crop_image'.tr)),
             const SizedBox(height: 22),
             TextFormField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Crop Name *', border: OutlineInputBorder()),
-              validator: (value) => value == null || value.trim().isEmpty ? 'Crop name is required' : null,
+              decoration: const InputDecoration(labelText: '${'crop_name'.tr} *', border: OutlineInputBorder()),
+              validator: (value) => value == null || value.trim().isEmpty ? 'crop_name_required'.tr : null,
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               value: _categoryId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'Category *', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: '${'crop_category'.tr} *', border: OutlineInputBorder()),
               items: controller.categories.map((category) => DropdownMenuItem(
                 value: category.id,
                 child: Text(category.name),
               )).toList(),
               onChanged: (value) => setState(() { _categoryId = value; _dirty = true; }),
-              validator: (value) => value == null ? 'Select a category' : null,
+              validator: (value) => value == null ? 'select_crop_category'.tr : null,
             ),
             Align(
               alignment: Alignment.centerRight,
               child: TextButton.icon(
                 onPressed: _manageCategories,
                 icon: const Icon(Icons.category_outlined, size: 18),
-                label: const Text('Manage categories'),
+                label: Text('manage_crop_categories'.tr),
               ),
             ),
             TextFormField(
               controller: _description,
               minLines: 3,
               maxLines: 5,
-              decoration: const InputDecoration(labelText: 'Description', border: OutlineInputBorder(), alignLabelWithHint: true),
+              decoration: const InputDecoration(labelText: 'crop_description'.tr, border: OutlineInputBorder(), alignLabelWithHint: true),
             ),
             const SizedBox(height: 14),
             Text('Crop icon', style: Theme.of(context).textTheme.labelLarge),
@@ -224,13 +224,13 @@ class _CropFormPageState extends State<CropFormPage> {
             ),
             const SizedBox(height: 28),
             Row(children: [
-              Expanded(child: OutlinedButton(onPressed: _cancel, child: const Text('Cancel'))),
+              Expanded(child: OutlinedButton(onPressed: _cancel, child: Text('cancel'.tr))),
               const SizedBox(width: 12),
               Expanded(child: Obx(() => FilledButton(
                 onPressed: controller.isSaving.value ? null : _save,
                 child: controller.isSaving.value
                     ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Text('Save Crop'),
+                    : Text('save_crop'.tr),
               ))),
             ]),
           ],
