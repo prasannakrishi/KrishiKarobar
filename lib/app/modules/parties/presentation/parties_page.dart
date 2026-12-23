@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:get/get.dart';
 import '../data/parties_repository.dart';
 import '../domain/party.dart';
@@ -85,6 +86,74 @@ class PartiesPage extends GetView<PartiesController> {
     );
   }
 
+  Future<Contact?> _chooseContact(BuildContext context) async {
+    try {
+      final granted = await FlutterContacts.requestPermission(readonly: true);
+      if (!granted) {
+        Get.snackbar('Contacts permission', 'Allow contacts access to import a saved contact.');
+        return null;
+      }
+      final contacts = await FlutterContacts.getContacts(withProperties: true);
+      if (!context.mounted) return null;
+      if (contacts.isEmpty) {
+        Get.snackbar('No contacts', 'No contacts were found on this device.');
+        return null;
+      }
+      return showDialog<Contact>(
+        context: context,
+        builder: (dialogContext) {
+          var query = '';
+          return StatefulBuilder(builder: (context, setDialogState) {
+            final filtered = contacts.where((contact) {
+              final value = query.trim().toLowerCase();
+              if (value.isEmpty) return true;
+              return contact.displayName.toLowerCase().contains(value) ||
+                contact.phones.any((phone) => phone.number.toLowerCase().contains(value));
+            }).toList();
+            return AlertDialog(
+              title: const Text('Choose a contact'),
+              content: SizedBox(
+                width: 440,
+                height: 420,
+                child: Column(children: [
+                  TextField(
+                    autofocus: true,
+                    onChanged: (value) => setDialogState(() => query = value),
+                    decoration: const InputDecoration(
+                      hintText: 'Search contacts',
+                      prefixIcon: Icon(Icons.search),
+                      border: OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Expanded(child: filtered.isEmpty
+                    ? const Center(child: Text('No matching contacts'))
+                    : ListView.builder(
+                        itemCount: filtered.length,
+                        itemBuilder: (_, index) {
+                          final contact = filtered[index];
+                          final phone = contact.phones.isEmpty ? '' : contact.phones.first.number;
+                          return ListTile(
+                            leading: CircleAvatar(child: Text(contact.displayName.isEmpty ? '?' : contact.displayName[0].toUpperCase())),
+                            title: Text(contact.displayName.isEmpty ? 'Unnamed contact' : contact.displayName),
+                            subtitle: phone.isEmpty ? null : Text(phone),
+                            onTap: () => Navigator.of(dialogContext).pop(contact),
+                          );
+                        },
+                      )),
+                ]),
+              ),
+              actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel'))],
+            );
+          });
+        },
+      );
+    } catch (error) {
+      Get.snackbar('Could not open contacts', error.toString());
+      return null;
+    }
+  }
+
   Future<void> _openForm(BuildContext context, {Party? party}) async {
     final name = TextEditingController(text: party?.name ?? '');
     final phone = TextEditingController(text: party?.phone ?? '');
@@ -104,7 +173,24 @@ class PartiesPage extends GetView<PartiesController> {
               Expanded(child: Text(party == null ? 'Add party' : 'Edit party', style: Theme.of(context).textTheme.titleLarge)),
               IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close)),
             ]),
-            const SizedBox(height: 12),
+            if (party == null) ...[
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final contact = await _chooseContact(context);
+                  if (contact == null) return;
+                  setState(() {
+                    if (contact.displayName.trim().isNotEmpty) name.text = contact.displayName.trim();
+                    if (contact.phones.isNotEmpty) phone.text = contact.phones.first.number;
+                    if (contact.emails.isNotEmpty) email.text = contact.emails.first.address;
+                  });
+                },
+                icon: const Icon(Icons.contacts_outlined),
+                label: const Text('Import from phone contacts'),
+              ),
+              const SizedBox(height: 8),
+              const Text('Contact details will be copied into this form. You can review and edit them before saving.', style: TextStyle(fontSize: 12)),
+              const SizedBox(height: 12),
+            ],
             TextFormField(controller: name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(labelText: 'Name *', border: OutlineInputBorder()), validator: (v) => v == null || v.trim().isEmpty ? 'Enter a name' : null),
             const SizedBox(height: 10),
             TextFormField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone', border: OutlineInputBorder())),
