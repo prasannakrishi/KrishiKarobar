@@ -172,7 +172,6 @@ class AppDatabase extends _$AppDatabase {
       ('Garlic (लसुन)', 'spices', 'A bulb crop used as a seasoning.', '🧄'),
       ('Marigold (सयपत्री)', 'flowers', 'A popular ornamental and commercial flower.', '🌼'),
       ('Rose (गुलाब)', 'flowers', 'An ornamental and cut-flower crop.', '🌹'),
-      ('Chrysanthemum (गोदावरी)', 'flowers', 'An ornamental flowering crop.', '🌸'),
     ];
     for (final crop in crops) {
       await customStatement(
