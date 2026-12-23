@@ -108,7 +108,7 @@ class ExpenseCategoriesRepository {
     final workspaceId = await _workspaceId();
     final rows = await _db.customSelect(
       '''SELECT id FROM expense_categories
-      WHERE workspace_id = ? AND normalized_name = ? AND is_archived = 0
+      WHERE workspace_id = ? AND normalized_name = ?
       AND (? IS NULL OR id != ?) LIMIT 1''',
       variables: [
         Variable<String>(workspaceId),
