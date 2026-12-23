@@ -10,6 +10,10 @@ import '../modules/workspace_setup/bindings/workspace_setup_binding.dart';
 import '../modules/workspace_setup/views/workspace_setup_view.dart';
 import '../modules/main_screen/bindings/main_screen_binding.dart';
 import '../modules/main_screen/views/main_screen_view.dart';
+import '../modules/crops/presentation/crop_list_page.dart';
+import '../modules/crops/presentation/crop_controller.dart';
+import '../modules/crops/data/crop_repository.dart';
+import '../../database/app_database.dart';
 import 'app_routes.dart';
 
 class AppPages {
@@ -37,6 +41,15 @@ class AppPages {
       name: Routes.workspaceSetup,
       page: () => const WorkspaceSetupView(),
       binding: WorkspaceSetupBinding(),
+    ),
+    GetPage(
+      name: Routes.crops,
+      page: () => const CropListPage(),
+      binding: BindingsBuilder(() {
+        if (!Get.isRegistered<CropController>()) {
+          Get.put<CropController>(CropController(CropRepository(Get.find<AppDatabase>())));
+        }
+      }),
     ),
     GetPage(
       name: Routes.mainScreen,
