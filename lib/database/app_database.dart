@@ -11,13 +11,14 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
       await _createSitesTable();
+      await _createExpenseCategoriesTable();
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from == 1 && to >= 2) {
@@ -28,6 +29,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 4 && to >= 4) {
         await customStatement('ALTER TABLE sites ADD COLUMN farm_number TEXT');
+      }
+      if (from < 5 && to >= 5) {
+        await _createExpenseCategoriesTable();
       }
     },
     beforeOpen: (OpeningDetails details) async {
@@ -64,11 +68,35 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_sites_workspace_created ON sites(workspace_id, created_at DESC)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_sites_workspace_name ON sites(workspace_id, name)');
   }
+
+  Future<void> _createExpenseCategoriesTable() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS expense_categories (
+        id TEXT NOT NULL PRIMARY KEY,
+        workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+        name TEXT NOT NULL,
+        normalized_name TEXT NOT NULL,
+        description TEXT,
+        icon_identifier TEXT,
+        image_path TEXT,
+        is_preloaded INTEGER NOT NULL DEFAULT 0 CHECK (is_preloaded IN (0, 1)),
+        is_archived INTEGER NOT NULL DEFAULT 0 CHECK (is_archived IN (0, 1)),
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        sync_status TEXT NOT NULL DEFAULT 'Pending'
+          CHECK (sync_status IN ('Pending', 'Synced', 'Syncing', 'Conflict')),
+        version INTEGER NOT NULL DEFAULT 1,
+        UNIQUE(workspace_id, normalized_name)
+      )
+    ''');
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_expense_categories_workspace_active '
+      'ON expense_categories(workspace_id, is_archived, name COLLATE NOCASE)',
+    );
+  }
 }
 
 Future<void> _migrateV1toV2(Migrator m) async {
-  // v1 schema: Accounts table has: id, mobileNumber, accountName, address, pinHash, pinSalt, createdAt, updatedAt
-  // v2 schema: Adds accountType (with check), isDefaultOrganization (with default)
   final database = m.database as AppDatabase;
   final accountsTable = database.accounts;
   await m.addColumn(accountsTable, accountsTable.accountType);
