@@ -11,57 +11,79 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+      await _createSitesTable();
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from == 1 && to >= 2) {
         await _migrateV1toV2(m);
+      }
+      if (from < 3 && to >= 3) {
+        await _createSitesTable();
+      }
+      if (from < 4 && to >= 4) {
+        await customStatement('ALTER TABLE sites ADD COLUMN farm_number TEXT');
       }
     },
     beforeOpen: (OpeningDetails details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
+
+  Future<void> _createSitesTable() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS sites (
+        id TEXT NOT NULL PRIMARY KEY,
+        workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+        site_code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        farm_number TEXT,
+        farm_types TEXT NOT NULL,
+        area REAL NOT NULL CHECK (area > 0),
+        area_unit TEXT NOT NULL,
+        ownership TEXT NOT NULL CHECK (ownership IN ('Owned', 'Leased', 'Shared')),
+        status TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Inactive', 'Archived')),
+        address TEXT,
+        latitude REAL,
+        longitude REAL,
+        notes TEXT,
+        cover_photo_path TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER,
+        sync_status TEXT NOT NULL DEFAULT 'Pending' CHECK (sync_status IN ('Pending', 'Synced', 'Syncing', 'Conflict')),
+        version INTEGER NOT NULL DEFAULT 1,
+        UNIQUE(workspace_id, site_code)
+      )
+    ''');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_sites_workspace_created ON sites(workspace_id, created_at DESC)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_sites_workspace_name ON sites(workspace_id, name)');
+  }
 }
 
 Future<void> _migrateV1toV2(Migrator m) async {
   // v1 schema: Accounts table has: id, mobileNumber, accountName, address, pinHash, pinSalt, createdAt, updatedAt
   // v2 schema: Adds accountType (with check), isDefaultOrganization (with default)
-
-  // Cast to our database to access the accounts table
   final database = m.database as AppDatabase;
   final accountsTable = database.accounts;
-
-  // Add accountType column with default value
   await m.addColumn(accountsTable, accountsTable.accountType);
-
-  // Add isDefaultOrganization column with default
   await m.addColumn(accountsTable, accountsTable.isDefaultOrganization);
-
-  // Update existing rows with default values for new columns
   await m.database.customStatement(
     "UPDATE accounts SET account_type = 'individual' WHERE account_type IS NULL",
   );
   await m.database.customStatement(
     "UPDATE accounts SET is_default_organization = 0 WHERE is_default_organization IS NULL",
   );
-
-  // Add unique constraint on mobileNumber
   await m.database.customStatement(
-    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_mobile_number_unique "
-    "ON accounts(mobile_number)",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_mobile_number_unique ON accounts(mobile_number)",
   );
-
-  // Create partial unique index for is_default_organization = true
-  // This enforces one-local-account-per-device policy
   await m.database.customStatement(
-    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_is_default_org_unique "
-    "ON accounts(id) WHERE is_default_organization = 1",
+    "CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_is_default_org_unique ON accounts(id) WHERE is_default_organization = 1",
   );
 }
 
@@ -72,9 +94,6 @@ LazyDatabase _openConnection() {
       defaultValue: 'dev',
     );
     final dbName = 'krishikarobar_$env';
-
-    // Use driftDatabase with web options for web compilation
-    // On native platforms, the web parameter is ignored
     return driftDatabase(
       name: dbName,
       web: DriftWebOptions(
