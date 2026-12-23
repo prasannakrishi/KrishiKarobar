@@ -72,13 +72,7 @@ class CropCategoriesPage extends StatelessWidget {
                     ],
                   ),
                 );
-                if (confirmed == true) {
-                  if (category.id.startsWith('base_')) {
-                    Get.snackbar('Protected category', 'Preloaded categories cannot be deleted.');
-                  } else {
-                    await controller.removeCategory(category);
-                  }
-                }
+                if (confirmed == true) await controller.removeCategory(category);
               },
             ),
           );
