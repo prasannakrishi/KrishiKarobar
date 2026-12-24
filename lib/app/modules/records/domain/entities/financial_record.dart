@@ -1,7 +1,5 @@
 enum FinancialRecordType { income, expense }
 
-enum RecordPaymentStatus { unpaid, partial, paid }
-
 class FinancialRecord {
   const FinancialRecord({
     required this.id,

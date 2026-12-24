@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../domain/entities/financial_record.dart';
 import '../../domain/entities/record_payment.dart';
+import '../../domain/repositories/records_repository.dart';
 import '../controllers/records_controller.dart';
 import 'record_form_page.dart';
 
