@@ -1,5 +1,12 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 import 'package:get/get.dart';
 
 import '../../domain/entities/site.dart';
@@ -7,7 +14,7 @@ import '../../domain/repositories/sites_repository.dart';
 import '../controllers/sites_controller.dart';
 import '../../../../../common/widgets/u_button.dart';
 import '../../../../../common/widgets/u_text_field.dart';
-import '../../../../../common/widgets/u_display_size.dart';
+import '../../../../../common/widgets/u_option_field.dart';
 import '../../../../../utils/constants/sizes.dart';
 
 class SiteFormPage extends StatefulWidget {
@@ -20,7 +27,9 @@ class SiteFormPage extends StatefulWidget {
 
 class _SiteFormPageState extends State<SiteFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name, _area, _address, _latitude, _longitude, _notes, _photoPath;
+  late final TextEditingController _name, _farmNumber, _area, _address, _latitude, _longitude, _notes, _photoPath;
+  bool _isGettingLocation = false;
+  final _imagePicker = ImagePicker();
   final _farmTypes = <String>{};
   String? _areaUnit;
   String? _ownership;
@@ -78,8 +87,70 @@ class _SiteFormPageState extends State<SiteFormPage> {
     if (await _confirmCancel() && mounted) Get.back();
   }
 
+  Future<void> _pickCoverImage() async {
+    try {
+      final image = await _imagePicker.pickImage(
+        source: ImageSource.gallery,
+        imageQuality: 85,
+        maxWidth: 1800,
+      );
+      if (image == null) return;
+
+      final appDirectory = await getApplicationDocumentsDirectory();
+      final coverDirectory = Directory('${appDirectory.path}/farm_covers');
+      await coverDirectory.create(recursive: true);
+      final extension = image.path.contains('.')
+          ? image.path.substring(image.path.lastIndexOf('.'))
+          : '.jpg';
+      final localFile = File(
+        '${coverDirectory.path}/farm_cover_${DateTime.now().microsecondsSinceEpoch}$extension',
+      );
+      // XFile.saveTo supports Android Photo Picker content URIs as well as
+      // regular cache-file paths. File(image.path).copy can fail on devices
+      // where the picker returns a content:// URI.
+      await image.saveTo(localFile.path);
+
+      if (mounted) {
+        setState(() {
+          _photoPath.text = localFile.path;
+          _dirty = true;
+        });
+      }
+    } catch (error) {
+      if (mounted) Get.snackbar('site_cover'.tr, error.toString());
+    }
+  }
+
+  Future<void> _useCurrentLocation() async {
+    if (_isGettingLocation) return;
+    setState(() => _isGettingLocation = true);
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) throw StateError('Location services are disabled.');
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
+      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+        throw StateError('Location permission was not granted.');
+      }
+      final position = await Geolocator.getCurrentPosition();
+      final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
+      if (placemarks.isEmpty) throw StateError('Could not resolve the current address.');
+      final place = placemarks.first;
+      final parts = [place.name, place.street, place.subLocality, place.locality,
+        place.subAdministrativeArea, place.administrativeArea, place.postalCode, place.country]
+        .whereType<String>().map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
+      _address.text = parts.join(', ');
+      _latitude.text = position.latitude.toString();
+      _longitude.text = position.longitude.toString();
+      _dirty = true;
+    } catch (error) {
+      if (mounted) Get.snackbar('location_error'.tr, error.toString());
+    } finally {
+      if (mounted) setState(() => _isGettingLocation = false);
+    }
+  }
+
   Future<void> _submit() async {
-    if (!_formKey.currentState!.validate() || _farmTypes.isEmpty) {
+    if (!_formKey.currentState!.validate()) {
       setState(() {});
       return;
     }
@@ -101,7 +172,6 @@ class _SiteFormPageState extends State<SiteFormPage> {
 
   @override
   Widget build(BuildContext context) {
-    final size = UDisplaySizeController.instance.displaySize.value;
     return Scaffold(
       appBar: AppBar(
         title: Text((_isEdit ? 'edit_site' : 'add_site').tr),
@@ -110,88 +180,106 @@ class _SiteFormPageState extends State<SiteFormPage> {
       body: Form(
         key: _formKey,
         child: ListView(
-          padding: const EdgeInsets.all(USizes.md),
+          padding: EdgeInsets.zero,
           children: [
+            SizedBox(
+              width: double.infinity,
+              height: 190,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (_photoPath.text.isNotEmpty && File(_photoPath.text).existsSync())
+                    Image.file(File(_photoPath.text), fit: BoxFit.cover)
+                  else
+                    const CustomPaint(painter: _FarmCoverPlaceholderPainter()),
+                  Positioned(
+                    right: 14,
+                    bottom: 14,
+                    child: Material(
+                      color: Theme.of(context).colorScheme.surface,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      child: IconButton(
+                        tooltip: 'add_cover_photo'.tr,
+                        onPressed: _pickCoverImage,
+                        icon: const Icon(Icons.add_a_photo_outlined),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(USizes.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
             Text('site_information'.tr, style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: USizes.sm),
-            UTextField(
-              controller: _name, labelText: 'site_name'.tr,
-              hintText: 'site_name_hint'.tr, required: true,
-              textCapitalization: TextCapitalization.words,
-              validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
-            ),
-            const SizedBox(height: USizes.md),
-            Text('farm_type'.tr, style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: USizes.xs),
-            Wrap(
-              spacing: 8, runSpacing: 4,
-              children: _farmTypeOptions.map((type) => FilterChip(
-                label: Text(type.tr), selected: _farmTypes.contains(type),
-                onSelected: (selected) => setState(() {
-                  selected ? _farmTypes.add(type) : _farmTypes.remove(type);
-                  _dirty = true;
-                }),
-              )).toList(),
-            ),
-            if (_farmTypes.isEmpty)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text('farm_type_required'.tr, style: TextStyle(color: Theme.of(context).colorScheme.error, fontSize: size.labelSize)),
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              UTextField(
+                controller: _name, labelText: 'farm_name'.tr, hintText: 'farm_name_hint'.tr,
+                required: true, textCapitalization: TextCapitalization.words,
+                validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
               ),
+              const SizedBox(height: USizes.sm),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: UTextField(
+                  controller: _farmNumber, labelText: 'farm_number'.tr, hintText: 'farm_number_hint'.tr,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                )),
+                const SizedBox(width: USizes.sm),
+                Expanded(child: UOptionField<String>(
+                options: _farmTypeOptions.map((type) => UOption<String>(value: type, label: type.tr)).toList(),
+                selectedValues: _farmTypes.toList(), labelText: 'farm_type'.tr,
+                hintText: 'select_farm_types'.tr, required: true, multiOption: true, searchable: true,
+                onMultiChanged: (values) => setState(() { _farmTypes..clear()..addAll(values); _dirty = true; }),
+                validator: (_) => _farmTypes.isNotEmpty ? null : 'farm_type_required'.tr,
+                )),
+              ]),
+            ]),
             const SizedBox(height: USizes.md),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Expanded(
-                flex: 2,
-                child: UTextField(
-                  controller: _area, labelText: 'site_area'.tr, required: true,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
-                  validator: (value) {
-                    final area = double.tryParse(value ?? '');
-                    return area == null || area <= 0 ? 'site_area_required'.tr : null;
-                  },
-                ),
-              ),
+              Expanded(child: UTextField(
+                controller: _area, labelText: 'site_area'.tr, required: true,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
+                validator: (value) { final area = double.tryParse(value ?? ''); return area == null || area <= 0 ? 'site_area_required'.tr : null; },
+              )),
               const SizedBox(width: USizes.sm),
-              Expanded(
-                flex: 2,
-                child: DropdownButtonFormField<String>(
-                  value: _areaUnit,
-                  decoration: InputDecoration(labelText: 'area_unit'.tr, border: const OutlineInputBorder()),
-                  items: _areaUnits.map((unit) => DropdownMenuItem(value: unit, child: Text(unit))).toList(),
-                  onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
-                  validator: (value) => value == null ? 'area_unit_required'.tr : null,
-                ),
-              ),
+              Expanded(child: UOptionField<String>(
+                options: _areaUnits.map((unit) => UOption<String>(value: unit, label: unit)).toList(),
+                value: _areaUnit, labelText: 'area_unit'.tr, hintText: 'select_area_unit'.tr, required: true,
+                onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
+                validator: (value) => value == null ? 'area_unit_required'.tr : null,
+              )),
+              const SizedBox(width: USizes.sm),
+              Expanded(child: UOptionField<String>(
+                options: [
+                  UOption<String>(value: 'Owned', label: 'owned'.tr),
+                  UOption<String>(value: 'Leased', label: 'leased'.tr),
+                  UOption<String>(value: 'Shared', label: 'shared'.tr),
+                ],
+                value: _ownership, labelText: 'ownership'.tr, hintText: 'select_ownership'.tr, required: true,
+                onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
+                validator: (value) => value == null ? 'ownership_required'.tr : null,
+              )),
             ]),
-            const SizedBox(height: USizes.md),
-            DropdownButtonFormField<String>(
-              value: _ownership,
-              decoration: InputDecoration(labelText: 'ownership'.tr, border: const OutlineInputBorder()),
-              items: [
-                DropdownMenuItem(value: 'Owned', child: Text('owned'.tr)),
-                DropdownMenuItem(value: 'Leased', child: Text('leased'.tr)),
-                DropdownMenuItem(value: 'Shared', child: Text('shared'.tr)),
-              ],
-              onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
-              validator: (value) => value == null ? 'ownership_required'.tr : null,
+            const SizedBox(height: USizes.lg),
+            UTextField(
+              controller: _address, labelText: 'address'.tr, hintText: 'site_address_hint'.tr,
+              maxLines: 1,
+              suffixIcon: IconButton(
+                tooltip: 'use_current_location'.tr,
+                onPressed: _isGettingLocation ? null : _useCurrentLocation,
+                icon: _isGettingLocation
+                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(Icons.my_location_rounded),
+              ),
             ),
-            const SizedBox(height: USizes.lg),
-            Text('site_location'.tr, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: USizes.sm),
-            UTextField(controller: _address, labelText: 'address'.tr, hintText: 'site_address_hint'.tr, maxLines: 2),
-            const SizedBox(height: USizes.sm),
-            Row(children: [
-              Expanded(child: UTextField(controller: _latitude, labelText: 'latitude'.tr, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true))),
-              const SizedBox(width: USizes.sm),
-              Expanded(child: UTextField(controller: _longitude, labelText: 'longitude'.tr, keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true))),
-            ]),
-            const SizedBox(height: USizes.lg),
-            Text('additional_details'.tr, style: Theme.of(context).textTheme.titleMedium),
-            const SizedBox(height: USizes.sm),
-            UTextField(controller: _notes, labelText: 'notes'.tr, maxLines: 3, minLines: 2),
-            const SizedBox(height: USizes.sm),
-            UTextField(controller: _photoPath, labelText: 'cover_photo_reference'.tr, hintText: 'cover_photo_reference_hint'.tr),
+            const SizedBox(height: USizes.md),
+            UTextField(controller: _notes, labelText: 'notes'.tr, hintText: 'notes'.tr, maxLines: 1),
             const SizedBox(height: USizes.xl),
             Row(children: [
               Expanded(child: UButton(text: 'cancel'.tr, style: UButtonStyle.outline, onPressed: _cancel)),
@@ -204,10 +292,65 @@ class _SiteFormPageState extends State<SiteFormPage> {
                   onPressed: controller.isSaving.value ? null : _submit,
                 );
               })),
+                ]),
             ]),
+            ),
           ],
         ),
       ),
     );
   }
+}
+
+class _FarmCoverPlaceholderPainter extends CustomPainter {
+  const _FarmCoverPlaceholderPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final sky = Paint()
+      ..shader = const LinearGradient(
+        colors: [Color(0xFFB9DCEB), Color(0xFFE5F0D8)],
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+      ).createShader(Offset.zero & size);
+    canvas.drawRect(Offset.zero & size, sky);
+
+    final sun = Paint()..color = const Color(0xFFFFD477);
+    canvas.drawCircle(Offset(size.width * .82, size.height * .22), 25, sun);
+
+    final hillPaint = Paint()..color = const Color(0xFF83AD68);
+    final hill = Path()
+      ..moveTo(0, size.height * .58)
+      ..quadraticBezierTo(size.width * .28, size.height * .24, size.width * .52, size.height * .57)
+      ..quadraticBezierTo(size.width * .78, size.height * .30, size.width, size.height * .52)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(hill, hillPaint);
+
+    final fieldPaint = Paint()..color = const Color(0xFF4F874A);
+    final field = Path()
+      ..moveTo(0, size.height * .78)
+      ..quadraticBezierTo(size.width * .5, size.height * .53, size.width, size.height * .73)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(field, fieldPaint);
+
+    final rows = Paint()
+      ..color = const Color(0xFFB5CF83)
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (var i = 0; i < 7; i++) {
+      final y = size.height * (.79 + i * .035);
+      canvas.drawLine(
+        Offset(size.width * .5, size.height * .66),
+        Offset(size.width * (.08 + i * .14), y),
+        rows,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
