@@ -155,12 +155,15 @@ class _UTextFieldState extends State<UTextField> {
             widget.onChanged?.call(selection);
           },
           fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-            return _buildTextFormField(
-              size: size,
-              controller: controller,
-              focusNode: focusNode,
-              suffix: suffix,
-              onSubmitted: (_) => onSubmitted(),
+            return SizedBox(
+              height: size.fieldHeight,
+              child: _buildTextFormField(
+                size: size,
+                controller: controller,
+                focusNode: focusNode,
+                suffix: suffix,
+                onSubmitted: (_) => onSubmitted(),
+              ),
             );
           },
           optionsViewBuilder: (context, onSelected, options) {
@@ -196,12 +199,15 @@ class _UTextFieldState extends State<UTextField> {
           },
         );
       } else {
-        field = _buildTextFormField(
-          size: size,
-          controller: _effectiveController,
-          focusNode: _effectiveFocusNode,
-          suffix: suffix,
-          onSubmitted: widget.onFieldSubmitted,
+        field = SizedBox(
+          height: size.fieldHeight,
+          child: _buildTextFormField(
+            size: size,
+            controller: _effectiveController,
+            focusNode: _effectiveFocusNode,
+            suffix: suffix,
+            onSubmitted: widget.onFieldSubmitted,
+          ),
         );
       }
 

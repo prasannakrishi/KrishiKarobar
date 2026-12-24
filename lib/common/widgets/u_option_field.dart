@@ -352,8 +352,7 @@ class _UOptionFieldState<T> extends State<UOptionField<T>> {
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      final size =
-          widget.displaySize ??
+      final size = widget.displaySize ??
           UDisplaySizeController.instance.displaySize.value;
 
       final labelWidget = widget.labelText != null
@@ -378,91 +377,97 @@ class _UOptionFieldState<T> extends State<UOptionField<T>> {
 
       // If non-multi and non-searchable, standard DropdownButtonFormField
       if (!widget.multiOption && !widget.searchable) {
-        return DropdownButtonFormField<T>(
-          initialValue: _singleValue,
-          isExpanded: true,
-          decoration: InputDecoration(
-            label: labelWidget,
-            hintText: widget.hintText,
-            contentPadding: size.fieldPadding,
-            isDense: true,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.borderRadius),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(size.borderRadius),
-              borderSide: BorderSide(color: Colors.grey.shade300),
-            ),
-          ),
-          items: widget.options.map((opt) {
-            return DropdownMenuItem<T>(
-              value: opt.value,
-              child: Text(
-                opt.label,
-                style: TextStyle(fontSize: size.fontSize),
-                maxLines: widget.multiLineOption ? null : 1,
-                overflow: TextOverflow.ellipsis,
+        return SizedBox(
+          height: size.fieldHeight,
+          child: DropdownButtonFormField<T>(
+            initialValue: _singleValue,
+            isExpanded: true,
+            decoration: InputDecoration(
+              label: labelWidget,
+              hintText: widget.hintText,
+              contentPadding: size.fieldPadding,
+              isDense: true,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(size.borderRadius),
               ),
-            );
-          }).toList(),
-          onChanged: widget.enabled
-              ? (val) {
-                  setState(() => _singleValue = val);
-                  widget.onChanged?.call(val);
-                }
-              : null,
-          validator: (val) => widget.validator?.call(val),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(size.borderRadius),
+                borderSide: BorderSide(color: Colors.grey.shade300),
+              ),
+            ),
+            items: widget.options.map((opt) {
+              return DropdownMenuItem<T>(
+                value: opt.value,
+                child: Text(
+                  opt.label,
+                  style: TextStyle(fontSize: size.fontSize),
+                  maxLines: widget.multiLineOption ? null : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              );
+            }).toList(),
+            onChanged: widget.enabled
+                ? (val) {
+                    setState(() => _singleValue = val);
+                    widget.onChanged?.call(val);
+                  }
+                : null,
+            validator: (val) => widget.validator?.call(val),
+          ),
         );
       }
 
       // Dialog or picker based for multi-option or searchable options
-      return FormField<dynamic>(
-        validator: widget.validator,
-        builder: (fieldState) {
-          final isHasError = fieldState.hasError;
+      return SizedBox(
+        height: size.fieldHeight,
+        child: FormField<dynamic>(
+          validator: widget.validator,
+          builder: (fieldState) {
+            final isHasError = fieldState.hasError;
 
-          return InkWell(
-            onTap: widget.enabled
-                ? () => _openOptionPicker(context, size)
-                : null,
-            borderRadius: BorderRadius.circular(size.borderRadius),
-            child: InputDecorator(
-              decoration: InputDecoration(
-                label: labelWidget,
-                hintText: widget.hintText,
-                contentPadding: size.fieldPadding,
-                isDense: true,
-                errorText: fieldState.errorText,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.borderRadius),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(size.borderRadius),
-                  borderSide: BorderSide(
-                    color: isHasError ? Colors.red : Colors.grey.shade300,
+            return InkWell(
+              onTap: widget.enabled
+                  ? () => _openOptionPicker(context, size)
+                  : null,
+              borderRadius: BorderRadius.circular(size.borderRadius),
+              child: InputDecorator(
+                decoration: InputDecoration(
+                  label: labelWidget,
+                  hintText: widget.hintText,
+                  contentPadding: size.fieldPadding,
+                  isDense: true,
+                  errorText: fieldState.errorText,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(size.borderRadius),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(size.borderRadius),
+                    borderSide: BorderSide(
+                      color: isHasError ? Colors.red : Colors.grey.shade300,
+                    ),
+                  ),
+                  suffixIcon: Icon(
+                    widget.multiOption
+                        ? Icons.filter_list
+                        : Icons.arrow_drop_down,
+                    size: size.iconSize,
                   ),
                 ),
-                suffixIcon: Icon(
-                  widget.multiOption
-                      ? Icons.filter_list
-                      : Icons.arrow_drop_down,
-                  size: size.iconSize,
+                child: Text(
+                  _displayDisplayText,
+                  style: TextStyle(
+                    fontSize: size.fontSize,
+                    color: (_multiOptionHasValue || _singleValue != null)
+                        ? Colors.black87
+                        : Colors.grey.shade500,
+                  ),
+                  maxLines: widget.multiLineOption ? null : 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-              child: Text(
-                _displayDisplayText,
-                style: TextStyle(
-                  fontSize: size.fontSize,
-                  color: (_multiOptionHasValue || _singleValue != null)
-                      ? Colors.black87
-                      : Colors.grey.shade500,
-                ),
-                maxLines: widget.multiLineOption ? null : 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       );
     });
   }

@@ -43,8 +43,6 @@ class DriftSitesRepository implements SitesRepository {
     ownership: row.read<String>('ownership'),
     status: row.read<String>('status'),
     address: row.readNullable<String>('address'),
-    latitude: row.readNullable<double>('latitude'),
-    longitude: row.readNullable<double>('longitude'),
     notes: row.readNullable<String>('notes'),
     coverPhotoPath: row.readNullable<String>('cover_photo_path'),
     createdAt: DateTime.fromMillisecondsSinceEpoch(row.read<int>('created_at') * 1000),

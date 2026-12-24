@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../controllers/welcome_controller.dart';
+import 'package:krishikarobar/common/widgets/three_dot_loader.dart';
 
 class WelcomeView extends GetView<WelcomeController> {
   const WelcomeView({super.key});
@@ -73,54 +74,81 @@ class WelcomeView extends GetView<WelcomeController> {
             ),
           ),
           // Bottom section with Get Started button and progress dots
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // Get Started button with arrow
-                  ElevatedButton.icon(
-                    onPressed: () {
-                      controller.handleGetStarted();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 30,
-                        vertical: 10,
-                      ),
-                      elevation: 4,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
+          Obx(() {
+            final isProcessing = controller.isProcessing;
+            return Align(
+              alignment: Alignment.bottomCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Get Started button with arrow or loading indicator
+                    SizedBox(
+                      height: 50,
+                      child: isProcessing
+                          ? Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                // Three-dot loading animation on the left side
+                                const ThreeDotLoader(
+                                  size: 20,
+                                  duration: Duration(milliseconds: 1200),
+                                ),
+                                const SizedBox(width: 16),
+                                // Loading text
+                                Text(
+                                  'loading'.tr,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            )
+                          : ElevatedButton.icon(
+                              onPressed: () {
+                                controller.handleGetStarted();
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF2E7D32),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 30,
+                                  vertical: 12,
+                                ),
+                                elevation: 4,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                              ),
+                              label: Text(
+                                'get_started'.tr,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              icon: const Icon(Icons.arrow_forward_ios, size: 23),
+                              iconAlignment: IconAlignment.end,
+                            ),
                     ),
-                    label: Text(
-                      'get_started'.tr,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
+                    const SizedBox(height: 14),
+                    // Progress dots at bottom center
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildStatusDot(!isProcessing),
+                        const SizedBox(width: 8),
+                        _buildStatusDot(isProcessing),
+                      ],
                     ),
-                    icon: const Icon(Icons.arrow_forward_ios, size: 23),
-                    iconAlignment: IconAlignment.end,
-                  ),
-                  const SizedBox(height: 14),
-                  // Progress dots at bottom center
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildStatusDot(true),
-                      const SizedBox(width: 8),
-                      _buildStatusDot(false),
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
     );

@@ -10,8 +10,6 @@ class Site {
     required this.ownership,
     required this.status,
     required this.address,
-    required this.latitude,
-    required this.longitude,
     required this.notes,
     required this.coverPhotoPath,
     required this.createdAt,
@@ -29,8 +27,6 @@ class Site {
   final String ownership;
   final String status;
   final String? address;
-  final double? latitude;
-  final double? longitude;
   final String? notes;
   final String? coverPhotoPath;
   final DateTime createdAt;

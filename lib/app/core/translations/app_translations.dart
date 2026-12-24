@@ -9,6 +9,7 @@ class AppTranslations extends Translations {
       'welcome_subtitle':
           'Digital Farm Management & Agriculture Business Platform',
       'get_started': 'Get Started',
+      'loading': 'Loading',
       'language': 'Language',
       'english': 'English',
       'nepali': 'Nepali',
@@ -169,6 +170,7 @@ class AppTranslations extends Translations {
       'welcome_title': 'कृषि कारोबारमा स्वागत छ',
       'welcome_subtitle': 'डिजिटल कृषि व्यवस्थापन तथा कृषि व्यवसाय प्रणाली',
       'get_started': 'सुरु गर्नुहोस्',
+      'loading': 'लोड हुँदैछ',
       'language': 'भाषा',
       'english': 'अंग्रेजी',
       'nepali': 'नेपाली',

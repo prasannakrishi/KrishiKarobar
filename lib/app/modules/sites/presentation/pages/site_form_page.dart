@@ -1,9 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
-import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
 import 'package:image_picker/image_picker.dart';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
@@ -27,8 +23,7 @@ class SiteFormPage extends StatefulWidget {
 
 class _SiteFormPageState extends State<SiteFormPage> {
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _name, _farmNumber, _area, _address, _latitude, _longitude, _notes, _photoPath;
-  bool _isGettingLocation = false;
+  late final TextEditingController _name, _area, _address, _notes, _photoPath;
   final _imagePicker = ImagePicker();
   final _farmTypes = <String>{};
   String? _areaUnit;
@@ -46,8 +41,6 @@ class _SiteFormPageState extends State<SiteFormPage> {
     _name = TextEditingController(text: site?.name ?? '');
     _area = TextEditingController(text: site?.area.toString() ?? '');
     _address = TextEditingController(text: site?.address ?? '');
-    _latitude = TextEditingController(text: site?.latitude?.toString() ?? '');
-    _longitude = TextEditingController(text: site?.longitude?.toString() ?? '');
     _notes = TextEditingController(text: site?.notes ?? '');
     _photoPath = TextEditingController(text: site?.coverPhotoPath ?? '');
     if (site != null) {
@@ -55,15 +48,14 @@ class _SiteFormPageState extends State<SiteFormPage> {
       _areaUnit = site.areaUnit;
       _ownership = site.ownership;
     }
-    for (final controller in [_name, _area, _address, _latitude, _longitude, _notes, _photoPath]) {
+    for (final controller in [_name, _area, _address, _notes, _photoPath]) {
       controller.addListener(() => _dirty = true);
     }
   }
 
   @override
   void dispose() {
-    _name.dispose(); _area.dispose(); _address.dispose(); _latitude.dispose();
-    _longitude.dispose(); _notes.dispose(); _photoPath.dispose();
+    _name.dispose(); _area.dispose(); _address.dispose(); _notes.dispose(); _photoPath.dispose();
     super.dispose();
   }
 
@@ -121,33 +113,6 @@ class _SiteFormPageState extends State<SiteFormPage> {
     }
   }
 
-  Future<void> _useCurrentLocation() async {
-    if (_isGettingLocation) return;
-    setState(() => _isGettingLocation = true);
-    try {
-      if (!await Geolocator.isLocationServiceEnabled()) throw StateError('Location services are disabled.');
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) permission = await Geolocator.requestPermission();
-      if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-        throw StateError('Location permission was not granted.');
-      }
-      final position = await Geolocator.getCurrentPosition();
-      final placemarks = await placemarkFromCoordinates(position.latitude, position.longitude);
-      if (placemarks.isEmpty) throw StateError('Could not resolve the current address.');
-      final place = placemarks.first;
-      final parts = [place.name, place.street, place.subLocality, place.locality,
-        place.subAdministrativeArea, place.administrativeArea, place.postalCode, place.country]
-        .whereType<String>().map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
-      _address.text = parts.join(', ');
-      _latitude.text = position.latitude.toString();
-      _longitude.text = position.longitude.toString();
-      _dirty = true;
-    } catch (error) {
-      if (mounted) Get.snackbar('location_error'.tr, error.toString());
-    } finally {
-      if (mounted) setState(() => _isGettingLocation = false);
-    }
-  }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
@@ -161,8 +126,6 @@ class _SiteFormPageState extends State<SiteFormPage> {
       areaUnit: _areaUnit!,
       ownership: _ownership!,
       address: _address.text.trim().isEmpty ? null : _address.text.trim(),
-      latitude: double.tryParse(_latitude.text.trim()),
-      longitude: double.tryParse(_longitude.text.trim()),
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
       coverPhotoPath: _photoPath.text.trim().isEmpty ? null : _photoPath.text.trim(),
     );
@@ -218,24 +181,33 @@ class _SiteFormPageState extends State<SiteFormPage> {
             const SizedBox(height: USizes.sm),
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               UTextField(
-                controller: _name, labelText: 'farm_name'.tr, hintText: 'farm_name_hint'.tr,
-                required: true, textCapitalization: TextCapitalization.words,
+                controller: _name,
+                labelText: 'farm_name'.tr,
+                hintText: 'farm_name_hint'.tr,
+                required: true,
+                textCapitalization: TextCapitalization.words,
                 validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
               ),
               const SizedBox(height: USizes.sm),
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: UTextField(
-                  controller: _farmNumber, labelText: 'farm_number'.tr, hintText: 'farm_number_hint'.tr,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                )),
-                const SizedBox(width: USizes.sm),
                 Expanded(child: UOptionField<String>(
-                options: _farmTypeOptions.map((type) => UOption<String>(value: type, label: type.tr)).toList(),
-                selectedValues: _farmTypes.toList(), labelText: 'farm_type'.tr,
-                hintText: 'select_farm_types'.tr, required: true, multiOption: true, searchable: true,
-                onMultiChanged: (values) => setState(() { _farmTypes..clear()..addAll(values); _dirty = true; }),
-                validator: (_) => _farmTypes.isNotEmpty ? null : 'farm_type_required'.tr,
+                  options: _farmTypeOptions.map((type) => UOption<String>(value: type, label: type.tr)).toList(),
+                  selectedValues: _farmTypes.toList(),
+                  labelText: 'farm_type'.tr,
+                  hintText: 'select_farm_types'.tr, required: true, multiOption: true, searchable: true,
+                  onMultiChanged: (values) => setState(() { _farmTypes..clear()..addAll(values); _dirty = true; }),
+                  validator: (_) => _farmTypes.isNotEmpty ? null : 'farm_type_required'.tr,
+                  )),
+                  const SizedBox(width: USizes.sm),
+                Expanded(child: UOptionField<String>(
+                  options: [
+                    UOption<String>(value: 'Owned', label: 'owned'.tr),
+                    UOption<String>(value: 'Leased', label: 'leased'.tr),
+                    UOption<String>(value: 'Shared', label: 'shared'.tr),
+                  ],
+                  value: _ownership, labelText: 'ownership'.tr, hintText: 'select_ownership'.tr, required: true,
+                  onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
+                  validator: (value) => value == null ? 'ownership_required'.tr : null,
                 )),
               ]),
             ]),
@@ -254,29 +226,12 @@ class _SiteFormPageState extends State<SiteFormPage> {
                 onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
                 validator: (value) => value == null ? 'area_unit_required'.tr : null,
               )),
-              const SizedBox(width: USizes.sm),
-              Expanded(child: UOptionField<String>(
-                options: [
-                  UOption<String>(value: 'Owned', label: 'owned'.tr),
-                  UOption<String>(value: 'Leased', label: 'leased'.tr),
-                  UOption<String>(value: 'Shared', label: 'shared'.tr),
-                ],
-                value: _ownership, labelText: 'ownership'.tr, hintText: 'select_ownership'.tr, required: true,
-                onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
-                validator: (value) => value == null ? 'ownership_required'.tr : null,
-              )),
+
             ]),
             const SizedBox(height: USizes.lg),
             UTextField(
               controller: _address, labelText: 'address'.tr, hintText: 'site_address_hint'.tr,
               maxLines: 1,
-              suffixIcon: IconButton(
-                tooltip: 'use_current_location'.tr,
-                onPressed: _isGettingLocation ? null : _useCurrentLocation,
-                icon: _isGettingLocation
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.my_location_rounded),
-              ),
             ),
             const SizedBox(height: USizes.md),
             UTextField(controller: _notes, labelText: 'notes'.tr, hintText: 'notes'.tr, maxLines: 1),
