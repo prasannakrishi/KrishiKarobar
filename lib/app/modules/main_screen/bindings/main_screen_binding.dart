@@ -1,10 +1,11 @@
 import 'package:get/get.dart';
 import 'package:krishikarobar/database/app_database.dart';
 
+import '../../home/controllers/home_controller.dart';
+import '../../records/presentation/bindings/records_binding.dart';
 import '../../sites/data/repositories/drift_sites_repository.dart';
 import '../../sites/presentation/controllers/sites_controller.dart';
 import '../controllers/main_screen_controller.dart';
-import '../../home/controllers/home_controller.dart';
 
 class MainScreenBinding extends Bindings {
   @override
@@ -24,5 +25,6 @@ class MainScreenBinding extends Bindings {
     Get.lazyPut<HomeController>(
       () => HomeController(Get.find<AppDatabase>(), Get.find<MainScreenController>()),
     );
+    RecordsBinding().dependencies();
   }
 }
