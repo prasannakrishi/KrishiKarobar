@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:krishikarobar/app/modules/records/presentation/pages/records_page.dart';
 
 import '../../home/views/home_dashboard_view.dart';
+import '../../parties/presentation/parties_page.dart';
 import '../../sites/views/my_sites_page.dart';
 import '../constants/main_navigation_constants.dart';
 import '../controllers/main_screen_controller.dart';
@@ -17,6 +18,7 @@ class PageContainer extends StatelessWidget {
     if (pageId == 'home') return const HomeDashboardView();
     if (pageId == 'sites') return const MySitesPage();
     if (pageId == 'records') return const RecordsPage();
+    if (pageId == 'parties') return const PartiesPage();
 
     final item = MainNavigationConstants.itemById(pageId);
     return SafeArea(
