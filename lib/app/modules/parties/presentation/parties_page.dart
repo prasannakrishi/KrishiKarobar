@@ -99,7 +99,7 @@ class PartiesPage extends GetView<PartiesController> {
         Get.snackbar('No contacts', 'No contacts were found on this device.');
         return null;
       }
-      return showDialog<Contact>(
+      return await showDialog<Contact>(
         context: context,
         builder: (dialogContext) {
           var query = '';
