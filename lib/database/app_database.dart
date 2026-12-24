@@ -29,7 +29,11 @@ class AppDatabase extends _$AppDatabase {
         await _migrateV2toV3(m);
       }
       if (from < 4 && to >= 4) {
-        await customStatement('ALTER TABLE sites ADD COLUMN farm_number TEXT');
+        try {
+          await customStatement('ALTER TABLE sites ADD COLUMN farm_number TEXT');
+        } catch (_) {
+          // Ignore if column already exists
+        }
       }
     },
     beforeOpen: (OpeningDetails details) async {
