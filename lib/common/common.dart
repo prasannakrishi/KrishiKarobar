@@ -25,6 +25,7 @@ export 'widgets/u_empty_state.dart';
 export 'widgets/u_filter_chip.dart';
 export 'widgets/u_loading.dart';
 export 'widgets/u_number_field.dart';
+export 'widgets/u_popup_form.dart';
 export 'widgets/u_option_field.dart';
 export 'widgets/u_responsive.dart';
 export 'widgets/u_search_bar.dart';
