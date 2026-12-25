@@ -1,11 +1,8 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-<<<<<<< HEAD
-=======
-import 'package:geocoding/geocoding.dart';
-import 'package:geolocator/geolocator.dart';
->>>>>>> stage-2/parties_implement
+
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -35,8 +32,23 @@ class _SiteFormPageState extends State<SiteFormPage> {
   String? _ownership;
   bool _dirty = false;
 
-  static const _farmTypeOptions = ['Crop', 'Fruit', 'Vegetable', 'Livestock', 'Dairy', 'Fish'];
-  static const _areaUnits = ['Ropani', 'Aana', 'Bigha', 'Kattha', 'Acre', 'Hectare', 'Square Meter'];
+  static const _farmTypeOptions = [
+    'Crop',
+    'Fruit',
+    'Vegetable',
+    'Livestock',
+    'Dairy',
+    'Fish',
+  ];
+  static const _areaUnits = [
+    'Ropani',
+    'Aana',
+    'Bigha',
+    'Kattha',
+    'Acre',
+    'Hectare',
+    'Square Meter',
+  ];
   bool get _isEdit => widget.site != null;
 
   @override
@@ -60,7 +72,11 @@ class _SiteFormPageState extends State<SiteFormPage> {
 
   @override
   void dispose() {
-    _name.dispose(); _area.dispose(); _address.dispose(); _notes.dispose(); _photoPath.dispose();
+    _name.dispose();
+    _area.dispose();
+    _address.dispose();
+    _notes.dispose();
+    _photoPath.dispose();
     super.dispose();
   }
 
@@ -72,8 +88,14 @@ class _SiteFormPageState extends State<SiteFormPage> {
         title: Text('discard_changes'.tr),
         content: Text('discard_changes_message'.tr),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('keep_editing'.tr)),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('discard'.tr)),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text('keep_editing'.tr),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text('discard'.tr),
+          ),
         ],
       ),
     );
@@ -128,9 +150,14 @@ class _SiteFormPageState extends State<SiteFormPage> {
       ownership: _ownership!,
       address: _address.text.trim().isEmpty ? null : _address.text.trim(),
       notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-      coverPhotoPath: _photoPath.text.trim().isEmpty ? null : _photoPath.text.trim(),
+      coverPhotoPath: _photoPath.text.trim().isEmpty
+          ? null
+          : _photoPath.text.trim(),
     );
-    final saved = await Get.find<SitesController>().save(draft, siteId: widget.site?.id);
+    final saved = await Get.find<SitesController>().save(
+      draft,
+      siteId: widget.site?.id,
+    );
     if (saved && mounted) Get.back();
   }
 
@@ -152,7 +179,8 @@ class _SiteFormPageState extends State<SiteFormPage> {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  if (_photoPath.text.isNotEmpty && File(_photoPath.text).existsSync())
+                  if (_photoPath.text.isNotEmpty &&
+                      File(_photoPath.text).existsSync())
                     Image.file(File(_photoPath.text), fit: BoxFit.cover)
                   else
                     const CustomPaint(painter: _FarmCoverPlaceholderPainter()),
@@ -178,7 +206,10 @@ class _SiteFormPageState extends State<SiteFormPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text('site_information'.tr, style: Theme.of(context).textTheme.titleMedium),
+                  Text(
+                    'site_information'.tr,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
                   const SizedBox(height: USizes.sm),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -189,57 +220,42 @@ class _SiteFormPageState extends State<SiteFormPage> {
                         hintText: 'farm_name_hint'.tr,
                         required: true,
                         textCapitalization: TextCapitalization.words,
-                        validator: (value) => value == null || value.trim().isEmpty ? 'site_name_required'.tr : null,
+                        validator: (value) =>
+                            value == null || value.trim().isEmpty
+                            ? 'site_name_required'.tr
+                            : null,
                       ),
                       const SizedBox(height: USizes.sm),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
-<<<<<<< HEAD
-=======
-                            child: UTextField(
-                              controller: _farmNumber,
-                              labelText: 'farm_number'.tr,
-                              hintText: 'farm_number_hint'.tr,
-                              keyboardType: TextInputType.number,
-                              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                            ),
-                          ),
-                          const SizedBox(width: USizes.sm),
-                          Expanded(
->>>>>>> stage-2/parties_implement
                             child: UOptionField<String>(
-                              options: _farmTypeOptions.map((type) => UOption<String>(value: type, label: type.tr)).toList(),
+                              options: _farmTypeOptions
+                                  .map(
+                                    (type) => UOption<String>(
+                                      value: type,
+                                      label: type.tr,
+                                    ),
+                                  )
+                                  .toList(),
                               selectedValues: _farmTypes.toList(),
                               labelText: 'farm_type'.tr,
                               hintText: 'select_farm_types'.tr,
                               required: true,
                               multiOption: true,
                               searchable: true,
-                              onMultiChanged: (values) => setState(() { _farmTypes..clear()..addAll(values); _dirty = true; }),
-                              validator: (_) => _farmTypes.isNotEmpty ? null : 'farm_type_required'.tr,
+                              onMultiChanged: (values) => setState(() {
+                                _farmTypes
+                                  ..clear()
+                                  ..addAll(values);
+                                _dirty = true;
+                              }),
+                              validator: (_) => _farmTypes.isNotEmpty
+                                  ? null
+                                  : 'farm_type_required'.tr,
                             ),
                           ),
-<<<<<<< HEAD
-                          const SizedBox(width: USizes.sm),
-                          Expanded(
-                            child: UOptionField<String>(
-                              options: [
-                                UOption<String>(value: 'Owned', label: 'owned'.tr),
-                                UOption<String>(value: 'Leased', label: 'leased'.tr),
-                                UOption<String>(value: 'Shared', label: 'shared'.tr),
-                              ],
-                              value: _ownership,
-                              labelText: 'ownership'.tr,
-                              hintText: 'select_ownership'.tr,
-                              required: true,
-                              onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
-                              validator: (value) => value == null ? 'ownership_required'.tr : null,
-                            ),
-                          ),
-=======
->>>>>>> stage-2/parties_implement
                         ],
                       ),
                     ],
@@ -248,50 +264,44 @@ class _SiteFormPageState extends State<SiteFormPage> {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: UTextField(
-                          controller: _area,
-                          labelText: 'site_area'.tr,
-                          required: true,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                          inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*'))],
-                          validator: (value) {
-                            final area = double.tryParse(value ?? '');
-                            return area == null || area <= 0 ? 'site_area_required'.tr : null;
-                          },
+                      UTextField(
+                        controller: _area,
+                        labelText: 'site_area'.tr,
+                        required: true,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
                         ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(
+                            RegExp(r'^\d*\.?\d*'),
+                          ),
+                        ],
+                        validator: (value) {
+                          final area = double.tryParse(value ?? '');
+                          return area == null || area <= 0
+                              ? 'site_area_required'.tr
+                              : null;
+                        },
                       ),
                       const SizedBox(width: USizes.sm),
-                      Expanded(
-                        child: UOptionField<String>(
-                          options: _areaUnits.map((unit) => UOption<String>(value: unit, label: unit)).toList(),
-                          value: _areaUnit,
-                          labelText: 'area_unit'.tr,
-                          hintText: 'select_area_unit'.tr,
-                          required: true,
-                          onChanged: (value) => setState(() { _areaUnit = value; _dirty = true; }),
-                          validator: (value) => value == null ? 'area_unit_required'.tr : null,
-                        ),
+                      UOptionField<String>(
+                        options: _areaUnits
+                            .map(
+                              (unit) =>
+                                  UOption<String>(value: unit, label: unit),
+                            )
+                            .toList(),
+                        value: _areaUnit,
+                        labelText: 'area_unit'.tr,
+                        hintText: 'select_area_unit'.tr,
+                        required: true,
+                        onChanged: (value) => setState(() {
+                          _areaUnit = value;
+                          _dirty = true;
+                        }),
+                        validator: (value) =>
+                            value == null ? 'area_unit_required'.tr : null,
                       ),
-<<<<<<< HEAD
-=======
-                      const SizedBox(width: USizes.sm),
-                      Expanded(
-                        child: UOptionField<String>(
-                          options: [
-                            UOption<String>(value: 'Owned', label: 'owned'.tr),
-                            UOption<String>(value: 'Leased', label: 'leased'.tr),
-                            UOption<String>(value: 'Shared', label: 'shared'.tr),
-                          ],
-                          value: _ownership,
-                          labelText: 'ownership'.tr,
-                          hintText: 'select_ownership'.tr,
-                          required: true,
-                          onChanged: (value) => setState(() { _ownership = value; _dirty = true; }),
-                          validator: (value) => value == null ? 'ownership_required'.tr : null,
-                        ),
-                      ),
->>>>>>> stage-2/parties_implement
                     ],
                   ),
                   const SizedBox(height: USizes.lg),
@@ -300,31 +310,36 @@ class _SiteFormPageState extends State<SiteFormPage> {
                     labelText: 'address'.tr,
                     hintText: 'site_address_hint'.tr,
                     maxLines: 1,
-<<<<<<< HEAD
-=======
-                    suffixIcon: IconButton(
-                      tooltip: 'use_current_location'.tr,
-                      onPressed: _isGettingLocation ? null : _useCurrentLocation,
-                      icon: _isGettingLocation
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.my_location_rounded),
-                    ),
->>>>>>> stage-2/parties_implement
                   ),
                   const SizedBox(height: USizes.md),
-                  UTextField(controller: _notes, labelText: 'notes'.tr, hintText: 'notes'.tr, maxLines: 1),
+                  UTextField(
+                    controller: _notes,
+                    labelText: 'notes'.tr,
+                    hintText: 'notes'.tr,
+                    maxLines: 1,
+                  ),
                   const SizedBox(height: USizes.xl),
                   Row(
                     children: [
-                      Expanded(child: UButton(text: 'cancel'.tr, style: UButtonStyle.outline, onPressed: _cancel)),
+                      Expanded(
+                        child: UButton(
+                          text: 'cancel'.tr,
+                          style: UButtonStyle.outline,
+                          onPressed: _cancel,
+                        ),
+                      ),
                       const SizedBox(width: USizes.sm),
                       Expanded(
                         child: Obx(() {
                           final controller = Get.find<SitesController>();
                           return UButton(
-                            text: controller.isSaving.value ? 'saving'.tr : (_isEdit ? 'update'.tr : 'save'.tr),
+                            text: controller.isSaving.value
+                                ? 'saving'.tr
+                                : (_isEdit ? 'update'.tr : 'save'.tr),
                             isLoading: controller.isSaving.value,
-                            onPressed: controller.isSaving.value ? null : _submit,
+                            onPressed: controller.isSaving.value
+                                ? null
+                                : _submit,
                           );
                         }),
                       ),
@@ -359,8 +374,18 @@ class _FarmCoverPlaceholderPainter extends CustomPainter {
     final hillPaint = Paint()..color = const Color(0xFF83AD68);
     final hill = Path()
       ..moveTo(0, size.height * .58)
-      ..quadraticBezierTo(size.width * .28, size.height * .24, size.width * .52, size.height * .57)
-      ..quadraticBezierTo(size.width * .78, size.height * .30, size.width, size.height * .52)
+      ..quadraticBezierTo(
+        size.width * .28,
+        size.height * .24,
+        size.width * .52,
+        size.height * .57,
+      )
+      ..quadraticBezierTo(
+        size.width * .78,
+        size.height * .30,
+        size.width,
+        size.height * .52,
+      )
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -369,7 +394,12 @@ class _FarmCoverPlaceholderPainter extends CustomPainter {
     final fieldPaint = Paint()..color = const Color(0xFF4F874A);
     final field = Path()
       ..moveTo(0, size.height * .78)
-      ..quadraticBezierTo(size.width * .5, size.height * .53, size.width, size.height * .73)
+      ..quadraticBezierTo(
+        size.width * .5,
+        size.height * .53,
+        size.width,
+        size.height * .73,
+      )
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();

@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
-import '../../../../database/app_database.dart';
+import 'package:krishikarobar/database/app_database.dart';
 import '../domain/party.dart';
 
 class PartiesRepository {

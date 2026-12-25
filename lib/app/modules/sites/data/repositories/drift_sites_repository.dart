@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
-import '../../../../../database/app_database.dart';
+import 'package:krishikarobar/database/app_database.dart';
 import '../../domain/entities/site.dart';
 import '../../domain/repositories/sites_repository.dart';
 
