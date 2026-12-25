@@ -11,7 +11,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -20,6 +20,7 @@ class AppDatabase extends _$AppDatabase {
       await _createSitesTable();
       await _migrateV2toV3(m);
       await _createPartiesTables();
+      await _createAttendanceTables();
     },
     onUpgrade: (Migrator m, int from, int to) async {
       if (from < 2 && to >= 2) {
@@ -38,6 +39,9 @@ class AppDatabase extends _$AppDatabase {
       }
       if (from < 5 && to >= 5) {
         await _createPartiesTables();
+      }
+      if (from < 6 && to >= 6) {
+        await _createAttendanceTables();
       }
     },
     beforeOpen: (OpeningDetails details) async {
@@ -102,6 +106,94 @@ class AppDatabase extends _$AppDatabase {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_parties_workspace_name ON parties(workspace_id, name COLLATE NOCASE)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_party_roles_role ON party_roles(role)');
   }
+
+  /// Attendance data is kept in local SQLite so the core workflow remains
+  /// available offline. Party IDs always reference the shared Party Master.
+  Future<void> _createAttendanceTables() async {
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS worker_settings (
+        party_id TEXT NOT NULL PRIMARY KEY REFERENCES parties(id) ON DELETE RESTRICT,
+        wage_type TEXT NOT NULL CHECK (wage_type IN (
+          'daily_wage', 'enter_wage_each_day', 'attendance_only', 'quantity_rate'
+        )),
+        default_rate_minor INTEGER,
+        rate_unit TEXT,
+        standard_hours REAL,
+        note TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL
+      )
+    ''');
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS attendance_work_groups (
+        id TEXT NOT NULL PRIMARY KEY,
+        workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+        contractor_party_id TEXT NOT NULL REFERENCES parties(id) ON DELETE RESTRICT,
+        work_date INTEGER NOT NULL,
+        description TEXT NOT NULL,
+        quantity REAL NOT NULL CHECK (quantity > 0),
+        unit TEXT NOT NULL,
+        rate_minor INTEGER NOT NULL CHECK (rate_minor >= 0),
+        total_amount_minor INTEGER NOT NULL CHECK (total_amount_minor >= 0),
+        equally_divided INTEGER NOT NULL DEFAULT 0 CHECK (equally_divided IN (0, 1)),
+        site_id TEXT,
+        season_id TEXT,
+        note TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      )
+    ''');
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS attendance_entries (
+        id TEXT NOT NULL PRIMARY KEY,
+        workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+        party_id TEXT NOT NULL REFERENCES parties(id) ON DELETE RESTRICT,
+        work_date INTEGER NOT NULL,
+        status TEXT NOT NULL CHECK (status IN ('present', 'absent')),
+        wage_type TEXT NOT NULL CHECK (wage_type IN (
+          'daily_wage', 'enter_wage_each_day', 'attendance_only', 'quantity_rate'
+        )),
+        work_group_id TEXT REFERENCES attendance_work_groups(id) ON DELETE RESTRICT,
+        quantity REAL,
+        unit TEXT,
+        rate_minor INTEGER,
+        amount_minor INTEGER NOT NULL DEFAULT 0 CHECK (amount_minor >= 0),
+        check_in_at INTEGER,
+        check_out_at INTEGER,
+        break_minutes INTEGER NOT NULL DEFAULT 0 CHECK (break_minutes >= 0),
+        site_id TEXT,
+        season_id TEXT,
+        note TEXT,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER,
+        UNIQUE(workspace_id, party_id, work_date)
+      )
+    ''');
+    await customStatement('''
+      CREATE TABLE IF NOT EXISTS wage_payments (
+        id TEXT NOT NULL PRIMARY KEY,
+        workspace_id TEXT NOT NULL REFERENCES workspaces(id) ON DELETE RESTRICT,
+        payable_party_id TEXT NOT NULL REFERENCES parties(id) ON DELETE RESTRICT,
+        source_type TEXT NOT NULL CHECK (source_type IN ('attendance_entry', 'work_group')),
+        source_id TEXT NOT NULL,
+        amount_minor INTEGER NOT NULL CHECK (amount_minor > 0),
+        payment_date INTEGER NOT NULL,
+        method TEXT,
+        reference TEXT,
+        note TEXT,
+        created_at INTEGER NOT NULL
+      )
+    ''');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_attendance_workspace_date ON attendance_entries(workspace_id, work_date DESC, deleted_at)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_attendance_party_date ON attendance_entries(party_id, work_date DESC)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_attendance_group ON attendance_entries(work_group_id)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_work_groups_workspace_date ON attendance_work_groups(workspace_id, work_date DESC, deleted_at)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_wage_payments_party_date ON wage_payments(payable_party_id, payment_date DESC)');
+    await customStatement('CREATE INDEX IF NOT EXISTS idx_wage_payments_source ON wage_payments(source_type, source_id)');
+  }
+
 }
 
 Future<void> _migrateV1toV2(Migrator m) async {
