@@ -74,7 +74,7 @@ class USnackbar {
       snackStyle: SnackStyle.FLOATING,
       titleText: Text(
         title,
-        style: Get.textTheme.titleSmall?.copyWith(
+        style: Get.theme.textTheme.titleSmall?.copyWith(
           color: foreground,
           fontWeight: FontWeight.w700,
         ),
@@ -83,7 +83,7 @@ class USnackbar {
           ? const SizedBox.shrink()
           : Text(
               message,
-              style: Get.textTheme.bodySmall?.copyWith(color: foreground),
+              style: Get.theme.textTheme.bodySmall?.copyWith(color: foreground),
             ),
     );
   }
