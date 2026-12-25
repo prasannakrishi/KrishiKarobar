@@ -60,7 +60,7 @@ class UTextFormFieldTheme {
 
   static OutlineInputBorder _border(Color color, [double width = 1]) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(USizes.inputFieldRadius),
+      borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: color, width: width),
     );
   }
