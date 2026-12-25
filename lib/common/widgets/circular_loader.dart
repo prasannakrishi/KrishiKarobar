@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../utils/constants/colors.dart';
-import '../../utils/constants/sizes.dart';
+import 'u_loading.dart';
 
 class UCircularLoader extends StatelessWidget {
-  const UCircularLoader({super.key});
+  const UCircularLoader({
+    super.key,
+    this.size = 36,
+    this.color,
+    this.message,
+  });
+
+  final double size;
+  final Color? color;
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(USizes.lg),
-      decoration: const BoxDecoration(
-        color: UColors.primary,
-        shape: BoxShape.circle,
-      ),
-      child: const CircularProgressIndicator(color: UColors.white),
-    );
+    return ULoading(size: size, color: color, message: message);
   }
 }
