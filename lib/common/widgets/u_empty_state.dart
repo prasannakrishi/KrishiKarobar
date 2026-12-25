@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iconsax/iconsax.dart';
 
 import 'u_button.dart';
 
@@ -8,7 +7,7 @@ class UEmptyState extends StatelessWidget {
     super.key,
     required this.title,
     this.message,
-    this.icon = Iconsax.folder_open,
+    this.icon = Icons.folder_open_rounded,
     this.actionLabel,
     this.onAction,
   });
@@ -21,40 +20,50 @@ class UEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Center(
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(
-                color: Color(0xFFF1F5F9),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: scheme.secondaryContainer.withValues(alpha: 0.72),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 36, color: const Color(0xFF64748B)),
+              child: SizedBox(
+                width: 76,
+                height: 76,
+                child: Icon(
+                  icon,
+                  size: 34,
+                  color: scheme.onSecondaryContainer,
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 18),
             Text(
               title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF334155),
-              ),
               textAlign: TextAlign.center,
+              style: theme.textTheme.titleMedium,
             ),
             if (message != null) ...[
-              const SizedBox(height: 4),
-              Text(
-                message!,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-                textAlign: TextAlign.center,
+              const SizedBox(height: 6),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 320),
+                child: Text(
+                  message!,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
             if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               UButton(
                 text: actionLabel!,
                 onPressed: onAction,
