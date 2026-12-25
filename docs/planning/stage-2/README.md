@@ -20,18 +20,20 @@ Stage 2 is a planning-only branch. Owner-confirmed decisions are recorded in the
 9. Sites / Farms function.
 10. More page and module discovery.
 11. Hamburger drawer and Quick Links.
-12. Shared widgets and reusable form components.
-13. Custom fields and configurable field behavior.
-14. Typography: font family, size scale and text hierarchy.
-15. Theme and appearance customization.
-16. Field, icon and component layout customization.
-17. Localization, accessibility and responsive layouts.
-18. Navigation state persistence and migration/default behavior.
+12. Shared UI foundation: design system, reusable fields, popup/dialog/bottom-sheet forms, page templates, navigation components and a single `common.dart` public import.
+13. Common Select Contact page with device contacts permission, search, phone-number selection and native dialer handoff.
+14. Custom fields and configurable field behavior.
+15. Typography: font family, size scale and text hierarchy.
+16. Theme and appearance customization.
+17. Field, icon and component layout customization.
+18. Localization, accessibility and responsive layouts.
+19. Navigation state persistence and migration/default behavior.
 
 ## Current owner-confirmed specifications
 
 - `HOME_DASHBOARD_SPEC.md`: shared five-page shell, Home Dashboard information hierarchy, independently configurable Quick Actions, Active Crops, Farms and subscription limits.
 - `HAMBURGER_DRAWER_AND_APP_BAR_SPEC.md`: five-slot Main Navigation, fixed Home and More, default Activities / Entries / Parties assignments, Settings-based function assignment for Pages 2–4, shared app bar, Home Site / Active Season selector and drawer Quick Links.
+- `COMMON_UI_FOUNDATION_SPEC.md`: shared design system, common fields/widgets, center dialogs, bottom-to-top and expandable bottom sheets, reusable page templates, shared navigation, Select Contact page with native dialer action, and the `common.dart` public export barrel.
 
 ## Locked Main Navigation defaults
 
