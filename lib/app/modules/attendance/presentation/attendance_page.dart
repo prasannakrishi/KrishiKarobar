@@ -67,11 +67,10 @@ class AttendancePage extends GetView<AttendanceController> {
           Expanded(child: _Metric(label: 'Present', value: '${controller.presentCount}')),
         ]),
       ),
-      Padding(padding: const EdgeInsets.fromLTRB(16, 8, 16, 8), child: Row(children: [
-        Expanded(child: Text(controller.selectionMode.value ? '${controller.selectedIds.length} selected' : 'Workers', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700))),
-        TextButton.icon(onPressed: _showAddWorker, icon: const Icon(Icons.person_add_alt_1), label: const Text('Add Worker')),
-        TextButton.icon(onPressed: () => Get.snackbar('Attendance History', 'History page is the next implementation step.'), icon: const Icon(Icons.history), label: const Text('History')),
-      ])),
+      const Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16),
+        child: Divider(height: 16, thickness: 1),
+      ),
       Expanded(child: controller.loading.value
         ? const Center(child: CircularProgressIndicator())
         : workers.isEmpty
@@ -96,14 +95,34 @@ class AttendancePage extends GetView<AttendanceController> {
               ),
             ))),
       if (controller.selectionMode.value)
-        SafeArea(top: false, child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
           child: Row(children: [
             TextButton(onPressed: controller.clearSelection, child: const Text('Cancel')),
             const Spacer(),
             FilledButton.icon(onPressed: () => _openMarkSheet(context), icon: const Icon(Icons.fact_check_outlined), label: const Text('Mark Attendance')),
           ]),
-        )),
+        ),
+      const Divider(height: 1),
+      SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          child: Row(children: [
+            Expanded(child: OutlinedButton.icon(
+              onPressed: _showAddWorker,
+              icon: const Icon(Icons.person_add_alt_1),
+              label: const Text('Add Worker'),
+            )),
+            const SizedBox(width: 12),
+            Expanded(child: OutlinedButton.icon(
+              onPressed: () => Get.snackbar('Attendance History', 'History page is the next implementation step.'),
+              icon: const Icon(Icons.history),
+              label: const Text('History'),
+            )),
+          ]),
+        ),
+      ),
     ]));
   });
 
@@ -263,13 +282,11 @@ class _WorkerTileState extends State<_WorkerTile> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.onAdd});
-  final VoidCallback onAdd;
+  const _EmptyState();
   @override
   Widget build(BuildContext context) => Center(child: Padding(padding: const EdgeInsets.all(28), child: Column(mainAxisSize: MainAxisSize.min, children: [
     Icon(Icons.event_available_outlined, size: 52, color: Theme.of(context).colorScheme.primary),
     const SizedBox(height: 12), const Text('No workers added yet', style: TextStyle(fontWeight: FontWeight.w600)),
     const SizedBox(height: 6), const Text('Add a Party as a Worker to start recording attendance.', textAlign: TextAlign.center),
-    const SizedBox(height: 14), FilledButton.icon(onPressed: onAdd, icon: const Icon(Icons.person_add_alt_1), label: const Text('Add Worker')),
   ])));
 }
