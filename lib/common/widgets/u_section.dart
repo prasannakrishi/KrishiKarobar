@@ -40,11 +40,13 @@ class USection extends StatelessWidget {
             if (trailing != null)
               onTrailingTap == null
                   ? trailing!
-                  : IconButton(
-                      tooltip: 'More',
-                      onPressed: onTrailingTap,
-                      icon: trailing!,
-                      visualDensity: VisualDensity.compact,
+                  : InkWell(
+                      onTap: onTrailingTap,
+                      borderRadius: BorderRadius.circular(12),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
+                        child: trailing!,
+                      ),
                     ),
           ],
         ),
