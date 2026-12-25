@@ -29,6 +29,7 @@ class UTextField extends StatefulWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.onTap,
+    this.onClear,
     this.showClearButton = false,
     this.searchable = false,
     this.suggestions = const [],
@@ -57,6 +58,7 @@ class UTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final VoidCallback? onTap;
+  final VoidCallback? onClear;
   final bool showClearButton;
   final bool searchable;
   final List<String> suggestions;
@@ -228,6 +230,7 @@ class _UTextFieldState extends State<UTextField> {
             onPressed: () {
               controller.clear();
               widget.onChanged?.call('');
+              widget.onClear?.call();
               setState(() {});
             },
             icon: const Icon(Icons.close_rounded),
