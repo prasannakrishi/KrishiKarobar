@@ -21,37 +21,41 @@ class UFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final size =
-          displaySize ?? UDisplaySizeController.instance.displaySize.value;
-      final primaryColor = const Color(0xFF1B5E20);
+    if (displaySize case final size?) return _build(context, size);
+    return Obx(
+      () => _build(
+        context,
+        UDisplaySizeController.instance.displaySize.value,
+      ),
+    );
+  }
 
-      final labelText = count != null ? '$label ($count)' : label;
-
-      return ChoiceChip(
-        label: Text(
-          labelText,
-          style: TextStyle(
-            fontSize: size.labelSize,
-            fontWeight: selected ? FontWeight.bold : FontWeight.w500,
-            color: selected ? Colors.white : const Color(0xFF334155),
-          ),
+  Widget _build(BuildContext context, UDisplaySize size) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = count == null ? label : '$label ($count)';
+    return ChoiceChip(
+      label: Text(
+        text,
+        style: TextStyle(
+          fontSize: size.labelSize,
+          fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
         ),
-        selected: selected,
-        selectedColor: primaryColor,
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(size.borderRadius * 2),
-          side: BorderSide(
-            color: selected ? primaryColor : Colors.grey.shade300,
-          ),
-        ),
-        padding: EdgeInsets.symmetric(
-          horizontal: size.spacing / 2,
-          vertical: size.spacing / 4,
-        ),
-        onSelected: onSelected,
-      );
-    });
+      ),
+      selected: selected,
+      onSelected: onSelected,
+      showCheckmark: false,
+      selectedColor: scheme.secondaryContainer,
+      backgroundColor: scheme.surfaceContainerLow,
+      side: BorderSide(
+        color: selected ? scheme.primary : scheme.outlineVariant,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size.borderRadius + 8),
+      ),
+      padding: EdgeInsets.symmetric(
+        horizontal: size.spacing / 2,
+        vertical: size.spacing / 4,
+      ),
+    );
   }
 }
