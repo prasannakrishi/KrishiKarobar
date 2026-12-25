@@ -144,7 +144,7 @@ class AttendancePage extends GetView<AttendanceController> {
           Text('${ids.length} worker${ids.length == 1 ? '' : 's'} selected'),
           const SizedBox(height: 18),
           ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.calendar_today_outlined), title: const Text('Attendance Date'), subtitle: Text(_date(date)), trailing: const Icon(Icons.chevron_right), onTap: () async {
-            final picked = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime.now().add(const Duration(days: 3650)));
+            final picked = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
             if (picked != null) setState(() => date = picked);
           }),
           const SizedBox(height: 8),
