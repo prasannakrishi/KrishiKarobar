@@ -62,12 +62,14 @@ class UPopupForm {
           ),
           builder: (sheetContext) {
             final bottomInset = MediaQuery.viewInsetsOf(sheetContext).bottom;
+            final availableHeight =
+                (expandable ? maxHeight : initialHeight) - bottomInset;
             return AnimatedPadding(
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
               padding: EdgeInsets.only(bottom: bottomInset),
               child: SizedBox(
-                height: expandable ? maxHeight : initialHeight,
+                height: availableHeight.clamp(0.0, maxHeight),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
