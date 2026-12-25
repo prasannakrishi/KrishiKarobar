@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 
 import 'u_button.dart';
 import 'u_display_size.dart';
@@ -52,46 +51,41 @@ class UDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final size =
-          displaySize ?? UDisplaySizeController.instance.displaySize.value;
-
-      return AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(size.borderRadius * 1.5),
-        ),
-        titlePadding: EdgeInsets.all(size.spacing * 1.2),
-        contentPadding: EdgeInsets.symmetric(horizontal: size.spacing * 1.2),
-        actionsPadding: EdgeInsets.all(size.spacing),
-        title: Text(
-          title,
-          style: TextStyle(
-            fontSize: size.fontSize + 2,
-            fontWeight: FontWeight.bold,
-            color: const Color(0xFF1E293B),
-          ),
-        ),
-        content: SingleChildScrollView(child: content),
-        actions: [
-          if (cancelText != null)
-            UButton(
-              text: cancelText!,
-              style: UButtonStyle.text,
-              onPressed: () {
-                onCancel?.call();
-                Navigator.of(context).pop();
-              },
-            ),
+    final size = displaySize ?? UDisplaySize.small;
+    final theme = Theme.of(context);
+    return AlertDialog(
+      backgroundColor: theme.colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(size.borderRadius + 10),
+      ),
+      titlePadding: EdgeInsets.fromLTRB(size.spacing * 1.5, size.spacing * 1.5,
+          size.spacing * 1.5, size.spacing / 2),
+      contentPadding: EdgeInsets.symmetric(horizontal: size.spacing * 1.5),
+      actionsPadding: EdgeInsets.all(size.spacing * 1.2),
+      title: Text(title, style: theme.textTheme.titleLarge),
+      content: SingleChildScrollView(child: content),
+      actions: [
+        if (cancelText != null)
           UButton(
-            text: confirmText,
-            style: isDanger ? UButtonStyle.danger : UButtonStyle.primary,
+            text: cancelText!,
+            style: UButtonStyle.text,
+            displaySize: size,
             onPressed: () {
-              onConfirm?.call();
+              onCancel?.call();
               Navigator.of(context).pop();
             },
           ),
-        ],
-      );
-    });
+        UButton(
+          text: confirmText,
+          style: isDanger ? UButtonStyle.danger : UButtonStyle.primary,
+          displaySize: size,
+          onPressed: () {
+            onConfirm?.call();
+            Navigator.of(context).pop();
+          },
+        ),
+      ],
+    );
   }
 }
