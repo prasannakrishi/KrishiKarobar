@@ -146,7 +146,7 @@ class _UOptionFieldState<T> extends State<UOptionField<T>> {
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: filteredOptions.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final opt = filteredOptions[index];
                           final isSelected = tempSelected.contains(opt.value);
@@ -268,7 +268,7 @@ class _UOptionFieldState<T> extends State<UOptionField<T>> {
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: filteredOptions.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final opt = filteredOptions[index];
                           final isSelected = _singleValue == opt.value;

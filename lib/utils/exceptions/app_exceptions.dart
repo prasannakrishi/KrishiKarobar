@@ -246,6 +246,7 @@ class DataFormatException extends AppException {
 
 /// Platform-specific operation failure.
 class AppPlatformException extends AppException {
+  @override
   final String code;
 
   AppPlatformException(this.code, {Object? details})

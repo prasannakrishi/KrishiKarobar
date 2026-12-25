@@ -84,7 +84,7 @@ class _MySitesPageState extends State<MySitesPage> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.fromLTRB(16, 2, 16, 20),
                       itemCount: visibleSites.length,
-                      separatorBuilder: (_, __) => const SizedBox(height: 14),
+                      separatorBuilder: (_, _) => const SizedBox(height: 14),
                       itemBuilder: (context, index) {
                         final site = visibleSites[index];
                         return _SiteOverviewCard(
