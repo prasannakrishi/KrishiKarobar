@@ -167,31 +167,47 @@ class _WorkerTileState extends State<_WorkerTile> {
     final label = status == 'present' ? 'Present' : status == 'half_day' ? 'Half Day' : status == 'absent' ? 'Absent' : 'Not marked';
     final color = status == 'present' ? Colors.green : status == 'half_day' ? Colors.orange : status == 'absent' ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline;
     final wage = worker.wageType.replaceAll('_', ' ');
-    return Material(color: selected ? Theme.of(context).colorScheme.primaryContainer.withOpacity(.45) : Colors.transparent, child: InkWell(
-      onTap: () { if (selectionMode) widget.onTap(); else setState(() => expanded = !expanded); }, onLongPress: widget.onLongPress,
-      child: Padding(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6), child: Row(children: [
-        if (selectionMode) Padding(padding: const EdgeInsets.only(right: 10), child: Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: selected ? Theme.of(context).colorScheme.primary : null)),
-        CircleAvatar(radius: 19, child: Text(worker.name.isEmpty ? '?' : worker.name[0].toUpperCase())),
-        const SizedBox(width: 12),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(worker.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 3),
-          Text('${wage[0].toUpperCase()}${wage.substring(1)}${worker.defaultRateMinor == null ? '' : ' • Rs. ${(worker.defaultRateMinor! / 100).toStringAsFixed(2)}'}', style: Theme.of(context).textTheme.bodySmall),
-        ])),
-        Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(20)), child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600))),
-        const SizedBox(width: 4),
-        Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
-      ])),
-        if (expanded) Padding(
-          padding: const EdgeInsets.fromLTRB(58, 0, 8, 12),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if ((worker.phone ?? '').isNotEmpty) Text('Phone: ${worker.phone}'),
-            Text('Wage configuration: ${wage[0].toUpperCase()}${wage.substring(1)}'),
-            if (worker.defaultRateMinor != null) Text('Default rate: Rs. ${(worker.defaultRateMinor! / 100).toStringAsFixed(2)}'),
-            Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: widget.onMark, icon: const Icon(Icons.edit_calendar_outlined), label: const Text('Mark this worker'))),
-          ]),
-        ),
-    ));
+    return Material(
+      color: selected ? Theme.of(context).colorScheme.primaryContainer.withOpacity(.45) : Colors.transparent,
+      child: InkWell(
+        onTap: () { if (selectionMode) widget.onTap(); else setState(() => expanded = !expanded); },
+        onLongPress: widget.onLongPress,
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+            child: Row(children: [
+              if (selectionMode) Padding(
+                padding: const EdgeInsets.only(right: 10),
+                child: Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: selected ? Theme.of(context).colorScheme.primary : null),
+              ),
+              CircleAvatar(radius: 19, child: Text(worker.name.isEmpty ? '?' : worker.name[0].toUpperCase())),
+              const SizedBox(width: 12),
+              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(worker.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 3),
+                Text('${wage[0].toUpperCase()}${wage.substring(1)}${worker.defaultRateMinor == null ? '' : ' • Rs. ${(worker.defaultRateMinor! / 100).toStringAsFixed(2)}'}', style: Theme.of(context).textTheme.bodySmall),
+              ])),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(20)),
+                child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+              ),
+              const SizedBox(width: 4),
+              Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
+            ]),
+          ),
+          if (expanded) Padding(
+            padding: const EdgeInsets.fromLTRB(58, 0, 8, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if ((worker.phone ?? '').isNotEmpty) Text('Phone: ${worker.phone}'),
+              Text('Wage configuration: ${wage[0].toUpperCase()}${wage.substring(1)}'),
+              if (worker.defaultRateMinor != null) Text('Default rate: Rs. ${(worker.defaultRateMinor! / 100).toStringAsFixed(2)}'),
+              Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: widget.onMark, icon: const Icon(Icons.edit_calendar_outlined), label: const Text('Mark this worker'))),
+            ]),
+          ),
+        ]),
+      ),
+    );
   }
 }
 
