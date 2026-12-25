@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:krishikarobar/database/app_database.dart';
 
 import '../../home/controllers/home_controller.dart';
+import '../../attendance/presentation/attendance_binding.dart';
 import '../../records/presentation/bindings/records_binding.dart';
 import '../../sites/data/repositories/drift_sites_repository.dart';
 import '../../sites/presentation/controllers/sites_controller.dart';
@@ -34,5 +35,6 @@ class MainScreenBinding extends Bindings {
       () => HomeController(Get.find<AppDatabase>(), Get.find<MainScreenController>()),
     );
     RecordsBinding().dependencies();
+    AttendanceBinding().dependencies();
   }
 }
