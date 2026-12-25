@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import 'u_button.dart';
 import 'u_display_size.dart';
@@ -51,7 +52,16 @@ class UDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = displaySize ?? UDisplaySize.small;
+    if (displaySize case final size?) return _build(context, size);
+    return Obx(
+      () => _build(
+        context,
+        UDisplaySizeController.instance.displaySize.value,
+      ),
+    );
+  }
+
+  Widget _build(BuildContext context, UDisplaySize size) {
     final theme = Theme.of(context);
     return AlertDialog(
       backgroundColor: theme.colorScheme.surface,
@@ -59,8 +69,12 @@ class UDialog extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(size.borderRadius + 10),
       ),
-      titlePadding: EdgeInsets.fromLTRB(size.spacing * 1.5, size.spacing * 1.5,
-          size.spacing * 1.5, size.spacing / 2),
+      titlePadding: EdgeInsets.fromLTRB(
+        size.spacing * 1.5,
+        size.spacing * 1.5,
+        size.spacing * 1.5,
+        size.spacing / 2,
+      ),
       contentPadding: EdgeInsets.symmetric(horizontal: size.spacing * 1.5),
       actionsPadding: EdgeInsets.all(size.spacing * 1.2),
       title: Text(title, style: theme.textTheme.titleLarge),
