@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../utils/constants/colors.dart';
-
 class USettingsMenuTile extends StatelessWidget {
   const USettingsMenuTile({
     super.key,
@@ -13,16 +11,36 @@ class USettingsMenuTile extends StatelessWidget {
   });
 
   final IconData icon;
-  final String title, subtitle;
+  final String title;
+  final String subtitle;
   final Widget? trailing;
   final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     return ListTile(
-      leading: Icon(icon, size: 28, color: UColors.primary),
-      title: Text(title, style: Theme.of(context).textTheme.titleMedium),
-      subtitle: Text(subtitle, style: Theme.of(context).textTheme.labelMedium),
-      trailing: trailing,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      minLeadingWidth: 44,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      leading: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: SizedBox(
+          width: 42,
+          height: 42,
+          child: Icon(icon, color: scheme.onSecondaryContainer, size: 21),
+        ),
+      ),
+      title: Text(title, style: theme.textTheme.titleSmall),
+      subtitle: Text(subtitle, style: theme.textTheme.bodySmall),
+      trailing: trailing ?? Icon(
+        Icons.chevron_right_rounded,
+        color: scheme.onSurfaceVariant,
+      ),
       onTap: onTap,
     );
   }
