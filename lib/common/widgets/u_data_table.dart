@@ -63,21 +63,31 @@ class _UDataTableWidgetState extends State<UDataTableWidget> {
   }
 
   void _syncHeaderToBody() {
-    if (_isSyncingScroll) return;
+    if (_isSyncingScroll || !_bodyHorizontalController.hasClients) return;
     _isSyncingScroll = true;
-    if (_bodyHorizontalController.hasClients) {
-      _bodyHorizontalController.jumpTo(_headerHorizontalController.offset);
+    try {
+      final position = _bodyHorizontalController.position;
+      final target = _headerHorizontalController.offset
+          .clamp(0.0, position.maxScrollExtent)
+          .toDouble();
+      _bodyHorizontalController.jumpTo(target);
+    } finally {
+      _isSyncingScroll = false;
     }
-    _isSyncingScroll = false;
   }
 
   void _syncBodyToHeader() {
-    if (_isSyncingScroll) return;
+    if (_isSyncingScroll || !_headerHorizontalController.hasClients) return;
     _isSyncingScroll = true;
-    if (_headerHorizontalController.hasClients) {
-      _headerHorizontalController.jumpTo(_bodyHorizontalController.offset);
+    try {
+      final position = _headerHorizontalController.position;
+      final target = _bodyHorizontalController.offset
+          .clamp(0.0, position.maxScrollExtent)
+          .toDouble();
+      _headerHorizontalController.jumpTo(target);
+    } finally {
+      _isSyncingScroll = false;
     }
-    _isSyncingScroll = false;
   }
 
   @override
