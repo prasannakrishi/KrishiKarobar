@@ -43,7 +43,7 @@ class _ThreeDotLoaderState extends State<ThreeDotLoader>
   void _createAnimations() {
     _animations = List.generate(3, (index) {
       final start = index * 0.2;
-      final end = (start + 0.6).clamp(0.0, 1.0);
+      final end = (start + 0.6).clamp(0.0, 1.0).toDouble();
       return Tween<double>(begin: 0.45, end: 1).animate(
         CurvedAnimation(
           parent: _controller,
