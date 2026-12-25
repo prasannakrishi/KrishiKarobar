@@ -1,70 +1,66 @@
 class USizes {
-  // Padding and margin sizes
-  static const double xs = 4.0; // extra small
-  static const double sm = 8.0; // small
-  static const double md = 16.0; // medium
-  static const double lg = 24.0; //large
-  static const double xl = 32.0; //extra large
+  USizes._();
+
+  // Spacing scale
+  static const double xs = 4;
+  static const double sm = 8;
+  static const double md = 16;
+  static const double lg = 24;
+  static const double xl = 32;
 
   // Icon sizes
-  static const double iconXs = 12.0; // extra small
-  static const double iconSm = 16.0; // small
-  static const double iconMd = 24.0; // medium
-  static const double iconLg = 32.0; // large
+  static const double iconXs = 12;
+  static const double iconSm = 16;
+  static const double iconMd = 24;
+  static const double iconLg = 32;
 
-  // Font sizes
-  static const double fontSizeSm = 14.0; // small
-  static const double fontSizeMd = 16.0; // medium
-  static const double fontSizeLg = 18.0; // large
+  // Typography scale
+  static const double fontSizeSm = 14;
+  static const double fontSizeMd = 16;
+  static const double fontSizeLg = 18;
 
-  // Button sizes
-  static const double buttonHeight = 18.0;
-  static const double buttonRadius = 12.0;
-  static const double buttonWidth = 120.0;
-  static const double buttonElevation = 4.0;
+  // Buttons
+  static const double buttonHeight = 12;
+  static const double buttonRadius = 16;
+  static const double buttonWidth = 120;
+  static const double buttonElevation = 1;
 
-  // AppBar height
-  static const double appBarHeight = 30.0;
+  // Navigation
+  static const double appBarHeight = 56;
 
-  // Image sizes
-  static const double imageThumbSize = 80.0;
+  // Images
+  static const double imageThumbSize = 80;
 
-  // Default spacing between sections
-  static const double defaultSpace = 8.0;
-  static const double spaceBtwItems = 5.0;
-  static const double spaceBtwSections = 12.0;
+  // Layout spacing
+  static const double defaultSpace = 16;
+  static const double spaceBtwItems = 8;
+  static const double spaceBtwSections = 20;
 
-  // Border radius
-  static const double borderRadiusSm = 4.0;
-  static const double borderRadiusMd = 8.0;
-  static const double borderRadiusLg = 12.0;
+  // Shape
+  static const double borderRadiusSm = 8;
+  static const double borderRadiusMd = 14;
+  static const double borderRadiusLg = 20;
 
-  // Divider height
-  static const double dividerHeight = 1.0;
+  static const double dividerHeight = 1;
 
-  // Product item dimensions
-  static const double productImageSize = 120.0;
-  static const double productImageRadius = 16.0;
-  static const double productItemHeight = 160.0;
+  // Product compatibility
+  static const double productImageSize = 120;
+  static const double productImageRadius = 16;
+  static const double productItemHeight = 160;
 
-  // Input field
-  static const double inputFieldRadius = 12.0;
-  static const double spaceBtwInputFields = 8.0;
-  static const double inputFieldHeight = 50.0;
+  // Input fields
+  static const double inputFieldRadius = 16;
+  static const double spaceBtwInputFields = 12;
+  static const double inputFieldHeight = 52;
 
-  // Card sizes
-  static const double cardRadiusLg = 16.0;
-  static const double cardRadiusMd = 12.0;
-  static const double cardRadiusSm = 10.0;
-  static const double cardRadiusXs = 6.0;
-  static const double cardElevation = 2.0;
+  // Cards
+  static const double cardRadiusLg = 22;
+  static const double cardRadiusMd = 18;
+  static const double cardRadiusSm = 14;
+  static const double cardRadiusXs = 10;
+  static const double cardElevation = 1;
 
-  // Image carousel height
-  static const double imageCarouselHeight = 200.0;
-
-  // Loading indicator size
-  static const double loadingIndicatorSize = 36.0;
-
-  // Grid view spacing
-  static const double gridViewSpacing = 16.0;
+  static const double imageCarouselHeight = 200;
+  static const double loadingIndicatorSize = 36;
+  static const double gridViewSpacing = 16;
 }
