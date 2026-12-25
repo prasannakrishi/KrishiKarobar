@@ -47,27 +47,31 @@ class _UDateFieldState extends State<UDateField> {
     super.initState();
     _controller = widget.controller ?? TextEditingController();
     _date = widget.selectedDate;
-    _syncText();
+    if (_date != null) _syncText();
   }
 
   @override
   void didUpdateWidget(covariant UDateField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.controller != widget.controller) {
+    final controllerChanged = oldWidget.controller != widget.controller;
+    final dateChanged = widget.selectedDate != oldWidget.selectedDate;
+
+    if (controllerChanged) {
       if (oldWidget.controller == null) _controller.dispose();
       _controller = widget.controller ?? TextEditingController();
     }
-    if (widget.selectedDate != oldWidget.selectedDate) {
-      _date = widget.selectedDate;
-    }
-    if (widget.selectedDate != oldWidget.selectedDate ||
-        oldWidget.controller != widget.controller) {
-      _syncText();
+    if (dateChanged) _date = widget.selectedDate;
+    if (dateChanged || (controllerChanged && _date != null)) {
+      if (_date == null) {
+        _controller.clear();
+      } else {
+        _syncText();
+      }
     }
   }
 
   void _syncText() {
-    _controller.text = _date == null ? '' : formatNepaliDate(_date!);
+    _controller.text = formatNepaliDate(_date!);
   }
 
   @override
