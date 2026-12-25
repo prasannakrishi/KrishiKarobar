@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import '../../../../utils/helper/nepali_date_time.dart';
 import '../data/attendance_repository.dart';
 import 'attendance_controller.dart';
+import 'attendance_history_page.dart';
 
 class AttendancePage extends GetView<AttendanceController> {
   const AttendancePage({super.key});
@@ -116,7 +117,7 @@ class AttendancePage extends GetView<AttendanceController> {
             )),
             const SizedBox(width: 12),
             Expanded(child: OutlinedButton.icon(
-              onPressed: () => Get.snackbar('Attendance History', 'History page is the next implementation step.'),
+              onPressed: () => Get.to(() => AttendanceHistoryPage(repository: controller.repository)),
               icon: const Icon(Icons.history),
               label: const Text('History'),
             )),
@@ -129,22 +130,132 @@ class AttendancePage extends GetView<AttendanceController> {
   Future<void> _showAddWorker() async {
     final items = await controller.repository.getNonWorkers();
     if (!Get.context!.mounted) return;
-    if (items.isEmpty) {
-      Get.snackbar('Add Worker', 'No unassigned Parties found. Add a Party first from the Parties page.');
-      return;
-    }
     final chosen = await showModalBottomSheet<String>(
       context: Get.context!, showDragHandle: true, isScrollControlled: true,
-      builder: (context) => SafeArea(child: SizedBox(height: 420, child: Column(children: [
-        Padding(padding: const EdgeInsets.all(16), child: Text('Select an existing Party', style: Theme.of(context).textTheme.titleLarge)),
-        Expanded(child: ListView.builder(itemCount: items.length, itemBuilder: (_, i) => ListTile(
-          leading: const CircleAvatar(child: Icon(Icons.person_outline)),
-          title: Text(items[i]['name']!), subtitle: items[i]['phone']!.isEmpty ? null : Text(items[i]['phone']!),
-          onTap: () => Navigator.pop(context, items[i]['id']),
-        ))),
-      ]))),
+      builder: (context) => SafeArea(child: SizedBox(
+        height: 480,
+        child: Column(children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            child: Row(children: [
+              Expanded(child: Text('Add Worker', style: Theme.of(context).textTheme.titleLarge)),
+              TextButton.icon(
+                onPressed: () => Navigator.pop(context, '__create__'),
+                icon: const Icon(Icons.person_add_alt_1),
+                label: const Text('Create new'),
+              ),
+            ]),
+          ),
+          const Divider(height: 1),
+          Expanded(child: items.isEmpty
+            ? const Center(child: Text('No unassigned Parties available. Create a new Worker.'))
+            : ListView.builder(
+                itemCount: items.length,
+                itemBuilder: (_, i) => ListTile(
+                  leading: const CircleAvatar(child: Icon(Icons.person_outline)),
+                  title: Text(items[i]['name']!),
+                  subtitle: items[i]['phone']!.isEmpty ? null : Text(items[i]['phone']!),
+                  trailing: const Icon(Icons.add_circle_outline),
+                  onTap: () => Navigator.pop(context, items[i]['id']),
+                ),
+              )),
+        ]),
+      )),
     );
-    if (chosen != null) await controller.addWorker(chosen);
+    if (chosen == null) return;
+    if (chosen == '__create__') {
+      await _createWorker();
+    } else {
+      try {
+        await controller.addWorker(chosen);
+        Get.snackbar('Worker added', 'The selected Party is now available in Attendance.');
+      } catch (error) {
+        Get.snackbar('Could not add worker', error.toString());
+      }
+    }
+  }
+
+  Future<void> _createWorker() async {
+    final name = TextEditingController();
+    final phone = TextEditingController();
+    final rate = TextEditingController();
+    final formKey = GlobalKey<FormState>();
+    String wageType = 'daily_wage';
+    final saved = await showModalBottomSheet<bool>(
+      context: Get.context!, showDragHandle: true, isScrollControlled: true, useSafeArea: true,
+      builder: (sheetContext) => StatefulBuilder(builder: (context, setState) => Padding(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        child: Form(
+          key: formKey,
+          child: SingleChildScrollView(child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('Create Worker', style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: name,
+                textCapitalization: TextCapitalization.words,
+                decoration: const InputDecoration(labelText: 'Worker name *', border: OutlineInputBorder()),
+                validator: (value) => value == null || value.trim().isEmpty ? 'Enter worker name' : null,
+              ),
+              const SizedBox(height: 12),
+              TextField(controller: phone, keyboardType: TextInputType.phone, decoration: const InputDecoration(labelText: 'Phone (optional)', border: OutlineInputBorder())),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                value: wageType,
+                decoration: const InputDecoration(labelText: 'Wage type', border: OutlineInputBorder()),
+                items: const [
+                  DropdownMenuItem(value: 'daily_wage', child: Text('Daily wage')),
+                  DropdownMenuItem(value: 'enter_wage_each_day', child: Text('Enter wage each day')),
+                  DropdownMenuItem(value: 'attendance_only', child: Text('Attendance only')),
+                  DropdownMenuItem(value: 'quantity_rate', child: Text('Quantity / rate')),
+                ],
+                onChanged: (value) => setState(() => wageType = value ?? wageType),
+              ),
+              if (wageType == 'daily_wage' || wageType == 'quantity_rate') ...[
+                const SizedBox(height: 12),
+                TextFormField(
+                  controller: rate,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(labelText: 'Default rate (Rs.)', border: OutlineInputBorder()),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) return null;
+                    final parsed = double.tryParse(value.trim());
+                    return parsed == null || parsed < 0 ? 'Enter a valid amount' : null;
+                  },
+                ),
+              ],
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                onPressed: () async {
+                  if (!formKey.currentState!.validate()) return;
+                  final parsedRate = double.tryParse(rate.text.trim());
+                  try {
+                    await controller.repository.createWorker(
+                      name: name.text,
+                      phone: phone.text,
+                      wageType: wageType,
+                      defaultRateMinor: parsedRate == null ? null : (parsedRate * 100).round(),
+                    );
+                    await controller.load();
+                    if (sheetContext.mounted) Navigator.pop(sheetContext, true);
+                  } catch (error) {
+                    Get.snackbar('Could not create worker', error.toString());
+                  }
+                },
+                icon: const Icon(Icons.save_outlined),
+                label: const Text('Create Worker'),
+              ),
+            ],
+          )),
+        ),
+      )),
+    );
+    name.dispose();
+    phone.dispose();
+    rate.dispose();
+    if (saved == true) Get.snackbar('Worker created', 'The new worker is ready for attendance.');
   }
 
   Future<void> _openMarkSheet(BuildContext context) async {
