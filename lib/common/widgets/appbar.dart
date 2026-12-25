@@ -38,7 +38,7 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showBackArrow
           ? IconButton(
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-              onPressed: leadingOnPressed ?? Get.back,
+              onPressed: leadingOnPressed ?? () => Get.back(),
               icon: const Icon(Iconsax.arrow_left),
             )
           : leadingIcon != null
