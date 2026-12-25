@@ -29,6 +29,7 @@ class USearchBar extends StatelessWidget {
       hintText: hintText,
       prefixIcon: const Icon(Iconsax.search_normal, size: 18),
       showClearButton: true,
+      onClear: onClear,
       onChanged: onChanged,
       onFieldSubmitted: onSubmitted,
       displaySize: displaySize,
