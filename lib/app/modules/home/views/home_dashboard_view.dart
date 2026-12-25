@@ -109,7 +109,7 @@ class HomeDashboardView extends GetView<HomeController> {
                     Expanded(
                       child: ReorderableListView(
                         buildDefaultDragHandles: false,
-                        onReorder: (oldIndex, newIndex) => setState(() {
+                        onReorderItem: (oldIndex, newIndex) => setState(() {
                           if (newIndex > oldIndex) newIndex -= 1;
                           final item = draft.removeAt(oldIndex);
                           draft.insert(newIndex, item);
@@ -180,7 +180,7 @@ class _DashboardFilters extends StatelessWidget {
     children: [
       Expanded(
         child: DropdownButtonFormField<String>(
-          value: controller.selectedSiteId.value,
+          initialValue: controller.selectedSiteId.value,
           isExpanded: true,
           decoration: InputDecoration(
             labelText: 'sites'.tr,
@@ -400,9 +400,9 @@ class _SiteCard extends StatelessWidget {
           Text(area == 'Area not set' ? 'area_not_set'.tr : area, style: Theme.of(context).textTheme.labelSmall),
           const SizedBox(height: 6),
           Row(children: [
-            Text('income'.tr + ': —', style: Theme.of(context).textTheme.labelSmall),
+            Text('${'income'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
             const SizedBox(width: 12),
-            Text('expense'.tr + ': —', style: Theme.of(context).textTheme.labelSmall),
+            Text('${'expense'.tr}: —', style: Theme.of(context).textTheme.labelSmall),
           ]),
         ])),
         const Icon(Icons.chevron_right),

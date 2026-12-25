@@ -1,3 +1,5 @@
+# KrishiKarobar - ERRORS_FIXED_STATUS.md
+
 # KrishiKarobar - Errors Fixed Status
 
 ## ✅ RESOLVED: AppDatabase Type Mismatch
