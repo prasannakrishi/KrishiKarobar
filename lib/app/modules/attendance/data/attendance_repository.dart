@@ -97,4 +97,73 @@ class AttendanceRepository {
     ''', variables: [Variable<String>(workspaceId)]).get();
     return rows.map((r) => {'id': r.read<String>('id'), 'name': r.read<String>('name'), 'phone': r.read<String>('phone')}).toList();
   }
+
+  Future<void> createWorker({
+    required String name,
+    String? phone,
+    required String wageType,
+    int? defaultRateMinor,
+  }) async {
+    final cleanName = name.trim();
+    if (cleanName.isEmpty) throw ArgumentError('Worker name is required.');
+    if (!['daily_wage', 'enter_wage_each_day', 'attendance_only', 'quantity_rate'].contains(wageType)) {
+      throw ArgumentError('Invalid wage type.');
+    }
+    final workspaceId = await _workspaceId();
+    final id = _uuid.v4();
+    final now = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    await db.transaction(() async {
+      await db.customStatement(
+        'INSERT INTO parties (id, workspace_id, name, phone, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [id, workspaceId, cleanName, phone?.trim().isEmpty == true ? null : phone?.trim(), now, now],
+      );
+      await db.customStatement(
+        "INSERT INTO party_roles (party_id, role) VALUES (?, 'Worker')",
+        [id],
+      );
+      await db.customStatement('''
+        INSERT INTO worker_settings (party_id, wage_type, default_rate_minor, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?)
+      ''', [id, wageType, defaultRateMinor, now, now]);
+    });
+  }
+
+  Future<List<AttendanceHistoryItem>> getHistory({int days = 90}) async {
+    final workspaceId = await _workspaceId();
+    final today = DateTime.now();
+    final start = DateTime(today.year, today.month, today.day)
+        .subtract(Duration(days: days - 1)).millisecondsSinceEpoch ~/ 1000;
+    final rows = await db.customSelect('''
+      SELECT ae.id, ae.party_id, p.name AS worker_name, ae.work_date,
+             ae.status, ae.note, ae.amount_minor, ae.wage_type
+      FROM attendance_entries ae
+      INNER JOIN parties p ON p.id = ae.party_id
+      WHERE ae.workspace_id = ? AND ae.work_date >= ? AND ae.deleted_at IS NULL
+      ORDER BY ae.work_date DESC, p.name COLLATE NOCASE
+    ''', variables: [Variable<String>(workspaceId), Variable<int>(start)]).get();
+    return rows.map((r) => AttendanceHistoryItem(
+      id: r.read<String>('id'),
+      partyId: r.read<String>('party_id'),
+      workerName: r.read<String>('worker_name'),
+      workDate: DateTime.fromMillisecondsSinceEpoch(r.read<int>('work_date') * 1000),
+      status: r.read<String>('status'),
+      note: r.readNullable<String>('note'),
+      amountMinor: r.read<int>('amount_minor'),
+      wageType: r.read<String>('wage_type'),
+    )).toList();
+  }
+
+}
+
+
+class AttendanceHistoryItem {
+  const AttendanceHistoryItem({
+    required this.id, required this.partyId, required this.workerName,
+    required this.workDate, required this.status, required this.note,
+    required this.amountMinor, required this.wageType,
+  });
+  final String id, partyId, workerName, status, wageType;
+  final DateTime workDate;
+  final String? note;
+  final int amountMinor;
 }
