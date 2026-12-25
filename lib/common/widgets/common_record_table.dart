@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'u_data_table.dart';
+import 'u_empty_state.dart';
+import 'u_loading.dart';
 
-/// Configuration for column headers in [CommonRecordTable].
 class TableColumnConfig {
   const TableColumnConfig({
     required this.title,
@@ -17,8 +18,6 @@ class TableColumnConfig {
   final bool sortable;
 }
 
-/// A reusable table header cell that supports displaying active filter indicators
-/// (blue filter icon + blue downward chevron) when [isFiltered] is true.
 class TableHeaderCell extends StatelessWidget {
   const TableHeaderCell({
     super.key,
@@ -35,44 +34,43 @@ class TableHeaderCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final textStyle = TextStyle(
-      fontWeight: FontWeight.bold,
-      fontSize: 12,
-      color: isFiltered ? Colors.blue.shade700 : const Color(0xFF1E293B),
-    );
-
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
-          child: Text(title, style: textStyle, overflow: TextOverflow.ellipsis),
+          child: Text(
+            title,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: isFiltered ? scheme.primary : scheme.onSurfaceVariant,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
         ),
         if (isFiltered) ...[
-          const SizedBox(width: 4),
-          Icon(Icons.filter_list, size: 14, color: Colors.blue.shade700),
-          const SizedBox(width: 2),
-          Icon(
-            Icons.keyboard_arrow_down,
-            size: 14,
-            color: Colors.blue.shade700,
-          ),
+          const SizedBox(width: 5),
+          Icon(Icons.filter_alt_rounded, size: 14, color: scheme.primary),
+          Icon(Icons.keyboard_arrow_down_rounded,
+              size: 15, color: scheme.primary),
         ],
       ],
     );
-
-    if (onTap != null) {
-      return InkWell(
-        onTap: onTap,
-        child: Align(alignment: alignment, child: content),
-      );
-    }
-
-    return Align(alignment: alignment, child: content);
+    final child = Align(alignment: alignment, child: content);
+    return onTap == null
+        ? child
+        : InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(8),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: child,
+            ),
+          );
   }
 }
 
-/// A unified, modular, configurable Record Table component used across all
-/// record view screens (Activities, Customers, Users, Vehicles, Services, Sync Records).
 class CommonRecordTable extends StatelessWidget {
   const CommonRecordTable({
     super.key,
@@ -98,33 +96,17 @@ class CommonRecordTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (isLoading && rowValues.isEmpty) {
-      return const Center(child: CircularProgressIndicator());
-    }
-
-    if (rowValues.isEmpty) {
-      return Center(
-        child: Container(
-          width: double.infinity,
-          margin: const EdgeInsets.all(12),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: Text(
-            emptyMessage,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 13,
-              color: Color(0xFF64748B),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
+      return const Padding(
+        padding: EdgeInsets.all(24),
+        child: ULoading(),
       );
     }
-
+    if (rowValues.isEmpty) {
+      return UEmptyState(
+        title: emptyMessage,
+        icon: Icons.table_rows_rounded,
+      );
+    }
     return uDataTable(
       columns: columns,
       rowValues: rowValues,
