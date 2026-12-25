@@ -147,11 +147,11 @@ class _UDataTableWidgetState extends State<UDataTableWidget> {
                   final selected = widget.selectedIndex == rowIndex;
                   return DataRow(
                     selected: selected,
-                    onSelectChanged: (v) {
-                      if (widget.onRowSelect != null) {
-                        widget.onRowSelect!(selected ? null : rowIndex);
-                      }
-                    },
+                    onSelectChanged: widget.onRowSelect == null
+                        ? null
+                        : (selectedValue) {
+                            widget.onRowSelect!(selected ? null : rowIndex);
+                          },
                     cells: widget.rowValues[rowIndex]
                         .map(
                           (cellWidget) => DataCell(
@@ -184,27 +184,40 @@ class _UDataTableWidgetState extends State<UDataTableWidget> {
           ),
         );
 
-        if (constraints.hasBoundedHeight) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              header,
-              Expanded(child: bodyContent),
-            ],
-          );
-        } else {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              header,
+        final scheme = Theme.of(context).colorScheme;
+        final tableTheme = DataTableThemeData(
+          headingRowColor: WidgetStatePropertyAll(
+            scheme.surfaceContainerHighest.withValues(alpha: 0.72),
+          ),
+          dataRowColor: WidgetStateProperty.resolveWith(
+            (states) => states.contains(WidgetState.selected)
+                ? scheme.secondaryContainer.withValues(alpha: 0.55)
+                : scheme.surface,
+          ),
+          dividerThickness: 0.6,
+          headingTextStyle: Theme.of(context).textTheme.labelMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: scheme.onSurfaceVariant,
+          ),
+          dataTextStyle: Theme.of(context).textTheme.bodySmall,
+        );
+
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            header,
+            if (constraints.hasBoundedHeight)
+              Expanded(child: bodyContent)
+            else
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 260),
+                constraints: const BoxConstraints(maxHeight: 320),
                 child: bodyContent,
               ),
-            ],
-          );
-        }
+          ],
+        );
+
+        return DataTableTheme(data: tableTheme, child: content);
       },
     );
   }
@@ -219,8 +232,7 @@ class MarqueeWidget extends StatefulWidget {
   State<MarqueeWidget> createState() => _MarqueeWidgetState();
 }
 
-class _MarqueeWidgetState extends State<MarqueeWidget>
-    with SingleTickerProviderStateMixin {
+class _MarqueeWidgetState extends State<MarqueeWidget> {
   late ScrollController _scrollController;
   bool _isScrolling = false;
 
