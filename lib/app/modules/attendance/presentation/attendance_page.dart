@@ -13,17 +13,49 @@ class AttendancePage extends GetView<AttendanceController> {
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         child: Row(children: [
-          Expanded(child: OutlinedButton.icon(
-            onPressed: () async {
-              final picked = await showDatePicker(context: context, initialDate: controller.selectedDate.value, firstDate: DateTime(2000), lastDate: DateTime.now().add(const Duration(days: 3650)));
-              if (picked != null) controller.changeDate(picked);
-            },
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: Text(_date(controller.selectedDate.value)),
+          Expanded(child: Container(
+            decoration: BoxDecoration(
+              border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(children: [
+              IconButton(
+                tooltip: 'Previous day',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => controller.changeDate(controller.selectedDate.value.subtract(const Duration(days: 1))),
+                icon: const Icon(Icons.chevron_left),
+              ),
+              Expanded(child: InkWell(
+                borderRadius: BorderRadius.circular(10),
+                onTap: () async {
+                  final today = DateTime.now();
+                  final picked = await showDatePicker(
+                    context: context,
+                    initialDate: controller.selectedDate.value,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(today.year, today.month, today.day),
+                  );
+                  if (picked != null) controller.changeDate(picked);
+                },
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    const Icon(Icons.calendar_month_outlined, size: 19),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(_dateLabel(controller.selectedDate.value), textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600))),
+                  ]),
+                ),
+              )),
+              IconButton(
+                tooltip: 'Next day',
+                visualDensity: VisualDensity.compact,
+                onPressed: _isTodayOrFuture(controller.selectedDate.value)
+                    ? null
+                    : () => controller.changeDate(controller.selectedDate.value.add(const Duration(days: 1))),
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ]),
           )),
-          const SizedBox(width: 8),
-          IconButton(tooltip: 'Previous day', onPressed: () => controller.changeDate(controller.selectedDate.value.subtract(const Duration(days: 1))), icon: const Icon(Icons.chevron_left)),
-          IconButton(tooltip: 'Next day', onPressed: () => controller.changeDate(controller.selectedDate.value.add(const Duration(days: 1))), icon: const Icon(Icons.chevron_right)),
         ]),
       ),
       Padding(
@@ -137,7 +169,21 @@ class AttendancePage extends GetView<AttendanceController> {
     note.dispose();
   }
 
-  static String _date(DateTime date) => '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  static bool _isTodayOrFuture(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selected = DateTime(date.year, date.month, date.day);
+    return !selected.isBefore(today);
+  }
+
+  static String _dateLabel(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final selected = DateTime(date.year, date.month, date.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final prefix = selected == today ? 'Today • ' : selected == yesterday ? 'Yesterday • ' : '';
+    return '$prefix${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+  }
 }
 
 class _Metric extends StatelessWidget {
