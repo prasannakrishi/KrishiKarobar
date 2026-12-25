@@ -43,6 +43,7 @@ class AttendanceController extends GetxController {
       partyIds: selectedIds.toList(), date: date ?? selectedDate.value,
       status: status, note: note,
     );
+    selectedDate.value = DateTime((date ?? selectedDate.value).year, (date ?? selectedDate.value).month, (date ?? selectedDate.value).day);
     clearSelection();
     await load();
   }
