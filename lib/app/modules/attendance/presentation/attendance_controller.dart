@@ -25,7 +25,11 @@ class AttendanceController extends GetxController {
   }
 
   Future<void> changeDate(DateTime date) async {
-    selectedDate.value = DateTime(date.year, date.month, date.day);
+    final selected = DateTime(date.year, date.month, date.day);
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    if (selected.isAfter(today)) return;
+    selectedDate.value = selected;
     clearSelection();
     await load();
   }
