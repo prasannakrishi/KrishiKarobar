@@ -42,8 +42,9 @@ class UButton extends StatelessWidget {
   Widget _buildButton(BuildContext context, UDisplaySize size) {
     final scheme = Theme.of(context).colorScheme;
     final foreground = switch (style) {
-      UButtonStyle.primary || UButtonStyle.danger => scheme.onPrimary,
-      UButtonStyle.secondary => scheme.primary,
+      UButtonStyle.primary => scheme.onPrimary,
+      UButtonStyle.danger => scheme.onError,
+      UButtonStyle.secondary => scheme.onSecondaryContainer,
       UButtonStyle.outline || UButtonStyle.text => scheme.primary,
     };
     final background = switch (style) {
