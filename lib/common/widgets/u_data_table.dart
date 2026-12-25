@@ -21,6 +21,7 @@ Widget uDataTable({
   return UDataTableWidget(
     columns: columns,
     rowValues: rowValues,
+    selectedIndex: selectedIndex,
     onRowSelect: onRowSelect,
     onRowLongPress: onRowLongPress,
     onRowSecondaryTap: onRowSecondaryTap,
