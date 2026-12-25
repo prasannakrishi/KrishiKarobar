@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../../utils/helper/nepali_date_time.dart';
 import '../data/attendance_repository.dart';
 import 'attendance_controller.dart';
 
@@ -29,7 +30,7 @@ class AttendancePage extends GetView<AttendanceController> {
                 borderRadius: BorderRadius.circular(10),
                 onTap: () async {
                   final today = DateTime.now();
-                  final picked = await showDatePicker(
+                  final picked = await pickNepaliDate(
                     context: context,
                     initialDate: controller.selectedDate.value,
                     firstDate: DateTime(2000),
@@ -144,7 +145,7 @@ class AttendancePage extends GetView<AttendanceController> {
           Text('${ids.length} worker${ids.length == 1 ? '' : 's'} selected'),
           const SizedBox(height: 18),
           ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.calendar_today_outlined), title: const Text('Attendance Date'), subtitle: Text(_dateLabel(date)), trailing: const Icon(Icons.chevron_right), onTap: () async {
-            final picked = await showDatePicker(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
+            final picked = await pickNepaliDate(context: context, initialDate: date, firstDate: DateTime(2000), lastDate: DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day));
             if (picked != null) setState(() => date = picked);
           }),
           const SizedBox(height: 8),
@@ -181,8 +182,12 @@ class AttendancePage extends GetView<AttendanceController> {
     final today = DateTime(now.year, now.month, now.day);
     final selected = DateTime(date.year, date.month, date.day);
     final yesterday = today.subtract(const Duration(days: 1));
-    final prefix = selected == today ? 'Today • ' : selected == yesterday ? 'Yesterday • ' : '';
-    return '$prefix${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
+    final prefix = selected == today
+        ? 'Today • '
+        : selected == yesterday
+            ? 'Yesterday • '
+            : '';
+    return '$prefix${formatNepaliDate(date, pattern: 'yyyy MMMM dd')}';
   }
 }
 
