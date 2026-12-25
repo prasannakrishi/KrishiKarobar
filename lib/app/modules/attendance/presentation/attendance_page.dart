@@ -74,7 +74,7 @@ class AttendancePage extends GetView<AttendanceController> {
       Expanded(child: controller.loading.value
         ? const Center(child: CircularProgressIndicator())
         : workers.isEmpty
-          ? _EmptyState(onAdd: _showAddWorker)
+          ? const _EmptyState()
           : RefreshIndicator(onRefresh: controller.load, child: ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
               itemCount: workers.length,
