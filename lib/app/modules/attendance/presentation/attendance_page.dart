@@ -54,11 +54,11 @@ class AttendancePage extends GetView<AttendanceController> {
                 onLongPress: () => controller.toggleSelection(workers[index].id),
                 onTap: () {
                   if (controller.selectionMode.value) controller.toggleSelection(workers[index].id);
-                  else {
-                    controller.selectedIds.assignAll([workers[index].id]);
-                    controller.selectionMode.value = true;
-                    _openMarkSheet(context);
-                  }
+                },
+                onMark: () {
+                  controller.selectedIds.assignAll([workers[index].id]);
+                  controller.selectionMode.value = true;
+                  _openMarkSheet(context);
                 },
               ),
             ))),
@@ -147,19 +147,28 @@ class _Metric extends StatelessWidget {
   Widget build(BuildContext context) => Column(children: [Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)), Text(label, style: Theme.of(context).textTheme.bodySmall)]);
 }
 
-class _WorkerTile extends StatelessWidget {
-  const _WorkerTile({required this.worker, required this.selected, required this.selectionMode, required this.onTap, required this.onLongPress});
+class _WorkerTile extends StatefulWidget {
+  const _WorkerTile({required this.worker, required this.selected, required this.selectionMode, required this.onTap, required this.onLongPress, required this.onMark});
   final AttendanceWorker worker;
   final bool selected, selectionMode;
-  final VoidCallback onTap, onLongPress;
+  final VoidCallback onTap, onLongPress, onMark;
+  @override
+  State<_WorkerTile> createState() => _WorkerTileState();
+}
+
+class _WorkerTileState extends State<_WorkerTile> {
+  bool expanded = false;
   @override
   Widget build(BuildContext context) {
+    final worker = widget.worker;
+    final selected = widget.selected;
+    final selectionMode = widget.selectionMode;
     final status = worker.status;
     final label = status == 'present' ? 'Present' : status == 'half_day' ? 'Half Day' : status == 'absent' ? 'Absent' : 'Not marked';
     final color = status == 'present' ? Colors.green : status == 'half_day' ? Colors.orange : status == 'absent' ? Theme.of(context).colorScheme.error : Theme.of(context).colorScheme.outline;
     final wage = worker.wageType.replaceAll('_', ' ');
     return Material(color: selected ? Theme.of(context).colorScheme.primaryContainer.withOpacity(.45) : Colors.transparent, child: InkWell(
-      onTap: onTap, onLongPress: onLongPress,
+      onTap: () { if (selectionMode) widget.onTap(); else setState(() => expanded = !expanded); }, onLongPress: widget.onLongPress,
       child: Padding(padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6), child: Row(children: [
         if (selectionMode) Padding(padding: const EdgeInsets.only(right: 10), child: Icon(selected ? Icons.check_circle : Icons.circle_outlined, color: selected ? Theme.of(context).colorScheme.primary : null)),
         CircleAvatar(radius: 19, child: Text(worker.name.isEmpty ? '?' : worker.name[0].toUpperCase())),
@@ -171,8 +180,17 @@ class _WorkerTile extends StatelessWidget {
         ])),
         Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5), decoration: BoxDecoration(color: color.withOpacity(.12), borderRadius: BorderRadius.circular(20)), child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w600))),
         const SizedBox(width: 4),
-        const Icon(Icons.expand_more, size: 20),
+        Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 20),
       ])),
+        if (expanded) Padding(
+          padding: const EdgeInsets.fromLTRB(58, 0, 8, 12),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            if ((worker.phone ?? '').isNotEmpty) Text('Phone: ${worker.phone}'),
+            Text('Wage configuration: ${wage[0].toUpperCase()}${wage.substring(1)}'),
+            if (worker.defaultRateMinor != null) Text('Default rate: Rs. ${(worker.defaultRateMinor! / 100).toStringAsFixed(2)}'),
+            Align(alignment: Alignment.centerRight, child: TextButton.icon(onPressed: widget.onMark, icon: const Icon(Icons.edit_calendar_outlined), label: const Text('Mark this worker'))),
+          ]),
+        ),
     ));
   }
 }
