@@ -69,7 +69,7 @@ class UPopupForm {
               curve: Curves.easeOut,
               padding: EdgeInsets.only(bottom: bottomInset),
               child: SizedBox(
-                height: availableHeight.clamp(0.0, maxHeight),
+                height: availableHeight.clamp(0.0, maxHeight).toDouble(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
