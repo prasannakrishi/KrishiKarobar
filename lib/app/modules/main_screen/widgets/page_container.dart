@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:krishikarobar/app/modules/records/presentation/pages/records_page.dart';
+import 'package:krishikarobar/app/modules/attendance/presentation/attendance_page.dart';
 
 import '../../home/views/home_dashboard_view.dart';
 import '../../parties/presentation/parties_page.dart';
@@ -19,6 +20,7 @@ class PageContainer extends StatelessWidget {
     if (pageId == 'sites') return const MySitesPage();
     if (pageId == 'records') return const RecordsPage();
     if (pageId == 'parties') return const PartiesPage();
+    if (pageId == 'attendance') return const AttendancePage();
 
     final item = MainNavigationConstants.itemById(pageId);
     return SafeArea(
