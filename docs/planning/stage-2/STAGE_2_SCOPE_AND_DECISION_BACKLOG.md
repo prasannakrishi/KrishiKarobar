@@ -100,8 +100,11 @@ For each, define purpose, key workflows, information architecture, filters, acti
 ## 7. Shared design system and customization
 
 Discuss and lock:
-- Shared widgets and component library.
+- Shared widgets and component library; see [COMMON_UI_FOUNDATION_SPEC.md](COMMON_UI_FOUNDATION_SPEC.md).
 - Reusable form fields, validation, selectors and multi-select controls.
+- Common popup presentation modes: center dialog, bottom-to-top modal bottom sheet and expandable/full-height bottom sheet.
+- Shared page templates, app bar/navigation components and a single `lib/common/common.dart` public import barrel.
+- Common Select Contact page: device contacts permission, searchable contacts, phone-number choice, selected-contact return to the calling form, and Call action that opens the native dialer.
 - Custom fields: supported field types, scope, validation, visibility and data compatibility.
 - Typography: font family, size scale, weights and text hierarchy.
 - Theme: light/dark/system modes, color palettes and user theme controls.
@@ -135,7 +138,7 @@ Expected planning artifacts:
 - Reporting screen specification.
 - Sites / Farms screen specification.
 - More screen/module catalogue specification.
-- Shared widgets and form component specification.
+- Shared widgets and form component specification, including the common Select Contact page and `common.dart` barrel.
 - Custom fields and customization architecture decision.
 - Typography, theme and layout customization specification.
 - Updated decision log and Stage 2 implementation sequence.
