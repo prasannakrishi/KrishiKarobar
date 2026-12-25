@@ -3,17 +3,19 @@ import 'package:flutter/material.dart';
 class ULoading extends StatelessWidget {
   const ULoading({
     super.key,
-    this.size = 24.0,
-    this.color = const Color(0xFF1B5E20),
+    this.size = 24,
+    this.color,
     this.message,
   });
 
   final double size;
-  final Color color;
+  final Color? color;
   final String? message;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final indicatorColor = color ?? theme.colorScheme.primary;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -21,20 +23,17 @@ class ULoading extends StatelessWidget {
           SizedBox(
             width: size,
             height: size,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              valueColor: AlwaysStoppedAnimation<Color>(color),
+            child: CircularProgressIndicator.adaptive(
+              strokeWidth: 2.4,
+              valueColor: AlwaysStoppedAnimation<Color>(indicatorColor),
             ),
           ),
           if (message != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Text(
               message!,
-              style: TextStyle(
-                fontSize: 12,
-                color: Colors.grey.shade600,
-                fontWeight: FontWeight.w500,
-              ),
+              textAlign: TextAlign.center,
+              style: theme.textTheme.bodySmall,
             ),
           ],
         ],
