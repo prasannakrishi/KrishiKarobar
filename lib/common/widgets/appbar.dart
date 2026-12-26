@@ -10,6 +10,7 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
     super.key,
     this.title,
     this.titleWidget,
+    this.subtitle,
     this.showBackArrow = false,
     this.showUserName = true,
     this.leadingIcon,
@@ -19,6 +20,7 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   final String? title;
   final Widget? titleWidget;
+  final String? subtitle;
   final bool showBackArrow;
   final bool showUserName;
   final IconData? leadingIcon;
@@ -42,11 +44,8 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
               icon: const Icon(Iconsax.arrow_left),
             )
           : leadingIcon != null
-              ? IconButton(
-                  onPressed: leadingOnPressed,
-                  icon: Icon(leadingIcon),
-                )
-              : null,
+          ? IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
+          : null,
       title: DefaultTextStyle(
         style: theme.textTheme.titleLarge ?? const TextStyle(),
         maxLines: 1,
