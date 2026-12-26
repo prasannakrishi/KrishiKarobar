@@ -39,64 +39,75 @@ class UDateField extends StatefulWidget {
 }
 
 class _UDateFieldState extends State<UDateField> {
-  late TextEditingController _effectiveController;
+  late TextEditingController _controller;
   DateTime? _date;
 
   @override
   void initState() {
     super.initState();
-    _effectiveController = widget.controller ?? TextEditingController();
+    _controller = widget.controller ?? TextEditingController();
     _date = widget.selectedDate;
-
-    if (_date != null) {
-      _effectiveController.text = formatNepaliDate(_date!);
-    }
+    if (_date != null) _syncText();
   }
 
   @override
   void didUpdateWidget(covariant UDateField oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.selectedDate != oldWidget.selectedDate) {
-      _date = widget.selectedDate;
-      if (_date != null) {
-        _effectiveController.text = formatNepaliDate(_date!);
+    final controllerChanged = oldWidget.controller != widget.controller;
+    final dateChanged = widget.selectedDate != oldWidget.selectedDate;
+
+    if (controllerChanged) {
+      if (oldWidget.controller == null) _controller.dispose();
+      _controller = widget.controller ?? TextEditingController();
+    }
+    if (dateChanged) _date = widget.selectedDate;
+    if (dateChanged || (controllerChanged && _date != null)) {
+      if (_date == null) {
+        _controller.clear();
       } else {
-        _effectiveController.clear();
+        _syncText();
       }
     }
   }
 
+  void _syncText() {
+    _controller.text = formatNepaliDate(_date!);
+  }
+
   @override
   void dispose() {
-    if (widget.controller == null) {
-      _effectiveController.dispose();
-    }
+    if (widget.controller == null) _controller.dispose();
     super.dispose();
   }
 
   Future<void> _pickDate() async {
     if (!widget.enabled) return;
-
     final picked = await pickNepaliDate(
       context: context,
       initialDate: _date ?? DateTime.now(),
       firstDate: widget.firstDate ?? DateTime(2020),
       lastDate: widget.lastDate ?? DateTime(2050),
     );
+    if (!mounted || picked == null) return;
+    setState(() {
+      _date = picked;
+      _syncText();
+    });
+    widget.onDateSelected?.call(picked);
+  }
 
-    if (picked != null) {
-      setState(() {
-        _date = picked;
-        _effectiveController.text = formatNepaliDate(picked);
-      });
-      widget.onDateSelected?.call(picked);
-    }
+  void _clearDate() {
+    setState(() {
+      _date = null;
+      _controller.clear();
+    });
+    widget.onDateSelected?.call(null);
   }
 
   @override
   Widget build(BuildContext context) {
     return UTextField(
-      controller: _effectiveController,
+      controller: _controller,
       labelText: widget.labelText,
       hintText: widget.hintText,
       required: widget.required,
@@ -105,16 +116,14 @@ class _UDateFieldState extends State<UDateField> {
       validator: widget.validator,
       onTap: _pickDate,
       displaySize: widget.displaySize,
-      prefixIcon: const Icon(Icons.calendar_today, size: 18),
-      showClearButton: widget.allowClear && _date != null,
-      onChanged: (val) {
-        if (val.isEmpty) {
-          setState(() {
-            _date = null;
-          });
-          widget.onDateSelected?.call(null);
-        }
-      },
+      prefixIcon: const Icon(Icons.calendar_month_rounded, size: 20),
+      suffixIcon: widget.allowClear && _date != null
+          ? IconButton(
+              tooltip: 'Clear date',
+              onPressed: widget.enabled ? _clearDate : null,
+              icon: const Icon(Icons.close_rounded),
+            )
+          : null,
     );
   }
 }

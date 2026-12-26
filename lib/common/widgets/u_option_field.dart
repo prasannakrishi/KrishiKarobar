@@ -4,13 +4,15 @@ import 'package:get/get.dart';
 import 'u_display_size.dart';
 
 class UOption<T> {
+  const UOption({required this.value, required this.label, this.subtitle});
+
   final T value;
   final String label;
   final String? subtitle;
-
-  const UOption({required this.value, required this.label, this.subtitle});
 }
 
+/// Theme-consistent single/multi selector. Searchable and multi-select choices
+/// use a bottom-up modal sheet so the interaction is consistent on phones.
 class UOptionField<T> extends StatefulWidget {
   const UOptionField({
     super.key,
@@ -57,421 +59,312 @@ class _UOptionFieldState<T> extends State<UOptionField<T>> {
   void initState() {
     super.initState();
     _singleValue = widget.value;
-    _multiValues = widget.selectedValues != null
-        ? List<T>.from(widget.selectedValues!)
-        : <T>[];
+    _multiValues = List<T>.from(widget.selectedValues ?? const []);
   }
 
   @override
   void didUpdateWidget(covariant UOptionField<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.value != oldWidget.value) {
-      _singleValue = widget.value;
-    }
-    if (widget.selectedValues != oldWidget.selectedValues &&
-        widget.selectedValues != null) {
-      _multiValues = List<T>.from(widget.selectedValues!);
-    }
-  }
-
-  void _openOptionPicker(BuildContext context, UDisplaySize size) {
-    if (!widget.enabled) return;
-
-    if (widget.multiOption) {
-      _openMultiSelectDialog(context, size);
-    } else if (widget.searchable) {
-      _openSearchableSingleDialog(context, size);
-    }
-  }
-
-  void _openMultiSelectDialog(BuildContext context, UDisplaySize size) {
-    final tempSelected = List<T>.from(_multiValues);
-    String searchQuery = '';
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final filteredOptions =
-                widget.searchable && searchQuery.trim().isNotEmpty
-                ? widget.options
-                      .where(
-                        (o) => o.label.toLowerCase().contains(
-                          searchQuery.trim().toLowerCase(),
-                        ),
-                      )
-                      .toList()
-                : widget.options;
-
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-              title: Text(
-                widget.labelText ?? 'Select Options',
-                style: TextStyle(
-                  fontSize: size.fontSize + 2,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.searchable) ...[
-                      TextField(
-                        style: TextStyle(fontSize: size.fontSize),
-                        decoration: InputDecoration(
-                          hintText: 'Search...',
-                          prefixIcon: Icon(Icons.search, size: size.iconSize),
-                          isDense: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              size.borderRadius,
-                            ),
-                          ),
-                        ),
-                        onChanged: (val) {
-                          setDialogState(() {
-                            searchQuery = val;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 10),
-                    ],
-                    Flexible(
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: filteredOptions.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final opt = filteredOptions[index];
-                          final isSelected = tempSelected.contains(opt.value);
-
-                          return CheckboxListTile(
-                            dense: true,
-                            value: isSelected,
-                            title: Text(
-                              opt.label,
-                              style: TextStyle(fontSize: size.fontSize),
-                              maxLines: widget.multiLineOption ? null : 2,
-                              overflow: widget.multiLineOption
-                                  ? null
-                                  : TextOverflow.ellipsis,
-                            ),
-                            subtitle: opt.subtitle != null
-                                ? Text(
-                                    opt.subtitle!,
-                                    style: TextStyle(
-                                      fontSize: size.labelSize,
-                                      color: Colors.grey,
-                                    ),
-                                  )
-                                : null,
-                            onChanged: (checked) {
-                              setDialogState(() {
-                                if (checked == true) {
-                                  tempSelected.add(opt.value);
-                                } else {
-                                  tempSelected.remove(opt.value);
-                                }
-                              });
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-                ElevatedButton(
-                  onPressed: () {
-                    setState(() {
-                      _multiValues = tempSelected;
-                    });
-                    widget.onMultiChanged?.call(_multiValues);
-                    Navigator.pop(context);
-                  },
-                  child: const Text('Apply'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  void _openSearchableSingleDialog(BuildContext context, UDisplaySize size) {
-    String searchQuery = '';
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setDialogState) {
-            final filteredOptions = searchQuery.trim().isNotEmpty
-                ? widget.options
-                      .where(
-                        (o) => o.label.toLowerCase().contains(
-                          searchQuery.trim().toLowerCase(),
-                        ),
-                      )
-                      .toList()
-                : widget.options;
-
-            return AlertDialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-              title: Text(
-                widget.labelText ?? 'Select Option',
-                style: TextStyle(
-                  fontSize: size.fontSize + 2,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              contentPadding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
-              content: SizedBox(
-                width: double.maxFinite,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      style: TextStyle(fontSize: size.fontSize),
-                      decoration: InputDecoration(
-                        hintText: 'Search...',
-                        prefixIcon: Icon(Icons.search, size: size.iconSize),
-                        isDense: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            size.borderRadius,
-                          ),
-                        ),
-                      ),
-                      onChanged: (val) {
-                        setDialogState(() {
-                          searchQuery = val;
-                        });
-                      },
-                    ),
-                    const SizedBox(height: 10),
-                    Flexible(
-                      child: ListView.separated(
-                        shrinkWrap: true,
-                        itemCount: filteredOptions.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          final opt = filteredOptions[index];
-                          final isSelected = _singleValue == opt.value;
-
-                          return ListTile(
-                            dense: true,
-                            selected: isSelected,
-                            title: Text(
-                              opt.label,
-                              style: TextStyle(
-                                fontSize: size.fontSize,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.normal,
-                              ),
-                              maxLines: widget.multiLineOption ? null : 2,
-                              overflow: widget.multiLineOption
-                                  ? null
-                                  : TextOverflow.ellipsis,
-                            ),
-                            subtitle: opt.subtitle != null
-                                ? Text(
-                                    opt.subtitle!,
-                                    style: TextStyle(
-                                      fontSize: size.labelSize,
-                                      color: Colors.grey,
-                                    ),
-                                  )
-                                : null,
-                            trailing: isSelected
-                                ? Icon(
-                                    Icons.check,
-                                    color: Theme.of(context).primaryColor,
-                                    size: size.iconSize,
-                                  )
-                                : null,
-                            onTap: () {
-                              setState(() {
-                                _singleValue = opt.value;
-                              });
-                              widget.onChanged?.call(_singleValue);
-                              Navigator.pop(context);
-                            },
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Cancel'),
-                ),
-              ],
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String get _displayDisplayText {
-    if (widget.multiOption) {
-      if (_multiValues.isEmpty) return widget.hintText;
-      final selectedLabels = widget.options
-          .where((o) => _multiValues.contains(o.value))
-          .map((o) => o.label)
-          .join(', ');
-      return selectedLabels.isNotEmpty ? selectedLabels : widget.hintText;
-    } else {
-      if (_singleValue == null) return widget.hintText;
-      final found = widget.options.firstWhereOrNull(
-        (o) => o.value == _singleValue,
-      );
-      return found?.label ?? widget.hintText;
+    if (widget.value != oldWidget.value) _singleValue = widget.value;
+    if (widget.selectedValues != oldWidget.selectedValues) {
+      _multiValues = List<T>.from(widget.selectedValues ?? const []);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final size = widget.displaySize ??
-          UDisplaySizeController.instance.displaySize.value;
-
-      final labelWidget = widget.labelText != null
-          ? Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  widget.labelText!,
-                  style: TextStyle(fontSize: size.labelSize),
-                ),
-                if (widget.required)
-                  const Text(
-                    ' *',
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-              ],
-            )
-          : null;
-
-      // If non-multi and non-searchable, standard DropdownButtonFormField
-      if (!widget.multiOption && !widget.searchable) {
-        return SizedBox(
-          height: size.fieldHeight,
-          child: DropdownButtonFormField<T>(
-            initialValue: _singleValue,
-            isExpanded: true,
-            decoration: InputDecoration(
-              label: labelWidget,
-              hintText: widget.hintText,
-              contentPadding: size.fieldPadding,
-              isDense: true,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-                borderSide: BorderSide(color: Colors.grey.shade300),
-              ),
-            ),
-            items: widget.options.map((opt) {
-              return DropdownMenuItem<T>(
-                value: opt.value,
-                child: Text(
-                  opt.label,
-                  style: TextStyle(fontSize: size.fontSize),
-                  maxLines: widget.multiLineOption ? null : 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              );
-            }).toList(),
-            onChanged: widget.enabled
-                ? (val) {
-                    setState(() => _singleValue = val);
-                    widget.onChanged?.call(val);
-                  }
-                : null,
-            validator: (val) => widget.validator?.call(val),
-          ),
-        );
-      }
-
-      // Dialog or picker based for multi-option or searchable options
-      return SizedBox(
-        height: size.fieldHeight,
-        child: FormField<dynamic>(
-          validator: widget.validator,
-          builder: (fieldState) {
-            final isHasError = fieldState.hasError;
-
-            return InkWell(
-              onTap: widget.enabled
-                  ? () => _openOptionPicker(context, size)
-                  : null,
-              borderRadius: BorderRadius.circular(size.borderRadius),
-              child: InputDecorator(
-                decoration: InputDecoration(
-                  label: labelWidget,
-                  hintText: widget.hintText,
-                  contentPadding: size.fieldPadding,
-                  isDense: true,
-                  errorText: fieldState.errorText,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(size.borderRadius),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(size.borderRadius),
-                    borderSide: BorderSide(
-                      color: isHasError ? Colors.red : Colors.grey.shade300,
-                    ),
-                  ),
-                  suffixIcon: Icon(
-                    widget.multiOption
-                        ? Icons.filter_list
-                        : Icons.arrow_drop_down,
-                    size: size.iconSize,
-                  ),
-                ),
-                child: Text(
-                  _displayDisplayText,
-                  style: TextStyle(
-                    fontSize: size.fontSize,
-                    color: (_multiOptionHasValue || _singleValue != null)
-                        ? Colors.black87
-                        : Colors.grey.shade500,
-                  ),
-                  maxLines: widget.multiLineOption ? null : 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-            );
-          },
-        ),
-      );
-    });
+    if (widget.displaySize case final size?) return _build(context, size);
+    return Obx(
+      () => _build(
+        context,
+        UDisplaySizeController.instance.displaySize.value,
+      ),
+    );
   }
 
-  bool get _multiOptionHasValue =>
-      widget.multiOption && _multiValues.isNotEmpty;
+  Widget _build(BuildContext context, UDisplaySize size) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final label = widget.labelText == null
+        ? null
+        : Text.rich(
+            TextSpan(
+              text: widget.labelText!,
+              children: widget.required
+                  ? [
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(
+                          color: scheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ]
+                  : const [],
+            ),
+            style: theme.textTheme.labelMedium,
+          );
+
+    if (!widget.multiOption && !widget.searchable) {
+      return DropdownButtonFormField<T>(
+        initialValue: _singleValue,
+        isExpanded: true,
+        hint: Text(widget.hintText, overflow: TextOverflow.ellipsis),
+        decoration: _decoration(context, size, label),
+        items: widget.options
+            .map(
+              (option) => DropdownMenuItem<T>(
+                value: option.value,
+                child: Text(
+                  option.label,
+                  maxLines: widget.multiLineOption ? null : 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            )
+            .toList(),
+        onChanged: widget.enabled
+            ? (value) {
+                setState(() => _singleValue = value);
+                widget.onChanged?.call(value);
+              }
+            : null,
+        validator: (value) => widget.validator?.call(value),
+      );
+    }
+
+    final hasValue = widget.multiOption
+        ? _multiValues.isNotEmpty
+        : _singleValue != null;
+    return FormField<dynamic>(
+      initialValue: hasValue ? true : null,
+      validator: (_) => widget.validator?.call(
+        widget.multiOption ? _multiValues : _singleValue,
+      ),
+      builder: (fieldState) => InkWell(
+        onTap: widget.enabled
+            ? () async {
+                await _openPicker(context, size);
+                fieldState.didChange(
+                  widget.multiOption
+                      ? _multiValues.isNotEmpty
+                      : _singleValue != null,
+                );
+              }
+            : null,
+        borderRadius: BorderRadius.circular(size.borderRadius + 6),
+        child: InputDecorator(
+          decoration: _decoration(
+            context,
+            size,
+            label,
+            errorText: fieldState.errorText,
+          ).copyWith(
+            suffixIcon: Icon(
+              widget.multiOption
+                  ? Icons.tune_rounded
+                  : Icons.keyboard_arrow_down_rounded,
+            ),
+          ),
+          child: Text(
+            _displayText,
+            maxLines: widget.multiLineOption ? 3 : 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: hasValue
+                  ? scheme.onSurface
+                  : scheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _decoration(
+    BuildContext context,
+    UDisplaySize size,
+    Widget? label, {
+    String? errorText,
+  }) {
+    final scheme = Theme.of(context).colorScheme;
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(size.borderRadius + 6),
+      borderSide: BorderSide(color: scheme.outlineVariant),
+    );
+    return InputDecoration(
+      label: label,
+      hintText: widget.hintText,
+      errorText: errorText,
+      isDense: true,
+      filled: true,
+      fillColor: scheme.surfaceContainerLowest.withValues(alpha: 0.82),
+      contentPadding: size.fieldPadding,
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(color: scheme.primary, width: 1.5),
+      ),
+    );
+  }
+
+  String get _displayText {
+    if (widget.multiOption) {
+      if (_multiValues.isEmpty) return widget.hintText;
+      final labels = widget.options
+          .where((option) => _multiValues.contains(option.value))
+          .map((option) => option.label)
+          .toList();
+      return labels.isEmpty ? widget.hintText : labels.join(', ');
+    }
+    final match = widget.options.firstWhereOrNull(
+      (option) => option.value == _singleValue,
+    );
+    return match?.label ?? widget.hintText;
+  }
+
+  Future<void> _openPicker(BuildContext context, UDisplaySize size) async {
+    final isMulti = widget.multiOption;
+    final selected = List<T>.from(_multiValues);
+    var selectedSingle = _singleValue;
+    var query = '';
+    final searchController = TextEditingController();
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      showDragHandle: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (context, setSheetState) {
+          final filtered = widget.options.where((option) {
+            if (!widget.searchable || query.trim().isEmpty) return true;
+            final term = query.trim().toLowerCase();
+            return option.label.toLowerCase().contains(term) ||
+                (option.subtitle?.toLowerCase().contains(term) ?? false);
+          }).toList();
+
+          return Padding(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              4,
+              20,
+              20 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
+            child: SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.68,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    widget.labelText ?? (isMulti ? 'Select options' : 'Select option'),
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 14),
+                  if (widget.searchable) ...[
+                    TextField(
+                      controller: searchController,
+                      onChanged: (value) => setSheetState(() => query = value),
+                      decoration: InputDecoration(
+                        hintText: 'Search options',
+                        prefixIcon: const Icon(Icons.search_rounded),
+                        filled: true,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(18),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? Center(
+                            child: Text(
+                              'No options found',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          )
+                        : ListView.separated(
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1),
+                            itemBuilder: (context, index) {
+                              final option = filtered[index];
+                              final isSelected = isMulti
+                                  ? selected.contains(option.value)
+                                  : selectedSingle == option.value;
+                              return ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                title: Text(option.label),
+                                subtitle: option.subtitle == null
+                                    ? null
+                                    : Text(option.subtitle!),
+                                trailing: isSelected
+                                    ? Icon(
+                                        Icons.check_circle_rounded,
+                                        color: Theme.of(context).colorScheme.primary,
+                                      )
+                                    : isMulti
+                                        ? const Icon(Icons.circle_outlined)
+                                        : null,
+                                onTap: () {
+                                  if (isMulti) {
+                                    setSheetState(() {
+                                      if (isSelected) {
+                                        selected.remove(option.value);
+                                      } else {
+                                        selected.add(option.value);
+                                      }
+                                    });
+                                  } else {
+                                    selectedSingle = option.value;
+                                    setState(() => _singleValue = selectedSingle);
+                                    widget.onChanged?.call(selectedSingle);
+                                    Navigator.of(sheetContext).pop();
+                                  }
+                                },
+                              );
+                            },
+                          ),
+                  ),
+                  if (isMulti) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.of(sheetContext).pop(),
+                            child: const Text('Cancel'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: FilledButton(
+                            onPressed: () {
+                              setState(() => _multiValues = selected);
+                              widget.onMultiChanged?.call(
+                                List<T>.unmodifiable(_multiValues),
+                              );
+                              Navigator.of(sheetContext).pop();
+                            },
+                            child: const Text('Apply'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    searchController.dispose();
+  }
 }

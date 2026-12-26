@@ -2,19 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:iconsax/iconsax.dart';
 
-import '../../utils/constants/colors.dart';
 import '../../utils/constants/sizes.dart';
-import '../../utils/helper/helper_widgets.dart';
 
+/// Shared Material 3 app bar with a restrained iOS-inspired title hierarchy.
 class UAppBar extends StatelessWidget implements PreferredSizeWidget {
-  final String? title;
-  final Widget? titleWidget;
-  final bool showBackArrow;
-  final bool showUserName;
-  final IconData? leadingIcon;
-  final List<Widget>? actions;
-  final VoidCallback? leadingOnPressed;
-
   const UAppBar({
     super.key,
     this.title,
@@ -26,38 +17,51 @@ class UAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.leadingOnPressed,
   });
 
+  final String? title;
+  final Widget? titleWidget;
+  final bool showBackArrow;
+  final bool showUserName;
+  final IconData? leadingIcon;
+  final List<Widget>? actions;
+  final VoidCallback? leadingOnPressed;
+
   @override
   Widget build(BuildContext context) {
-    final dark = isDarkMode(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(),
-      child: AppBar(
-        toolbarHeight: USizes.appBarHeight,
-        automaticallyImplyLeading: false,
-        leading: showBackArrow
-            ? IconButton(
-                onPressed: () => Get.back(),
-                icon: const Icon(Iconsax.arrow_left),
-                color: dark ? UColors.white : UColors.dark,
-              )
-            : leadingIcon != null
-            ? IconButton(onPressed: leadingOnPressed, icon: Icon(leadingIcon))
-            : null,
-        title: Row(
-          children: [
-            titleWidget ??
-                Text(
-                  title ?? '',
-                  style: TextStyle(color: dark ? UColors.white : UColors.dark),
-                ),
-            if (showUserName) ...[const Spacer()],
-          ],
-        ),
-        actions: actions,
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+
+    return AppBar(
+      toolbarHeight: USizes.appBarHeight,
+      automaticallyImplyLeading: false,
+      centerTitle: false,
+      titleSpacing: 8,
+      leading: showBackArrow
+          ? IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: leadingOnPressed ?? () => Get.back(),
+              icon: const Icon(Iconsax.arrow_left),
+            )
+          : leadingIcon != null
+              ? IconButton(
+                  onPressed: leadingOnPressed,
+                  icon: Icon(leadingIcon),
+                )
+              : null,
+      title: DefaultTextStyle(
+        style: theme.textTheme.titleLarge ?? const TextStyle(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: titleWidget ?? Text(title ?? ''),
       ),
+      actions: actions,
+      backgroundColor: Colors.transparent,
+      foregroundColor: scheme.onSurface,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      scrolledUnderElevation: 0,
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(USizes.appBarHeight);
+  Size get preferredSize => const Size.fromHeight(USizes.appBarHeight);
 }

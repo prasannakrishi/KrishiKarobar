@@ -5,6 +5,7 @@ import 'u_display_size.dart';
 
 enum UButtonStyle { primary, secondary, outline, text, danger }
 
+/// Theme-aware button used throughout the application.
 class UButton extends StatelessWidget {
   const UButton({
     super.key,
@@ -27,137 +28,105 @@ class UButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final size =
-          displaySize ?? UDisplaySizeController.instance.displaySize.value;
-      const primaryColor = Color(0xFF1B5E20);
+    if (displaySize case final size?) {
+      return _buildButton(context, size);
+    }
+    return Obx(
+      () => _buildButton(
+        context,
+        UDisplaySizeController.instance.displaySize.value,
+      ),
+    );
+  }
 
-      Widget childContent;
-      if (isLoading) {
-        childContent = SizedBox(
-          width: size.iconSize,
-          height: size.iconSize,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              style == UButtonStyle.outline || style == UButtonStyle.text
-                  ? primaryColor
-                  : Colors.white,
+  Widget _buildButton(BuildContext context, UDisplaySize size) {
+    final scheme = Theme.of(context).colorScheme;
+    final foreground = switch (style) {
+      UButtonStyle.primary => scheme.onPrimary,
+      UButtonStyle.danger => scheme.onError,
+      UButtonStyle.secondary => scheme.onSecondaryContainer,
+      UButtonStyle.outline || UButtonStyle.text => scheme.primary,
+    };
+    final background = switch (style) {
+      UButtonStyle.primary => scheme.primary,
+      UButtonStyle.secondary => scheme.secondaryContainer,
+      UButtonStyle.danger => scheme.error,
+      UButtonStyle.outline || UButtonStyle.text => Colors.transparent,
+    };
+
+    final content = Row(
+      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (isLoading)
+          SizedBox(
+            width: size.iconSize,
+            height: size.iconSize,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: foreground,
             ),
+          )
+        else if (icon != null) ...[
+          IconTheme(
+            data: IconThemeData(size: size.iconSize, color: foreground),
+            child: icon!,
           ),
-        );
-      } else if (icon != null) {
-        childContent = Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            icon!,
-            SizedBox(width: size.spacing / 2),
-            Text(
+          SizedBox(width: size.spacing / 2),
+        ],
+        if (!isLoading)
+          Flexible(
+            child: Text(
               text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: size.fontSize,
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w600,
               ),
             ),
-          ],
-        );
-      } else {
-        childContent = Text(
-          text,
-          style: TextStyle(
-            fontSize: size.fontSize,
-            fontWeight: FontWeight.bold,
           ),
-        );
-      }
+      ],
+    );
 
-      Widget button;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(size.borderRadius + 6),
+    );
+    final buttonStyle = ButtonStyle(
+      foregroundColor: WidgetStatePropertyAll(foreground),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.disabled)
+            ? scheme.onSurface.withValues(alpha: 0.12)
+            : background,
+      ),
+      overlayColor: WidgetStatePropertyAll(
+        foreground.withValues(alpha: 0.08),
+      ),
+      elevation: WidgetStatePropertyAll(
+        style == UButtonStyle.primary ? 1 : 0,
+      ),
+      padding: WidgetStatePropertyAll(size.buttonPadding),
+      minimumSize: WidgetStatePropertyAll(Size(0, size.buttonHeight)),
+      shape: WidgetStatePropertyAll(shape),
+      side: WidgetStatePropertyAll(
+        style == UButtonStyle.outline
+            ? BorderSide(color: scheme.outline)
+            : BorderSide.none,
+      ),
+      textStyle: WidgetStatePropertyAll(
+        TextStyle(fontSize: size.fontSize, fontWeight: FontWeight.w600),
+      ),
+    );
 
-      switch (style) {
-        case UButtonStyle.primary:
-          button = ElevatedButton(
-            onPressed: isLoading ? null : onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: primaryColor,
-              foregroundColor: Colors.white,
-              padding: size.buttonPadding,
-              minimumSize: Size(0, size.buttonHeight),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-            ),
-            child: childContent,
-          );
-          break;
+    final VoidCallback? callback = isLoading ? null : onPressed;
+    final Widget button = style == UButtonStyle.text
+        ? TextButton(onPressed: callback, style: buttonStyle, child: content)
+        : style == UButtonStyle.outline
+            ? OutlinedButton(onPressed: callback, style: buttonStyle, child: content)
+            : ElevatedButton(onPressed: callback, style: buttonStyle, child: content);
 
-        case UButtonStyle.secondary:
-          button = ElevatedButton(
-            onPressed: isLoading ? null : onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE8F5E9),
-              foregroundColor: primaryColor,
-              padding: size.buttonPadding,
-              minimumSize: Size(0, size.buttonHeight),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-            ),
-            child: childContent,
-          );
-          break;
-
-        case UButtonStyle.outline:
-          button = OutlinedButton(
-            onPressed: isLoading ? null : onPressed,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: primaryColor,
-              padding: size.buttonPadding,
-              minimumSize: Size(0, size.buttonHeight),
-              side: const BorderSide(color: primaryColor),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-            ),
-            child: childContent,
-          );
-          break;
-
-        case UButtonStyle.danger:
-          button = ElevatedButton(
-            onPressed: isLoading ? null : onPressed,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red.shade700,
-              foregroundColor: Colors.white,
-              padding: size.buttonPadding,
-              minimumSize: Size(0, size.buttonHeight),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(size.borderRadius),
-              ),
-            ),
-            child: childContent,
-          );
-          break;
-
-        case UButtonStyle.text:
-          button = TextButton(
-            onPressed: isLoading ? null : onPressed,
-            style: TextButton.styleFrom(
-              foregroundColor: primaryColor,
-              padding: size.buttonPadding,
-              minimumSize: Size(0, size.buttonHeight),
-            ),
-            child: childContent,
-          );
-          break;
-      }
-
-      if (isFullWidth) {
-        return SizedBox(width: double.infinity, child: button);
-      }
-
-      return button;
-    });
+    return isFullWidth
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
   }
 }

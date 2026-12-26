@@ -7,17 +7,23 @@ class UBottomSheetTheme {
 
   static final lightBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: UColors.lightSurface.withValues(alpha: 0.96),
-    modalBackgroundColor: UColors.lightSurface.withValues(alpha: 0.96),
+    dragHandleColor: UColors.darkGrey.withValues(alpha: 0.35),
+    backgroundColor: UColors.lightSurface.withValues(alpha: 0.98),
+    modalBackgroundColor: UColors.lightSurface.withValues(alpha: 0.98),
     constraints: const BoxConstraints(minWidth: double.infinity),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
   );
 
   static final darkBottomSheetTheme = BottomSheetThemeData(
     showDragHandle: true,
-    backgroundColor: UColors.darkSurface.withValues(alpha: 0.96),
-    modalBackgroundColor: UColors.darkSurface.withValues(alpha: 0.96),
+    dragHandleColor: UColors.grey.withValues(alpha: 0.35),
+    backgroundColor: UColors.darkSurface.withValues(alpha: 0.98),
+    modalBackgroundColor: UColors.darkSurface.withValues(alpha: 0.98),
     constraints: const BoxConstraints(minWidth: double.infinity),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+    ),
   );
 }

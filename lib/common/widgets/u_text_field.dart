@@ -29,6 +29,7 @@ class UTextField extends StatefulWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.onTap,
+    this.onClear,
     this.showClearButton = false,
     this.searchable = false,
     this.suggestions = const [],
@@ -57,6 +58,7 @@ class UTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final VoidCallback? onTap;
+  final VoidCallback? onClear;
   final bool showClearButton;
   final bool searchable;
   final List<String> suggestions;
@@ -67,208 +69,177 @@ class UTextField extends StatefulWidget {
 }
 
 class _UTextFieldState extends State<UTextField> {
-  late TextEditingController _effectiveController;
-  late FocusNode _effectiveFocusNode;
+  late TextEditingController _controller;
+  late FocusNode _focusNode;
 
   @override
   void initState() {
     super.initState();
-    _effectiveController = widget.controller ?? TextEditingController();
-    _effectiveFocusNode = widget.focusNode ?? FocusNode();
+    _controller = widget.controller ?? TextEditingController();
+    _focusNode = widget.focusNode ?? FocusNode();
+  }
+
+  @override
+  void didUpdateWidget(covariant UTextField oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      if (oldWidget.controller == null) _controller.dispose();
+      _controller = widget.controller ?? TextEditingController();
+    }
+    if (oldWidget.focusNode != widget.focusNode) {
+      if (oldWidget.focusNode == null) _focusNode.dispose();
+      _focusNode = widget.focusNode ?? FocusNode();
+    }
   }
 
   @override
   void dispose() {
-    if (widget.controller == null) {
-      _effectiveController.dispose();
-    }
-    if (widget.focusNode == null) {
-      _effectiveFocusNode.dispose();
-    }
+    if (widget.controller == null) _controller.dispose();
+    if (widget.focusNode == null) _focusNode.dispose();
     super.dispose();
   }
 
-  List<String> _buildFilteredSuggestions(String query) {
-    if (widget.suggestions.isEmpty) return const [];
-    final cleanQuery = query.trim().toLowerCase();
-    final seen = <String>{};
+  List<String> _filteredSuggestions(String query) {
+    final normalizedQuery = query.trim().toLowerCase();
+    final unique = <String>{};
+    final startsWith = <String>[];
+    final contains = <String>[];
 
-    final startsWithMatches = <String>[];
-    final containsMatches = <String>[];
-
-    for (final item in widget.suggestions) {
-      final cleanItem = item.trim();
-      if (cleanItem.isEmpty || !seen.add(cleanItem.toLowerCase())) continue;
-
-      final lowerItem = cleanItem.toLowerCase();
-      if (cleanQuery.isEmpty) {
-        startsWithMatches.add(cleanItem);
-      } else if (lowerItem.startsWith(cleanQuery)) {
-        startsWithMatches.add(cleanItem);
-      } else if (lowerItem.contains(cleanQuery)) {
-        containsMatches.add(cleanItem);
+    for (final raw in widget.suggestions) {
+      final value = raw.trim();
+      if (value.isEmpty || !unique.add(value.toLowerCase())) continue;
+      final normalized = value.toLowerCase();
+      if (normalizedQuery.isEmpty || normalized.startsWith(normalizedQuery)) {
+        startsWith.add(value);
+      } else if (normalized.contains(normalizedQuery)) {
+        contains.add(value);
       }
     }
-
-    final combined = [...startsWithMatches, ...containsMatches];
-    return combined.take(10).toList();
+    return [...startsWith, ...contains].take(10).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Obx(() {
-      final size =
-          widget.displaySize ??
-          UDisplaySizeController.instance.displaySize.value;
+    if (widget.displaySize case final size?) {
+      return _buildForSize(context, size);
+    }
+    return Obx(
+      () => _buildForSize(
+        context,
+        UDisplaySizeController.instance.displaySize.value,
+      ),
+    );
+  }
 
-      Widget? suffix;
-      if (widget.showClearButton &&
-          _effectiveController.text.isNotEmpty &&
-          !widget.readOnly &&
-          widget.enabled) {
-        suffix = IconButton(
-          icon: Icon(Icons.clear, size: size.iconSize, color: Colors.grey),
-          onPressed: () {
-            _effectiveController.clear();
-            widget.onChanged?.call('');
-            setState(() {});
-          },
-        );
-      } else {
-        suffix = widget.suffixIcon;
-      }
-
-      Widget field;
-
-      if (widget.searchable) {
-        field = RawAutocomplete<String>(
-          focusNode: _effectiveFocusNode,
-          textEditingController: _effectiveController,
-          optionsBuilder: (TextEditingValue textEditingValue) {
-            return _buildFilteredSuggestions(textEditingValue.text);
-          },
-          onSelected: (String selection) {
-            _effectiveController.text = selection;
-            _effectiveController.selection = TextSelection.collapsed(
-              offset: selection.length,
-            );
-            widget.onChanged?.call(selection);
-          },
-          fieldViewBuilder: (context, controller, focusNode, onSubmitted) {
-            return SizedBox(
-              height: size.fieldHeight,
-              child: _buildTextFormField(
-                size: size,
-                controller: controller,
-                focusNode: focusNode,
-                suffix: suffix,
-                onSubmitted: (_) => onSubmitted(),
-              ),
-            );
-          },
-          optionsViewBuilder: (context, onSelected, options) {
-            return Align(
+  Widget _buildForSize(BuildContext context, UDisplaySize size) {
+    final field = widget.searchable
+        ? RawAutocomplete<String>(
+            focusNode: _focusNode,
+            textEditingController: _controller,
+            optionsBuilder: (value) => _filteredSuggestions(value.text),
+            onSelected: (selection) {
+              _controller.value = TextEditingValue(
+                text: selection,
+                selection: TextSelection.collapsed(offset: selection.length),
+              );
+              widget.onChanged?.call(selection);
+            },
+            fieldViewBuilder: (context, controller, focusNode, onSubmitted) =>
+                _buildInput(context, size, controller, focusNode,
+                    onSubmitted: (_) => onSubmitted()),
+            optionsViewBuilder: (context, onSelected, options) => Align(
               alignment: Alignment.topLeft,
               child: Material(
-                elevation: 4.0,
-                borderRadius: BorderRadius.circular(size.borderRadius),
+                elevation: 8,
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                clipBehavior: Clip.antiAlias,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(
-                    maxHeight: 220,
-                    maxWidth: 360,
+                    maxHeight: 240,
+                    maxWidth: 420,
                   ),
-                  child: ListView.builder(
-                    padding: EdgeInsets.zero,
+                  child: ListView.separated(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
                     shrinkWrap: true,
                     itemCount: options.length,
-                    itemBuilder: (BuildContext context, int index) {
-                      final String option = options.elementAt(index);
+                    separatorBuilder: (_, _) => const Divider(height: 1),
+                    itemBuilder: (context, index) {
+                      final option = options.elementAt(index);
                       return ListTile(
                         dense: true,
-                        title: Text(
-                          option,
-                          style: TextStyle(fontSize: size.fontSize),
-                        ),
+                        title: Text(option),
                         onTap: () => onSelected(option),
                       );
                     },
                   ),
                 ),
               ),
-            );
-          },
-        );
-      } else {
-        field = SizedBox(
-          height: size.fieldHeight,
-          child: _buildTextFormField(
-            size: size,
-            controller: _effectiveController,
-            focusNode: _effectiveFocusNode,
-            suffix: suffix,
+            ),
+          )
+        : _buildInput(
+            context,
+            size,
+            _controller,
+            _focusNode,
             onSubmitted: widget.onFieldSubmitted,
-          ),
-        );
-      }
+          );
 
+    if ((widget.maxLines ?? 1) > 1 || (widget.minLines ?? 1) > 1) {
       return field;
-    });
+    }
+    return SizedBox(height: size.fieldHeight, child: field);
   }
 
-  Widget _buildTextFormField({
-    required UDisplaySize size,
-    required TextEditingController controller,
-    required FocusNode focusNode,
-    Widget? suffix,
+  Widget _buildInput(
+    BuildContext context,
+    UDisplaySize size,
+    TextEditingController controller,
+    FocusNode focusNode, {
     ValueChanged<String>? onSubmitted,
   }) {
-    final labelWidget = widget.labelText != null
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.labelText!,
-                style: TextStyle(fontSize: size.labelSize),
-              ),
-              if (widget.required)
-                const Text(
-                  ' *',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-            ],
-          )
-        : null;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final label = widget.labelText == null
+        ? null
+        : Text.rich(
+            TextSpan(
+              text: widget.labelText!,
+              children: widget.required
+                  ? [
+                      TextSpan(
+                        text: ' *',
+                        style: TextStyle(
+                          color: scheme.error,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ]
+                  : const [],
+            ),
+            style: theme.textTheme.labelMedium,
+          );
 
-    final inputDecoration = InputDecoration(
-      label: labelWidget,
-      hintText: widget.hintText,
-      hintStyle: TextStyle(
-        fontSize: size.fontSize,
-        color: Colors.grey.shade400,
-      ),
-      prefixIcon: widget.prefixIcon,
-      suffixIcon: suffix,
-      prefixText: widget.prefixText,
-      suffixText: widget.suffixText,
-      contentPadding: size.fieldPadding,
-      isDense: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.borderRadius),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.borderRadius),
-        borderSide: BorderSide(color: Colors.grey.shade300),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(size.borderRadius),
-        borderSide: BorderSide(
-          color: Theme.of(context).primaryColor,
-          width: 1.5,
-        ),
-      ),
+    final suffix = widget.showClearButton &&
+            controller.text.isNotEmpty &&
+            !widget.readOnly &&
+            widget.enabled
+        ? IconButton(
+            tooltip: 'Clear',
+            visualDensity: VisualDensity.compact,
+            onPressed: () {
+              controller.clear();
+              widget.onChanged?.call('');
+              widget.onClear?.call();
+              setState(() {});
+            },
+            icon: const Icon(Icons.close_rounded),
+          )
+        : widget.suffixIcon;
+
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(size.borderRadius + 6),
+      borderSide: BorderSide(color: scheme.outlineVariant),
     );
 
     return TextFormField(
@@ -283,12 +254,39 @@ class _UTextFieldState extends State<UTextField> {
       maxLength: widget.maxLength,
       inputFormatters: widget.inputFormatters,
       textCapitalization: widget.textCapitalization,
-      style: TextStyle(fontSize: size.fontSize),
-      decoration: inputDecoration,
+      style: theme.textTheme.bodyMedium,
+      decoration: InputDecoration(
+        label: label,
+        hintText: widget.hintText,
+        prefixIcon: widget.prefixIcon,
+        suffixIcon: suffix,
+        prefixText: widget.prefixText,
+        suffixText: widget.suffixText,
+        isDense: true,
+        filled: true,
+        fillColor: widget.enabled
+            ? scheme.surfaceContainerLowest.withValues(alpha: 0.82)
+            : scheme.surfaceContainerHighest.withValues(alpha: 0.55),
+        contentPadding: size.fieldPadding,
+        border: border,
+        enabledBorder: border,
+        disabledBorder: border.copyWith(
+          borderSide: BorderSide(color: scheme.outlineVariant.withValues(alpha: 0.5)),
+        ),
+        focusedBorder: border.copyWith(
+          borderSide: BorderSide(color: scheme.primary, width: 1.5),
+        ),
+        errorBorder: border.copyWith(
+          borderSide: BorderSide(color: scheme.error),
+        ),
+        focusedErrorBorder: border.copyWith(
+          borderSide: BorderSide(color: scheme.error, width: 1.5),
+        ),
+      ),
       validator: widget.validator,
-      onChanged: (val) {
+      onChanged: (value) {
         if (widget.showClearButton) setState(() {});
-        widget.onChanged?.call(val);
+        widget.onChanged?.call(value);
       },
       onFieldSubmitted: onSubmitted,
       onTap: widget.onTap,

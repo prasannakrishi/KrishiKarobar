@@ -1,21 +1,21 @@
 class USizes {
   // Padding and margin sizes
-  static const double xs = 4.0; // extra small
-  static const double sm = 8.0; // small
-  static const double md = 16.0; // medium
-  static const double lg = 24.0; //large
-  static const double xl = 32.0; //extra large
+  static const double xs = 4.0;
+  static const double sm = 8.0;
+  static const double md = 16.0;
+  static const double lg = 24.0;
+  static const double xl = 32.0;
 
   // Icon sizes
-  static const double iconXs = 12.0; // extra small
-  static const double iconSm = 16.0; // small
-  static const double iconMd = 24.0; // medium
-  static const double iconLg = 32.0; // large
+  static const double iconXs = 12.0;
+  static const double iconSm = 16.0;
+  static const double iconMd = 24.0;
+  static const double iconLg = 32.0;
 
   // Font sizes
-  static const double fontSizeSm = 14.0; // small
-  static const double fontSizeMd = 16.0; // medium
-  static const double fontSizeLg = 18.0; // large
+  static const double fontSizeSm = 14.0;
+  static const double fontSizeMd = 16.0;
+  static const double fontSizeLg = 18.0;
 
   // Button sizes
   static const double buttonHeight = 18.0;
@@ -24,7 +24,7 @@ class USizes {
   static const double buttonElevation = 4.0;
 
   // AppBar height
-  static const double appBarHeight = 30.0;
+  static const double appBarHeight = 56.0;
 
   // Image sizes
   static const double imageThumbSize = 80.0;
@@ -39,7 +39,6 @@ class USizes {
   static const double borderRadiusMd = 8.0;
   static const double borderRadiusLg = 12.0;
 
-  // Divider height
   static const double dividerHeight = 1.0;
 
   // Product item dimensions
@@ -59,12 +58,7 @@ class USizes {
   static const double cardRadiusXs = 6.0;
   static const double cardElevation = 2.0;
 
-  // Image carousel height
   static const double imageCarouselHeight = 200.0;
-
-  // Loading indicator size
   static const double loadingIndicatorSize = 36.0;
-
-  // Grid view spacing
   static const double gridViewSpacing = 16.0;
 }
