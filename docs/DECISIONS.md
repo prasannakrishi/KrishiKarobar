@@ -321,3 +321,21 @@ FCM targets authorized app users. Workers without app accounts require a separat
 - Local user/session/account replacement and backup/restore need dedicated data models, security controls and tests.
 - Do not treat a mobile number as verified identity or implement insecure PIN reset from the number alone.
 - Detailed navigation layout and Dashboard design remain Stage 2 decisions.
+
+
+## ADR-022 — Book is the independent business data boundary
+**Status:** Accepted and LOCKED — project owner, December 2026
+
+**Context:** The product must support an owner maintaining separate ledgers for separate businesses/farms and a manager working across organizations without mixing operational or financial data.
+
+**Decision:**
+- A **Book** is a fully independent organization or individual business/farm ledger and data boundary.
+- One Book represents one organization or one individual business/farm operation.
+- One owner may maintain multiple Books for separate farms/businesses. A manager may access multiple Books belonging to different organizations.
+- Each Book independently owns Sites, production cycles, Parties, Records, Attendance, Reports, settings and financial summaries.
+- Switching the active Book changes the entire data scope. All reads, writes, queries, reports, totals, navigation context and permissions must use the selected Book.
+- Enforce Book isolation in repositories, database constraints and cloud authorization—not only UI filters.
+- The exact persistence relationship between Book and Workspace, plus owner/member/membership relationships, remains open. Do not assume they are interchangeable in schema design.
+- This does not change the Stage 1 one-local-login-account-per-device rule; one local login may manage more than one Book.
+
+**Consequences:** Update architecture, data model, navigation, records, party, attendance and security specifications to use Book scoping. Preserve historical records when switching Books. Test cross-Book data isolation.
